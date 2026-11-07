@@ -19,7 +19,7 @@
       --border:      #E8EBF0;
       --text-1:      #111827;
       --text-2:      #4B5563;
-      --text-3:      #6B7280;
+      --text-3:      #5B6472;
       --green:       #10B981;
       --amber:       #F59E0B;
       --blue:        #3B82F6;
@@ -78,7 +78,7 @@
       margin-left: auto;
       background: rgba(184,64,53,0.25);
       color: #ff8f7e;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 600;
       padding: 2px 7px;
       border-radius: 100px;
@@ -86,7 +86,7 @@
     }
 
     .sidebar-section-label {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 600;
       color: rgba(255,255,255,0.60);
       letter-spacing: 0.10em;
@@ -121,7 +121,7 @@
       margin-left: auto;
       background: var(--coral);
       color: #fff;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       padding: 2px 6px;
       border-radius: 100px;
@@ -348,7 +348,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
+      padding: 8px 12px;
       border-radius: 100px;
       font-size: 12px;
       font-weight: 600;
@@ -412,12 +412,12 @@
     .badge-delivering{ background: rgba(16,185,129,0.1); color: #047857; }
     .badge-done    { background: rgba(107,114,128,0.1); color: #4B5563; }
     .badge-cancelled{ background: rgba(239,68,68,0.1); color: #DC2626; }
-    .badge-expired { background: rgba(156,163,175,0.1); color: #6B7280; }
+    .badge-expired { background: rgba(156,163,175,0.1); color: #4B5563; }
     .badge-received{ background: rgba(16,185,129,0.1); color: #047857; }
     .badge-delivered{ background: rgba(59,130,246,0.1); color: #2563EB; }
     .badge-accepted{ background: rgba(139,92,246,0.1); color: #7C3AED; }
     .badge-requested{ background: rgba(245,158,11,0.1); color: #B45309; }
-    .badge-declined{ background: rgba(156,163,175,0.1); color: #6B7280; }
+    .badge-declined{ background: rgba(156,163,175,0.1); color: #4B5563; }
     .badge-no_show { background: rgba(239,68,68,0.1); color: #DC2626; }
     /* user statuses */
     .badge-active   { background: rgba(16,185,129,0.1); color: #047857; }
@@ -426,7 +426,7 @@
     /* report statuses */
     .badge-reviewing{ background: rgba(139,92,246,0.1); color: #7C3AED; }
     .badge-actioned { background: rgba(16,185,129,0.1); color: #047857; }
-    .badge-dismissed{ background: rgba(156,163,175,0.1); color: #6B7280; }
+    .badge-dismissed{ background: rgba(156,163,175,0.1); color: #4B5563; }
     /* roles */
     .badge-role-admin    { background: rgba(184,64,53,0.1); color: var(--coral); }
     .badge-role-moderator{ background: rgba(59,130,246,0.1); color: #2563EB; }
@@ -443,7 +443,7 @@
 
     /* ─── HEATMAP ────────────────────────────────── */
     .heatmap { display: grid; grid-template-columns: 32px repeat(24, 1fr); gap: 3px; align-items: center; }
-    .heatmap-day { font-size: 10px; color: var(--text-3); font-weight: 500; }
+    .heatmap-day { font-size: 11px; color: var(--text-3); font-weight: 500; }
     .heatmap-cell {
       aspect-ratio: 1;
       border-radius: 3px;
@@ -457,7 +457,7 @@
       gap: 3px;
       margin-bottom: 6px;
     }
-    .heatmap-hour-label { font-size: 9px; color: var(--text-3); text-align: center; }
+    .heatmap-hour-label { font-size: 11px; color: var(--text-3); text-align: center; }
 
     /* ─── RATING DIST ───────────────────────────── */
     .rating-dist { display: flex; flex-direction: column; gap: 8px; }
@@ -556,7 +556,7 @@
     }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--coral); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--coral-light); }
+    .btn-primary:hover:not(:disabled) { background: #9E372D; }
     .btn-ghost { background: var(--page-bg); color: var(--text-1); }
     .btn-ghost:hover:not(:disabled) { background: var(--border); }
     .btn-amber { background: rgba(245,158,11,0.12); color: var(--amber-text); }
@@ -565,7 +565,7 @@
     .btn-danger:hover:not(:disabled) { background: rgba(239,68,68,0.2); }
     .btn-green { background: rgba(16,185,129,0.12); color: var(--green-text); }
     .btn-green:hover:not(:disabled) { background: rgba(16,185,129,0.22); }
-    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 6px; }
 
     .table-footer {
       display: flex; align-items: center; justify-content: space-between;
@@ -2165,7 +2165,7 @@ async function loadFlags() {
             onclick="toggleFlag('${esc(f.key)}', ${!f.enabled})"></button>
         </td>
         <td>
-          <input class="text-input" style="width:72px;padding:5px 8px;font-size:12px;" type="number" min="0" max="100"
+          <input class="text-input" style="width:80px;padding:8px 10px;font-size:12px;" type="number" min="0" max="100"
             value="${Number(f.rollout_percent)}" id="rollout-${esc(f.key)}" ${IS_ADMIN ? '' : 'disabled'}>
         </td>
         <td style="text-align:right;">

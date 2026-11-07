@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "apps/website/admin/index.html"
+        ],
+        "createdAt": "2026-11-07T10:39:20.170Z",
+        "reason": "data tables intentionally bleed to the card edge; th/td carry 12-16px padding (card-body-flush pattern from the approved dashboard)"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "apps/website/admin/index.html"
+        ],
+        "createdAt": "2026-11-07T10:39:20.191Z",
+        "reason": "purple #8B5CF6 is a status color (locked/accepted) in the deployed dashboard palette, pre-existing design"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "apps/website/admin/index.html"
+        ],
+        "createdAt": "2026-11-07T10:39:26.583Z",
+        "reason": "pre-existing Live badge from the approved deployed dashboard design"
+      }
+    ]
+  }
+}

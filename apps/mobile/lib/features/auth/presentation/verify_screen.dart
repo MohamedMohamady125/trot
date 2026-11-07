@@ -81,54 +81,61 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
             padding: EdgeInsets.all(tokens.space4),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
-              child: Form(
-                key: _formKey,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'We sent a 6-digit code to\n${widget.email}',
-                      style: context.text.bodyMedium?.copyWith(
-                        color: context.colors.onSurfaceVariant,
+              child: AutofillGroup(
+                child: Form(
+                  key: _formKey,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'We sent a 6-digit code to\n${widget.email}',
+                        style: context.text.bodyMedium?.copyWith(
+                          color: context.colors.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center,
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: tokens.space6),
-                    TextFormField(
-                      controller: _code,
-                      keyboardType: TextInputType.number,
-                      maxLength: 6,
-                      textAlign: TextAlign.center,
-                      decoration: const InputDecoration(
-                        labelText: 'Verification code',
-                        counterText: '',
+                      SizedBox(height: tokens.space6),
+                      TextFormField(
+                        controller: _code,
+                        keyboardType: TextInputType.number,
+                        maxLength: 6,
+                        textAlign: TextAlign.center,
+                        autofillHints: const [AutofillHints.oneTimeCode],
+                        decoration: const InputDecoration(
+                          labelText: 'Verification code',
+                          counterText: '',
+                        ),
+                        validator: (v) {
+                          final value = v?.trim() ?? '';
+                          final valid =
+                              value.length == 6 &&
+                              int.tryParse(value) != null;
+                          if (!valid) return 'Enter the 6-digit code';
+                          return null;
+                        },
+                        onFieldSubmitted: (_) =>
+                            _submitting ? null : _submit(),
                       ),
-                      validator: (v) {
-                        final value = v?.trim() ?? '';
-                        if (value.length != 6 || int.tryParse(value) == null) {
-                          return 'Enter the 6-digit code';
-                        }
-                        return null;
-                      },
-                      onFieldSubmitted: (_) => _submitting ? null : _submit(),
-                    ),
-                    SizedBox(height: tokens.space4),
-                    FilledButton(
-                      onPressed: _submitting ? null : _submit,
-                      child: _submitting
-                          ? const SizedBox.square(
-                              dimension: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Verify'),
-                    ),
-                    SizedBox(height: tokens.space3),
-                    TextButton(
-                      onPressed: _submitting ? null : _resend,
-                      child: const Text('Resend code'),
-                    ),
-                  ],
+                      SizedBox(height: tokens.space4),
+                      FilledButton(
+                        onPressed: _submitting ? null : _submit,
+                        child: _submitting
+                            ? const SizedBox.square(
+                                dimension: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text('Verify'),
+                      ),
+                      SizedBox(height: tokens.space3),
+                      TextButton(
+                        onPressed: _submitting ? null : _resend,
+                        child: const Text('Resend code'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

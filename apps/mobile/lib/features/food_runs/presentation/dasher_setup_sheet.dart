@@ -158,15 +158,18 @@ class _DasherSetupSheetState extends ConsumerState<_DasherSetupSheet> {
     final tokens = context.tokens;
     final colors = context.colors;
     return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          tokens.space4,
-          0,
-          tokens.space4,
-          // Keep the handle field above the keyboard.
-          tokens.space4 + MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: Column(
+      child: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        behavior: HitTestBehavior.translucent,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            tokens.space4,
+            0,
+            tokens.space4,
+            // Keep the handle field above the keyboard.
+            tokens.space4 + MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -219,6 +222,7 @@ class _DasherSetupSheetState extends ConsumerState<_DasherSetupSheet> {
                     ),
             ),
           ],
+          ),
         ),
       ),
     );

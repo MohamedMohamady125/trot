@@ -156,12 +156,19 @@ async def test_j2_course_to_ranked_list_to_message(client: httpx.AsyncClient) ->
         )
         assert resp.status_code == 201
 
-    # Give 'strong' a reputation edge (cached §5.2 score set directly).
+    # Give 'strong' a reputation edge (cached §5.2 scores set directly).
+    # Both tutors get real rating history: unrated users carry the 5.0
+    # newcomer default, which would place them above any rated tutor.
     async with async_session_factory() as session:
         await session.execute(
             update(User)
             .where(User.email == "strong@campus.edu")
             .values(reputation_score=4.8, rating_count=25)
+        )
+        await session.execute(
+            update(User)
+            .where(User.email == "newbie@campus.edu")
+            .values(reputation_score=4.5, rating_count=2)
         )
         await session.commit()
 

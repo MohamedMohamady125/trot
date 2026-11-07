@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:campusconnect/core/error/api_error.dart';
 import 'package:campusconnect/core/validation.dart';
 import 'package:campusconnect/design_system/components/trot_mark.dart';
@@ -102,8 +103,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
+        child: GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          behavior: HitTestBehavior.translucent,
+          child: Center(
+            child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(
               horizontal: tokens.space6,
               vertical: tokens.space8,
@@ -236,7 +240,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                           child: TextButton(
                             onPressed: _submitting
                                 ? null
-                                : () => context.go('/forgot-password'),
+                                : () {
+                                    FocusScope.of(context).unfocus();
+                                    context.go('/forgot-password');
+                                  },
                             child: const Text('Forgot password?'),
                           ),
                         ),
@@ -279,12 +286,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                         ],
                       ),
                       SizedBox(height: tokens.space6),
+                      // --- Debug-only demo login (screenshot automation) ---
+                      if (kDebugMode)
+                        TextButton(
+                          onPressed: _submitting
+                              ? null
+                              : () async {
+                                  _email.text = 'ben1@campus.edu';
+                                  _password.text = 'Password123!';
+                                  await _submit();
+                                },
+                          child: const Text(
+                            'Demo login',
+                            style: TextStyle(fontSize: 11),
+                          ),
+                        ),
                     ],
                   ),
                 ),
               ),
             ),
           ),
+        ),
         ),
       ),
     );

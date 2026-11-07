@@ -94,7 +94,10 @@ class _BroadcastScreenState extends ConsumerState<BroadcastScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Send announcement')),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          behavior: HitTestBehavior.translucent,
+          child: SingleChildScrollView(
           padding: EdgeInsets.all(tokens.space4),
           child: Form(
             key: _formKey,
@@ -136,8 +139,10 @@ class _BroadcastScreenState extends ConsumerState<BroadcastScreen> {
                   ],
                   selected: {_everyone},
                   showSelectedIcon: false,
-                  onSelectionChanged: (sel) =>
-                      setState(() => _everyone = sel.first),
+                  onSelectionChanged: (sel) {
+                    FocusScope.of(context).unfocus();
+                    setState(() => _everyone = sel.first);
+                  },
                 ),
                 if (!_everyone) ...[
                   SizedBox(height: tokens.space3),
@@ -170,6 +175,7 @@ class _BroadcastScreenState extends ConsumerState<BroadcastScreen> {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

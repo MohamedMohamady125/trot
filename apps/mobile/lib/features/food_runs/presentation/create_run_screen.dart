@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:campus_api/campus_api.dart';
 import 'package:campusconnect/core/error/api_error.dart';
 import 'package:campusconnect/design_system/components/content_width.dart';
@@ -37,7 +39,6 @@ class CreateRunScreen extends ConsumerStatefulWidget {
 class _CreateRunScreenState extends ConsumerState<CreateRunScreen> {
   final _formKey = GlobalKey<FormState>();
   final _note = TextEditingController();
-  final _quickHandle = TextEditingController();
 
   FoodSpotResponse? _spot;
   // Defaults to the current time; the user picks an exact departure time.
@@ -48,13 +49,17 @@ class _CreateRunScreenState extends ConsumerState<CreateRunScreen> {
   bool _prepay = false;
   bool _submitting = false;
   List<FoodSpotResponse> _spots = [];
+  bool _spotsError = false;
+  // True once the user explicitly picks a time or a non-zero offset chip.
+  // Until then, display shows "Now" and the value refreshes from DateTime.now()
+  // at submit time so the departure is never stale.
+  bool _leavingPicked = false;
   bool _hasPaymentMethod = false;
   // Saved rails power the pay-on-handoff picker (non-prepay runs): cash is
   // always offered; each saved method adds a pill. Multi-select — the runner
   // can take cash AND Venmo at once. Server re-validates.
   List<PaymentMethod> _savedMethods = [];
   final List<String> _paymentPrefs = ['cash'];
-  PaymentMethodType _quickType = kSelectablePaymentTypes.first;
   // Dashing requires a profile photo AND at least one payment handle
   // (server enforces AVATAR_REQUIRED + PAYMENT_METHOD_REQUIRED). Gated via
   // the animated setup sheet — shown on open and again at Post if skipped —
@@ -66,9 +71,13 @@ class _CreateRunScreenState extends ConsumerState<CreateRunScreen> {
     super.initState();
     _leavingAt = DateTime.now();
     final repo = ref.read(runsRepositoryProvider);
-    repo.fetchSpots().then((spots) {
-      if (mounted) setState(() => _spots = spots);
-    }).ignore();
+    unawaited(
+      repo.fetchSpots().then((spots) {
+        if (mounted) setState(() => _spots = spots);
+      }).catchError((_) {
+        if (mounted) setState(() => _spotsError = true);
+      }),
+    );
     repo.fetchMe().then((me) {
       if (!mounted) return;
       setState(() {
@@ -104,13 +113,8 @@ class _CreateRunScreenState extends ConsumerState<CreateRunScreen> {
   @override
   void dispose() {
     _note.dispose();
-    _quickHandle.dispose();
     super.dispose();
   }
-
-  // A handle is required for EVERY run — even free ones — so requesters
-  // always have a way to settle up if plans change.
-  bool get _needsPayment => !_hasPaymentMethod;
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
@@ -119,15 +123,12 @@ class _CreateRunScreenState extends ConsumerState<CreateRunScreen> {
       return;
     }
     // They dismissed the gate earlier — re-raise it at the moment of
-    // intent, then carry straight on with the post. The inline quick-handle
-    // card also satisfies the handle step if they typed one there instead.
-    final needsHandle =
-        !_hasPaymentMethod && _quickHandle.text.trim().length < 2;
-    if (!_hasAvatar || needsHandle) {
+    // intent, then carry straight on with the post.
+    if (!_hasAvatar || !_hasPaymentMethod) {
       final done = await showDasherSetupSheet(
         context,
         needsPhoto: !_hasAvatar,
-        needsHandle: needsHandle,
+        needsHandle: !_hasPaymentMethod,
       );
       if (!mounted || !done) return;
       await _refreshMe();
@@ -136,17 +137,6 @@ class _CreateRunScreenState extends ConsumerState<CreateRunScreen> {
     setState(() => _submitting = true);
     final repo = ref.read(runsRepositoryProvider);
     try {
-      if (_needsPayment) {
-        final me = await repo.savePaymentMethods([
-          PaymentMethod(
-            (b) => b
-              ..type = _quickType
-              ..handle = _quickHandle.text.trim(),
-          ),
-        ]);
-        _savedMethods = me.paymentMethods.toList();
-        _hasPaymentMethod = _savedMethods.isNotEmpty;
-      }
       // Drop prefs that no longer match a saved rail (server rejects
       // those). Cash is only valid off prepay. Never empty — falls back to
       // cash (handoff) or every saved rail (prepay) so requesters always
@@ -164,9 +154,13 @@ class _CreateRunScreenState extends ConsumerState<CreateRunScreen> {
           )
           .toList();
       if (prefs.isEmpty) prefs = _prepay ? savedTypes : const ['cash'];
+      // When the user never picked a time, submit "now" so the departure
+      // is not stale from when the screen was opened.
+      final effectiveLeavingAt =
+          _leavingPicked ? _leavingAt : DateTime.now();
       final run = await repo.createRun(
         foodSpotId: _spot!.id,
-        leavingAt: _leavingAt.toUtc(),
+        leavingAt: effectiveLeavingAt.toUtc(),
         feeCents: _feeCentsValue,
         spotsMax: _spotsMax,
         prepayRequired: _prepay,
@@ -194,21 +188,41 @@ class _CreateRunScreenState extends ConsumerState<CreateRunScreen> {
   }
 
   Future<void> _pickSpot() async {
+    FocusScope.of(context).unfocus();
+    // If spots failed to load, re-fetch before opening the picker.
+    if (_spots.isEmpty && _spotsError) {
+      setState(() => _spotsError = false);
+      try {
+        final spots = await ref.read(runsRepositoryProvider).fetchSpots();
+        if (mounted) setState(() => _spots = spots);
+      } on Object catch (_) {
+        if (mounted) setState(() => _spotsError = true);
+        return;
+      }
+    }
+    if (!mounted) return;
     final picked = await showModalBottomSheet<FoodSpotResponse>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _SpotPickerSheet(spots: _spots),
+      builder: (_) => _SpotPickerSheet(spots: _spots, isError: _spotsError),
     );
     if (picked != null && mounted) setState(() => _spot = picked);
   }
 
   /// Bumps the departure to a round offset from *now* (the quick chips).
   void _quickLeaving(Duration offset) {
-    setState(() => _leavingAt = DateTime.now().add(offset));
+    setState(() {
+      _leavingAt = DateTime.now().add(offset);
+      // "Now" chip resets to dynamic display; any other chip locks the time.
+      _leavingPicked = offset != Duration.zero;
+    });
   }
 
   /// Exact chosen time for the picker card, e.g. `3:45 PM`, `Tomorrow 8:00 AM`.
+  /// Returns "Now" until the user explicitly picks a time so the display
+  /// never shows a stale clock value from when the screen opened.
   String _leavingDisplay() {
+    if (!_leavingPicked) return 'Now';
     final now = DateTime.now();
     final time = clockTime(_leavingAt);
     final target = DateTime(_leavingAt.year, _leavingAt.month, _leavingAt.day);
@@ -223,6 +237,7 @@ class _CreateRunScreenState extends ConsumerState<CreateRunScreen> {
   /// an exact departure time. A time that has already passed today rolls to
   /// tomorrow so it's never in the past.
   Future<void> _pickLeavingTime() async {
+    FocusScope.of(context).unfocus();
     // CupertinoDatePicker requires the initial minute to sit on the interval.
     final base = _leavingAt.add(
       Duration(minutes: (5 - _leavingAt.minute % 5) % 5),
@@ -243,7 +258,10 @@ class _CreateRunScreenState extends ConsumerState<CreateRunScreen> {
     if (when.isBefore(now.subtract(const Duration(minutes: 1)))) {
       when = when.add(const Duration(days: 1));
     }
-    setState(() => _leavingAt = when);
+    setState(() {
+      _leavingAt = when;
+      _leavingPicked = true;
+    });
   }
 
   @override
@@ -257,7 +275,10 @@ class _CreateRunScreenState extends ConsumerState<CreateRunScreen> {
         // Single-column phone-style flow: keep it readable on desktop (QA #16).
         child: ContentWidth(
           max: 640,
-          child: SingleChildScrollView(
+          child: GestureDetector(
+            onTap: () => FocusScope.of(context).unfocus(),
+            behavior: HitTestBehavior.translucent,
+            child: SingleChildScrollView(
             padding: EdgeInsets.all(tokens.space4),
             child: Form(
               key: _formKey,
@@ -414,14 +435,26 @@ class _CreateRunScreenState extends ConsumerState<CreateRunScreen> {
                           _paymentPrefs.add(v);
                         }
                       }),
-                    ),
-                  ],
-                  if (_needsPayment) ...[
-                    SizedBox(height: tokens.space3),
-                    _PaymentPromptCard(
-                      type: _quickType,
-                      handle: _quickHandle,
-                      onTypeChanged: (t) => setState(() => _quickType = t),
+                      onMethodAdded: (type, handle) async {
+                        final me = await ref
+                            .read(runsRepositoryProvider)
+                            .savePaymentMethods([
+                          PaymentMethod(
+                            (b) => b
+                              ..type = type
+                              ..handle = handle,
+                          ),
+                        ]);
+                        if (!mounted) return;
+                        setState(() {
+                          _savedMethods = me.paymentMethods.toList();
+                          _hasPaymentMethod = true;
+                          final w = type.wireValue;
+                          if (!_paymentPrefs.contains(w)) {
+                            _paymentPrefs.add(w);
+                          }
+                        });
+                      },
                     ),
                   ],
                   SizedBox(height: tokens.space6),
@@ -441,6 +474,7 @@ class _CreateRunScreenState extends ConsumerState<CreateRunScreen> {
                   SizedBox(height: tokens.space6),
                 ],
               ),
+            ),
             ),
           ),
         ),
@@ -809,12 +843,15 @@ class _ChoicePill extends StatelessWidget {
 /// "How do you want to get paid at handoff?" — non-prepay runs only.
 /// Cash is always on offer; every saved rail adds a pill. Multi-select:
 /// the picks are sent as Run.paymentPrefs so requesters know their options.
-class _PaymentPrefCard extends StatelessWidget {
+/// Includes an inline expandable "Add method" form so the runner can save
+/// a new payment rail without leaving the create-run screen.
+class _PaymentPrefCard extends StatefulWidget {
   const _PaymentPrefCard({
     required this.savedMethods,
     required this.selected,
     required this.prepay,
     required this.onToggled,
+    required this.onMethodAdded,
   });
 
   final List<PaymentMethod> savedMethods;
@@ -825,13 +862,65 @@ class _PaymentPrefCard extends StatelessWidget {
   final bool prepay;
   final ValueChanged<String> onToggled;
 
+  /// Called when the user confirms a new payment method from the inline form.
+  /// The parent persists it and updates [savedMethods].
+  final Future<void> Function(PaymentMethodType type, String handle)
+      onMethodAdded;
+
+  @override
+  State<_PaymentPrefCard> createState() => _PaymentPrefCardState();
+}
+
+class _PaymentPrefCardState extends State<_PaymentPrefCard> {
+  bool _addingNew = false;
+  PaymentMethodType _newType = kSelectablePaymentTypes.first;
+  final _handleCtrl = TextEditingController();
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _handleCtrl.dispose();
+    super.dispose();
+  }
+
+  void _snack(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _addMethod() async {
+    final handle = _handleCtrl.text.trim();
+    if (handle.length < 2) {
+      _snack('Enter your ${_newType.label} handle (at least 2 characters).');
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      await widget.onMethodAdded(_newType, handle);
+      if (!mounted) return;
+      setState(() {
+        _addingNew = false;
+        _handleCtrl.clear();
+        _newType = kSelectablePaymentTypes.first;
+      });
+    } on Object catch (e) {
+      if (mounted) {
+        _snack(e.toString());
+        setState(() => _saving = false);
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = context.colors;
     // Dedupe by rail type — the pref is a type, not a specific handle.
     final types = <PaymentMethodType>[];
-    for (final m in savedMethods) {
+    for (final m in widget.savedMethods) {
       if (!types.contains(m.type)) types.add(m.type);
     }
     return Container(
@@ -850,107 +939,121 @@ class _PaymentPrefCard extends StatelessWidget {
             spacing: tokens.space2,
             runSpacing: tokens.space2,
             children: [
-              if (!prepay)
+              if (!widget.prepay)
                 _ChoicePill(
                   label: 'Cash',
-                  selected: selected.contains('cash'),
-                  onTap: () => onToggled('cash'),
+                  selected: widget.selected.contains('cash'),
+                  onTap: () => widget.onToggled('cash'),
                 ),
               for (final t in types)
                 _ChoicePill(
                   label: t.label,
-                  selected: selected.contains(t.wireValue),
-                  onTap: () => onToggled(t.wireValue),
+                  selected: widget.selected.contains(t.wireValue),
+                  onTap: () => widget.onToggled(t.wireValue),
                 ),
-            ],
-          ),
-          // The pills are self-explanatory once rails exist; only prompt
-          // when cash is the dasher's sole option.
-          if (types.isEmpty) ...[
-            SizedBox(height: tokens.space2),
-            Text(
-              prepay
-                  ? 'Prepay needs a saved payment method.'
-                  : 'Add payment methods in Profile to offer more than cash.',
-              style: context.text.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Inline payment prompt: paid/prepay runs can't post without a method
-/// (the API enforces PAYMENT_METHOD_REQUIRED — we fix it before submit).
-/// You can add more rails later in Profile → Payment methods.
-class _PaymentPromptCard extends StatelessWidget {
-  const _PaymentPromptCard({
-    required this.type,
-    required this.handle,
-    required this.onTypeChanged,
-  });
-
-  final PaymentMethodType type;
-  final TextEditingController handle;
-  final ValueChanged<PaymentMethodType> onTypeChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return Container(
-      padding: EdgeInsets.all(tokens.space4),
-      decoration: BoxDecoration(
-        color: tokens.warningContainer,
-        borderRadius: tokens.brSm,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.account_balance_wallet_outlined,
-                size: 18,
-                color: tokens.warning,
-              ),
-              SizedBox(width: tokens.space2),
-              Expanded(
-                child: Text(
-                  'How will people pay you?',
-                  style: context.text.titleSmall,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: tokens.space3),
-          DropdownButtonFormField<PaymentMethodType>(
-            initialValue: type,
-            decoration: const InputDecoration(labelText: 'App'),
-            items: [
-              for (final t in kSelectablePaymentTypes)
-                DropdownMenuItem(
-                  value: t,
-                  child: Row(
-                    children: [
-                      Icon(t.icon, size: 20),
-                      SizedBox(width: tokens.space2),
-                      Text(t.label),
-                    ],
+              // "+" pill — outlined/primary style, distinct from filled pills.
+              Semantics(
+                button: true,
+                label: 'Add payment method',
+                child: Pressable(
+                  onTap: _addingNew
+                      ? null
+                      : () => setState(() => _addingNew = true),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: tokens.space4,
+                      vertical: tokens.space2 + 2,
+                    ),
+                    decoration: ShapeDecoration(
+                      color: colors.surface,
+                      shape: StadiumBorder(
+                        side: BorderSide(color: colors.primary),
+                      ),
+                    ),
+                    child: Text(
+                      '+ Add method',
+                      maxLines: 1,
+                      softWrap: false,
+                      style: context.text.labelMedium?.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: colors.primary,
+                      ),
+                    ),
                   ),
                 ),
+              ),
             ],
-            onChanged: (t) => onTypeChanged(t ?? type),
           ),
           SizedBox(height: tokens.space2),
-          TextFormField(
-            controller: handle,
-            decoration: InputDecoration(
-              labelText: 'Handle',
-              hintText: type.handleHint,
-            ),
+          // Inline expandable add-method form — smooth reveal via AnimatedSize.
+          AnimatedSize(
+            duration: Durations.medium2,
+            curve: Curves.easeInOut,
+            alignment: Alignment.topCenter,
+            child: _addingNew
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Divider(
+                        height: tokens.space4,
+                        color: colors.outlineVariant,
+                      ),
+                      Text('PAYMENT TYPE', style: AppTextStyles.label),
+                      SizedBox(height: tokens.space2),
+                      Wrap(
+                        spacing: tokens.space2,
+                        runSpacing: tokens.space2,
+                        children: [
+                          for (final t in kSelectablePaymentTypes)
+                            _ChoicePill(
+                              label: t.label,
+                              selected: _newType == t,
+                              onTap: () => setState(() => _newType = t),
+                            ),
+                        ],
+                      ),
+                      SizedBox(height: tokens.space3),
+                      TextField(
+                        controller: _handleCtrl,
+                        decoration: InputDecoration(
+                          labelText: 'Handle',
+                          hintText: _newType.handleHint,
+                        ),
+                      ),
+                      SizedBox(height: tokens.space3),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          TextButton(
+                            onPressed: _saving
+                                ? null
+                                : () => setState(() {
+                                      _addingNew = false;
+                                      _handleCtrl.clear();
+                                      _newType =
+                                          kSelectablePaymentTypes.first;
+                                    }),
+                            child: const Text('Cancel'),
+                          ),
+                          SizedBox(width: tokens.space2),
+                          FilledButton(
+                            onPressed: _saving ? null : _addMethod,
+                            child: _saving
+                                ? const SizedBox.square(
+                                    dimension: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : Text('Add ${_newType.label}'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  )
+                : const SizedBox.shrink(),
           ),
         ],
       ),
@@ -960,9 +1063,10 @@ class _PaymentPromptCard extends StatelessWidget {
 
 /// Searchable on-campus food-spot picker sheet (launch is campus-only).
 class _SpotPickerSheet extends StatefulWidget {
-  const _SpotPickerSheet({required this.spots});
+  const _SpotPickerSheet({required this.spots, this.isError = false});
 
   final List<FoodSpotResponse> spots;
+  final bool isError;
 
   @override
   State<_SpotPickerSheet> createState() => _SpotPickerSheetState();
@@ -1016,7 +1120,22 @@ class _SpotPickerSheetState extends State<_SpotPickerSheet> {
             SizedBox(height: tokens.space2),
             Expanded(
               child: widget.spots.isEmpty
-                  ? const Center(child: CircularProgressIndicator())
+                  ? Center(
+                      child: widget.isError
+                          ? Text(
+                              "Couldn't load spots — close and try again.",
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .error,
+                                  ),
+                            )
+                          : const CircularProgressIndicator(),
+                    )
                   : ListView(
                       controller: scroll,
                       children: [

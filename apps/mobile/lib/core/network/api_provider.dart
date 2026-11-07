@@ -6,11 +6,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Attaches the access token and transparently refreshes it once on 401
 /// (spec §8: rotating refresh; M3 dio interceptors).
+///
+/// IMPORTANT: [_refreshDio] must be a *separate* Dio instance that does NOT
+/// have this interceptor attached. Using the same instance causes a deadlock
+/// because QueuedInterceptor processes one request at a time — the refresh
+/// call would wait in the queue forever while the queue waits for the refresh.
 class AuthInterceptor extends QueuedInterceptor {
-  AuthInterceptor(this._storage, this._dio);
+  AuthInterceptor(this._storage, this._mainDio, this._refreshDio);
 
   final TokenStorage _storage;
-  final Dio _dio;
+  /// The main client dio — used to retry the original request after a
+  /// successful token refresh.
+  final Dio _mainDio;
+  /// A bare Dio with no interceptors — used only for the refresh POST so it
+  /// never re-enters the QueuedInterceptor queue and deadlocks.
+  final Dio _refreshDio;
 
   static const _authPaths = [
     '/api/v1/auth/login',
@@ -51,7 +61,7 @@ class AuthInterceptor extends QueuedInterceptor {
     final refresh = await _storage.readRefreshToken();
     if (refresh == null) return handler.next(err);
     try {
-      final res = await _dio.post<Map<String, dynamic>>(
+      final res = await _refreshDio.post<Map<String, dynamic>>(
         '/api/v1/auth/refresh',
         data: {'refresh_token': refresh},
       );
@@ -63,7 +73,7 @@ class AuthInterceptor extends QueuedInterceptor {
       final opts = err.requestOptions
         ..extra['auth_retried'] = true
         ..headers['Authorization'] = 'Bearer ${body['access_token']}';
-      final retried = await _dio.fetch<dynamic>(opts);
+      final retried = await _mainDio.fetch<dynamic>(opts);
       return handler.resolve(retried);
     } on DioException {
       await _storage.clear(); // refresh rotation failed → sign out locally
@@ -75,13 +85,15 @@ class AuthInterceptor extends QueuedInterceptor {
 /// Generated typed client (spec §2.3) — single instance, auth-aware dio.
 final campusApiProvider = Provider<CampusApi>((ref) {
   final storage = ref.watch(tokenStorageProvider);
-  final dio = Dio(
-    BaseOptions(
-      baseUrl: Env.apiBaseUrl,
-      connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 20),
-    ),
+  final baseOptions = BaseOptions(
+    baseUrl: Env.apiBaseUrl,
+    connectTimeout: const Duration(seconds: 10),
+    receiveTimeout: const Duration(seconds: 20),
   );
+  final dio = Dio(baseOptions);
+  // Dedicated Dio for token-refresh calls only — intentionally has NO
+  // AuthInterceptor so it never deadlocks the QueuedInterceptor queue.
+  final refreshDio = Dio(baseOptions);
   // Strip empty/null query params — the generated client serializes optional
   // params as empty strings which the server rejects as invalid.
   dio.interceptors.add(
@@ -94,6 +106,6 @@ final campusApiProvider = Provider<CampusApi>((ref) {
       },
     ),
   );
-  dio.interceptors.add(AuthInterceptor(storage, dio));
+  dio.interceptors.add(AuthInterceptor(storage, dio, refreshDio));
   return CampusApi(dio: dio);
 });

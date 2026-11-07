@@ -313,14 +313,17 @@ class _PaymentMethodEditorState extends ConsumerState<_PaymentMethodEditor> {
         .where((t) => t == _type || !widget.usedTypes.contains(t))
         .toList();
 
-    return Padding(
-      padding: EdgeInsets.only(
-        left: tokens.space4,
-        right: tokens.space4,
-        top: tokens.space4,
-        bottom: MediaQuery.of(context).viewInsets.bottom + tokens.space4,
-      ),
-      child: Column(
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      behavior: HitTestBehavior.translucent,
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: tokens.space4,
+          right: tokens.space4,
+          top: tokens.space4,
+          bottom: MediaQuery.of(context).viewInsets.bottom + tokens.space4,
+        ),
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -367,6 +370,7 @@ class _PaymentMethodEditorState extends ConsumerState<_PaymentMethodEditor> {
           SizedBox(height: tokens.space5),
           FilledButton(onPressed: _save, child: const Text('Save')),
         ],
+      ),
       ),
     );
   }

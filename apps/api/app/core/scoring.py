@@ -5,7 +5,7 @@ Weights and priors are named here — never inlined at call sites.
 
 # §5.2 Bayesian reputation: (C*m + sum_of_stars) / (C + n)
 REPUTATION_PRIOR_C = 8  # prior strength C
-GLOBAL_MEAN_SEED = 4.0  # m when the platform has no ratings yet
+GLOBAL_MEAN_SEED = 5.0  # m when the platform has no ratings yet
 
 # §5.1 tutor ranking weights (consumed in M6)
 WEIGHT_REPUTATION = 0.60

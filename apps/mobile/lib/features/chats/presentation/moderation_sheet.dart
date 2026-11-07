@@ -112,10 +112,13 @@ class _DeleteMessageDialogState extends State<DeleteMessageDialog> {
     final valid = _reasonValid(_reason.text);
     return AlertDialog(
       title: const Text('Delete message'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      content: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        behavior: HitTestBehavior.translucent,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           Text(
             'The message is replaced by a tombstone everyone can see. '
             'A reason is required.',
@@ -136,7 +139,8 @@ class _DeleteMessageDialogState extends State<DeleteMessageDialog> {
             ),
             onChanged: (_) => setState(() {}),
           ),
-        ],
+          ],
+        ),
       ),
       actions: [
         TextButton(
@@ -189,10 +193,13 @@ class _MuteMemberDialogState extends State<MuteMemberDialog> {
     final valid = _reasonValid(_reason.text);
     return AlertDialog(
       title: const Text('Mute member'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      content: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        behavior: HitTestBehavior.translucent,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           Wrap(
             spacing: tokens.space2,
             children: [
@@ -214,7 +221,8 @@ class _MuteMemberDialogState extends State<MuteMemberDialog> {
             ),
             onChanged: (_) => setState(() {}),
           ),
-        ],
+          ],
+        ),
       ),
       actions: [
         TextButton(
@@ -263,10 +271,13 @@ class _BanMemberDialogState extends State<BanMemberDialog> {
     final valid = trimmed.isEmpty || _reasonValid(trimmed);
     return AlertDialog(
       title: const Text('Ban member?'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      content: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        behavior: HitTestBehavior.translucent,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           Text(
             'They lose access to this group permanently.',
             style: context.text.bodyMedium?.copyWith(
@@ -282,7 +293,8 @@ class _BanMemberDialogState extends State<BanMemberDialog> {
             ),
             onChanged: (_) => setState(() {}),
           ),
-        ],
+          ],
+        ),
       ),
       actions: [
         TextButton(

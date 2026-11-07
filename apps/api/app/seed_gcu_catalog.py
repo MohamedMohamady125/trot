@@ -455,10 +455,12 @@ async def _seed(session: AsyncSession) -> None:
     log.info("seed_gcu_catalog.spots", created=created, updated=updated)
 
     # Deactivate off-campus spots and any explicitly removed spots.
-    _DEACTIVATE = {"Cañón 49 (GCU Hotel)"}
+    deactivate_names = {"Cañón 49 (GCU Hotel)"}
     deactivated = 0
     for row in spots.values():
-        if (row.category == FoodSpotCategory.off_campus or row.name in _DEACTIVATE) and row.active:
+        if (
+            row.category == FoodSpotCategory.off_campus or row.name in deactivate_names
+        ) and row.active:
             row.active = False
             deactivated += 1
     if deactivated:

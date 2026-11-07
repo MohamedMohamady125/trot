@@ -76,7 +76,10 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Security')),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          behavior: HitTestBehavior.translucent,
+          child: SingleChildScrollView(
           padding: EdgeInsets.all(tokens.space4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -183,11 +186,13 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
             ],
           ),
         ),
+        ),
       ),
     );
   }
 
   Future<void> _confirmDeleteAccount() async {
+    FocusScope.of(context).unfocus();
     final deleted = await showDialog<bool>(
       context: context,
       builder: (_) => const _DeleteAccountDialog(),

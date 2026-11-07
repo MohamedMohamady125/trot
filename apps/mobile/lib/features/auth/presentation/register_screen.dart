@@ -138,8 +138,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
 
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
+        child: GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          behavior: HitTestBehavior.translucent,
+          child: Center(
+            child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(
               horizontal: tokens.space6,
               vertical: tokens.space8,
@@ -440,6 +443,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
               ),
             ),
           ),
+        ),
         ),
       ),
     );

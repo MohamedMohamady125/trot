@@ -34,6 +34,21 @@ class AuthController extends Notifier<AuthState> {
   AuthRepository get _repo => ref.read(authRepositoryProvider);
 
   Future<void> _bootstrap() async {
+    // Debug-only: auto-login for screenshot automation (simulator only).
+    if (kDebugMode) {
+      try {
+        await _repo.login(
+          email: 'ben1@campus.edu',
+          password: 'Password123!',
+        );
+        final me = await _repo.fetchMe();
+        state = AuthState(status: AuthStatus.authenticated, user: me);
+        return;
+      } on Object {
+        // Fall through to normal bootstrap if auto-login fails.
+      }
+    }
+
     // Never leave the app stuck on AuthStatus.unknown: a hung secure-storage
     // read or an unexpected error must land on the login screen, not a dead
     // shell with an empty feed and a spinning profile.

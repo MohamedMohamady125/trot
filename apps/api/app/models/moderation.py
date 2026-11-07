@@ -9,7 +9,7 @@ from sqlalchemy import (
     Enum,
     ForeignKey,
     Index,
-    SmallInteger,
+    Numeric,
     String,
     Text,
     UniqueConstraint,
@@ -40,7 +40,7 @@ class Rating(TimestampedBase):
     )
     context_type: Mapped[RatingContext] = mapped_column(Enum(RatingContext, name="rating_context"))
     context_id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True))
-    stars: Mapped[int] = mapped_column(SmallInteger)
+    stars: Mapped[float] = mapped_column(Numeric(3, 1))
     comment: Mapped[str | None] = mapped_column(Text)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 

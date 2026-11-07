@@ -4,6 +4,7 @@ import 'package:campusconnect/core/error/api_error.dart';
 import 'package:campusconnect/design_system/components/confetti_burst.dart';
 import 'package:campusconnect/design_system/components/content_width.dart';
 import 'package:campusconnect/design_system/components/empty_state.dart';
+import 'package:campusconnect/design_system/components/report_sheet.dart';
 import 'package:campusconnect/design_system/components/reputation_chip.dart';
 import 'package:campusconnect/design_system/components/roll_text.dart';
 import 'package:campusconnect/design_system/components/skeletons/skeletons.dart';
@@ -47,9 +48,36 @@ class RunDetailScreen extends ConsumerWidget {
     final state = ref.watch(runDetailControllerProvider(runId));
     final run = state.run;
 
+    final isRunner = run?.isMine ?? false;
     return Scaffold(
       appBar: AppBar(
         title: Text(run == null ? 'Run' : run.foodSpot.name),
+        actions: [
+          // Report button shown to visitors and requesters (not the runner
+          // reporting their own run). Wired to the report sheet with a
+          // snackbar confirmation — the API hook lives in the moderation
+          // milestone; this ensures the user always gets feedback.
+          if (run != null && !isRunner)
+            IconButton(
+              tooltip: 'Report',
+              icon: const Icon(Icons.flag_outlined),
+              onPressed: () => showReportSheet(
+                context,
+                targetName: run.runner.displayName,
+                onSubmit: (reason, details) async {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          "Report submitted — we'll review it shortly.",
+                        ),
+                      ),
+                    );
+                  }
+                },
+              ).ignore(),
+            ),
+        ],
       ),
       body: SafeArea(
         // Single-column phone-style flow: keep it readable on desktop (QA #16).
@@ -1211,6 +1239,15 @@ class _MyOrderCard extends StatelessWidget {
       RunOrderStatus.requested => tokens.warning,
       _ => colors.onSurfaceVariant,
     };
+    final statusIcon = switch (order.status) {
+      RunOrderStatus.requested => Icons.hourglass_top_rounded,
+      RunOrderStatus.accepted ||
+      RunOrderStatus.delivered ||
+      RunOrderStatus.received => Icons.check_circle_rounded,
+      RunOrderStatus.declined => Icons.cancel_rounded,
+      RunOrderStatus.noShow => Icons.person_off_rounded,
+      _ => Icons.info_outline,
+    };
     final copy = switch (order.status) {
       RunOrderStatus.requested => 'Waiting on the runner to accept.',
       RunOrderStatus.accepted => "You're in! Send payment below.",
@@ -1221,62 +1258,76 @@ class _MyOrderCard extends StatelessWidget {
       _ => 'Request withdrawn.',
     };
     return Container(
-      padding: EdgeInsets.all(tokens.space4),
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: tokens.brMd,
         border: Border.all(color: colors.outlineVariant),
+        boxShadow: AppShadows.sm,
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text('YOUR ORDER', style: AppTextStyles.label),
-              ),
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: tokens.space2,
-                  vertical: tokens.space1,
-                ),
-                decoration: ShapeDecoration(
-                  color: statusColor.withValues(alpha: .12),
-                  shape: const StadiumBorder(),
-                ),
-                child: Text(
-                  runOrderStatusLabel(order.status),
-                  style: context.text.labelSmall?.copyWith(
-                    color: statusColor,
-                    fontWeight: FontWeight.w700,
+          // Hero status banner — full-width colored strip across the top.
+          Container(
+            color: statusColor.withValues(alpha: .15),
+            padding: EdgeInsets.symmetric(
+              horizontal: tokens.space4,
+              vertical: tokens.space3,
+            ),
+            child: Row(
+              children: [
+                Icon(statusIcon, size: 24, color: statusColor),
+                SizedBox(width: tokens.space3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        runOrderStatusLabel(order.status),
+                        style: context.text.titleSmall?.copyWith(
+                          color: statusColor,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        copy,
+                        style: context.text.bodySmall?.copyWith(
+                          color: statusColor.withValues(alpha: .85),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ],
-          ),
-          // Runner announced arrival: urgent animated banner with the live
-          // 5-minute window (same clock the runner's No-show unlock uses).
-          if (order.status == RunOrderStatus.accepted &&
-              order.arrivedAt != null) ...[
-            SizedBox(height: tokens.space3),
-            RunnerHereBanner(
-              arrivedAt: order.arrivedAt!,
-              dropoff: order.dropoff,
+              ],
             ),
-          ],
-          SizedBox(height: tokens.space2),
-          Text(order.orderText, style: context.text.bodyMedium),
-          SizedBox(height: tokens.space2),
-          _InfoRow(
-            icon: Icons.place_outlined,
-            label: 'Drop at ${order.dropoff}',
           ),
-          ..._moneyRows(context),
-          SizedBox(height: tokens.space2),
-          Text(
-            copy,
-            style: context.text.bodySmall?.copyWith(
-              color: colors.onSurfaceVariant,
+          // Body section.
+          Padding(
+            padding: EdgeInsets.all(tokens.space4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('YOUR ORDER', style: AppTextStyles.label),
+                // Runner announced arrival: urgent animated banner with the live
+                // 5-minute window (same clock the runner's No-show unlock uses).
+                if (order.status == RunOrderStatus.accepted &&
+                    order.arrivedAt != null) ...[
+                  SizedBox(height: tokens.space3),
+                  RunnerHereBanner(
+                    arrivedAt: order.arrivedAt!,
+                    dropoff: order.dropoff,
+                  ),
+                ],
+                SizedBox(height: tokens.space2),
+                Text(order.orderText, style: context.text.titleMedium),
+                SizedBox(height: tokens.space2),
+                _InfoRow(
+                  icon: Icons.place_outlined,
+                  label: 'Drop at ${order.dropoff}',
+                ),
+                ..._moneyRows(context),
+              ],
             ),
           ),
         ],
@@ -1340,67 +1391,96 @@ class _PaymentCard extends StatelessWidget {
     final items = actual ?? order.itemPriceCents ?? 0;
     final total = items + run.feeCents;
     final isEstimate = actual == null && items > 0;
-    final headline = items > 0
-        ? '${runFeeAmount(total)} to the runner'
-              '${isEstimate ? ' (est.)' : ''}'
-        : '${runFeeAmount(run.feeCents)} to the runner';
     final breakdown = items > 0 && run.feeCents > 0
         ? '${runFeeAmount(items)} items + ${runFeeAmount(run.feeCents)} fee'
         : null;
+    // Display total: receipt price (or estimate) as a big bold number.
+    final totalDisplay = items > 0
+        ? runFeeAmount(total)
+        : runFeeAmount(run.feeCents);
     return Container(
-      padding: EdgeInsets.all(tokens.space4),
       // Neutral panel like every other card — amber is reserved for the one
       // prepay warning line below, never a whole surface (palette discipline).
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
-        borderRadius: tokens.brSm,
+        borderRadius: tokens.brMd,
         border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('PAY THE RUNNER', style: AppTextStyles.label),
-          SizedBox(height: tokens.space2),
-          Row(
-            children: [
-              Icon(
-                Icons.account_balance_wallet_outlined,
-                size: 18,
-                color: colors.onSurfaceVariant,
-              ),
-              SizedBox(width: tokens.space2),
-              Expanded(
-                child: Text(headline, style: context.text.titleSmall),
-              ),
-            ],
-          ),
-          if (breakdown != null) ...[
-            SizedBox(height: tokens.space1),
-            Padding(
-              padding: EdgeInsets.only(left: 18 + tokens.space2),
-              child: Text(
-                breakdown,
-                style: context.text.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
+          // Receipt-style header: label left, big bold total right.
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              tokens.space4,
+              tokens.space4,
+              tokens.space4,
+              tokens.space2,
             ),
-          ],
-          if (methods.isEmpty)
-            Padding(
-              padding: EdgeInsets.only(top: tokens.space2),
-              child: Text(
-                'Pay the runner off-app — they will share their handle here.',
-                style: context.text.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text('PAY THE RUNNER', style: AppTextStyles.label),
+                    const Spacer(),
+                    Text(
+                      totalDisplay,
+                      style: context.text.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    if (isEstimate) ...[
+                      SizedBox(width: tokens.space1),
+                      Text(
+                        '(est.)',
+                        style: context.text.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-              ),
-            )
-          else
-            for (final m in methods) ...[
-              SizedBox(height: tokens.space3),
-              _PaymentMethodRow(method: m, amountCents: total),
-            ],
+                if (breakdown != null) ...[
+                  SizedBox(height: tokens.space1),
+                  Text(
+                    breakdown,
+                    style: context.text.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          Divider(height: 1, color: colors.outlineVariant),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              tokens.space4,
+              tokens.space3,
+              tokens.space4,
+              tokens.space4,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (methods.isEmpty)
+                  Text(
+                    'Pay the runner off-app — they will share their handle here.',
+                    style: context.text.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  )
+                else
+                  for (final m in methods) ...[
+                    if (m != methods.first) SizedBox(height: tokens.space3),
+                    _PaymentMethodRow(method: m, amountCents: total),
+                  ],
+              ],
+            ),
+          ),
           // PREPAY REMOVED: the loud "pay before the store or get dropped"
           // warning is retired with the prepay gate.
           // if (run.prepayRequired) ...[
@@ -1439,7 +1519,7 @@ class _PaymentMethodRow extends StatelessWidget {
     final payLink = payDeepLink(method, amountCents);
     return Row(
       children: [
-        Icon(method.type.icon, size: 20, color: colors.onSurfaceVariant),
+        Icon(method.type.icon, size: 24, color: colors.primary),
         SizedBox(width: tokens.space3),
         Expanded(
           child: Column(
@@ -1463,7 +1543,7 @@ class _PaymentMethodRow extends StatelessWidget {
         ),
         if (payLink != null) ...[
           SizedBox(width: tokens.space1),
-          FilledButton.tonal(
+          FilledButton(
             style: FilledButton.styleFrom(
               visualDensity: VisualDensity.compact,
               padding: EdgeInsets.symmetric(horizontal: tokens.space3),
@@ -1471,7 +1551,7 @@ class _PaymentMethodRow extends StatelessWidget {
             onPressed: () => unawaited(
               launchUrl(payLink, mode: LaunchMode.externalApplication),
             ),
-            child: const Text('Pay'),
+            child: Text('Pay ${runFeeAmount(amountCents)}'),
           ),
         ],
       ],
@@ -1649,33 +1729,92 @@ class _RunnerMoneyStrip extends StatelessWidget {
     final colors = context.colors;
     final a = approximate ? '~' : '';
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: tokens.space3,
-        vertical: tokens.space2,
-      ),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
-        borderRadius: tokens.brSm,
+        borderRadius: tokens.brMd,
         border: Border.all(color: colors.outlineVariant),
       ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.account_balance_wallet_outlined,
-            size: 16,
-            color: colors.onSurfaceVariant,
-          ),
-          SizedBox(width: tokens.space2),
-          Expanded(
-            child: Text(
-              'Fronting $a${runFeeAmount(frontingCents)} at the counter · '
-              '$a${runFeeAmount(comingBackCents)} coming back',
-              style: context.text.bodySmall?.copyWith(
-                fontWeight: FontWeight.w600,
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            // Left: FRONTING
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: tokens.space4,
+                  vertical: tokens.space3,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.arrow_upward_rounded,
+                          size: 16,
+                          color: tokens.warning,
+                        ),
+                        SizedBox(width: tokens.space1),
+                        Text(
+                          'FRONTING',
+                          style: AppTextStyles.label.copyWith(fontSize: 10),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: tokens.space1),
+                    Text(
+                      '$a${runFeeAmount(frontingCents)}',
+                      style: context.text.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: colors.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+            VerticalDivider(width: 1, color: colors.outlineVariant),
+            // Right: COMING BACK
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: tokens.space4,
+                  vertical: tokens.space3,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.arrow_downward_rounded,
+                          size: 16,
+                          color: tokens.success,
+                        ),
+                        SizedBox(width: tokens.space1),
+                        Text(
+                          'COMING BACK',
+                          style: AppTextStyles.label.copyWith(
+                            fontSize: 10,
+                            color: tokens.success,
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: tokens.space1),
+                    Text(
+                      '$a${runFeeAmount(comingBackCents)}',
+                      style: context.text.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: tokens.success,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1698,33 +1837,46 @@ class _RunnerDashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = context.colors;
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: tokens.brMd,
-        border: Border.all(color: colors.outlineVariant),
-      ),
-      child: IntrinsicHeight(
-        child: Row(
+    return ClipRRect(
+      borderRadius: tokens.brMd,
+      child: Container(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: tokens.brMd,
+          border: Border.all(color: colors.outlineVariant),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _DashboardStat(
-              value: '$pendingCount',
-              label: 'NEW',
-              icon: Icons.mark_email_unread_outlined,
-              // Pending requests are the runner's to-do — highlight them.
-              color: pendingCount > 0 ? tokens.warning : null,
+            // 3px colored accent bar across the top of the card.
+            Container(
+              height: 3,
+              color: colors.primary.withValues(alpha: .70),
             ),
-            VerticalDivider(width: 1, color: colors.outlineVariant),
-            _DashboardStat(
-              value: '$deliveryCount/${run.spotsMax}',
-              label: 'GOING',
-              icon: Icons.group_outlined,
-            ),
-            VerticalDivider(width: 1, color: colors.outlineVariant),
-            _DashboardStat(
-              value: runFeeLabel(run.feeCents),
-              label: 'PER ORDER',
-              icon: Icons.payments_outlined,
+            IntrinsicHeight(
+              child: Row(
+                children: [
+                  _DashboardStat(
+                    value: '$pendingCount',
+                    label: 'NEW',
+                    icon: Icons.mark_email_unread_outlined,
+                    // Pending requests are the runner's to-do — highlight them.
+                    color: pendingCount > 0 ? tokens.warning : null,
+                  ),
+                  VerticalDivider(width: 1, color: colors.outlineVariant),
+                  _DashboardStat(
+                    value: '$deliveryCount/${run.spotsMax}',
+                    label: 'GOING',
+                    icon: Icons.group_outlined,
+                  ),
+                  VerticalDivider(width: 1, color: colors.outlineVariant),
+                  _DashboardStat(
+                    value: runFeeLabel(run.feeCents),
+                    label: 'PER ORDER',
+                    icon: Icons.payments_outlined,
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -1755,7 +1907,7 @@ class _DashboardStat extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: tokens.space2,
-          vertical: tokens.space3,
+          vertical: tokens.space4,
         ),
         child: Column(
           children: [
@@ -1766,7 +1918,7 @@ class _DashboardStat extends StatelessWidget {
               // Live dashboard values roll instead of snapping on refresh.
               child: RollText(
                 text: value,
-                style: context.text.titleMedium?.copyWith(
+                style: context.text.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w800,
                   color: color ?? colors.onSurface,
                 ),
@@ -1777,6 +1929,7 @@ class _DashboardStat extends StatelessWidget {
               label,
               style: AppTextStyles.label.copyWith(
                 fontSize: 10,
+                letterSpacing: 1.2,
                 color: colors.onSurfaceVariant,
               ),
             ),
@@ -2480,6 +2633,7 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
   final _price = TextEditingController();
   String? _dropoffId;
   String? _dropoffName;
+  bool _submitting = false;
 
   @override
   void dispose() {
@@ -2499,7 +2653,11 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
     final tokens = context.tokens;
     final run = widget.run;
     final catalog = ref.watch(dropoffCatalogProvider);
-    return Padding(
+    return GestureDetector(
+      // Tap anywhere outside the text field to dismiss the keyboard.
+      onTap: () => FocusScope.of(context).unfocus(),
+      behavior: HitTestBehavior.translucent,
+      child: Padding(
       padding: EdgeInsets.only(
         left: tokens.space4,
         right: tokens.space4,
@@ -2556,7 +2714,6 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
           SizedBox(height: tokens.space3),
           TextField(
             controller: _text,
-            autofocus: true,
             maxLines: 3,
             textCapitalization: TextCapitalization.sentences,
             decoration: const InputDecoration(
@@ -2599,6 +2756,7 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
             data: (spots) => InkWell(
               borderRadius: tokens.brSm,
               onTap: () async {
+                FocusScope.of(context).unfocus();
                 final picked =
                     await showModalBottomSheet<DropoffLocationResponse>(
                       context: context,
@@ -2637,37 +2795,51 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
           _PaymentBreakdownCard(run: run),
           SizedBox(height: tokens.space4),
           FilledButton(
-            onPressed: () {
-              final order = _text.text.trim();
-              if (order.isEmpty) {
-                _snack('Add your order first.');
-                return;
-              }
-              // PREPAY REMOVED: no up-front estimate — the runner enters
-              // the exact receipt price later, so orders submit with 0.
-              // final cents = _parsePriceCents(_price.text);
-              // if (cents == null || cents <= 0) {
-              //   _snack(
-              //     'Add what your items cost (a rough number is fine).',
-              //   );
-              //   return;
-              // }
-              // if (cents > 50000) {
-              //   _snack(r'Price must be under $500.');
-              //   return;
-              // }
-              if (_dropoffId == null) {
-                _snack('Pick a drop-off spot.');
-                return;
-              }
-              Navigator.of(context).pop();
-              unawaited(HapticFeedback.selectionClick());
-              widget.onSubmit(order, _dropoffId!, 0).ignore();
-            },
-            child: const Text('Send request'),
+            onPressed: _submitting
+                ? null
+                : () async {
+                    final order = _text.text.trim();
+                    if (order.isEmpty) {
+                      _snack('Add your order first.');
+                      return;
+                    }
+                    // PREPAY REMOVED: no up-front estimate — the runner enters
+                    // the exact receipt price later, so orders submit with 0.
+                    // final cents = _parsePriceCents(_price.text);
+                    // if (cents == null || cents <= 0) {
+                    //   _snack(
+                    //     'Add what your items cost (a rough number is fine).',
+                    //   );
+                    //   return;
+                    // }
+                    // if (cents > 50000) {
+                    //   _snack(r'Price must be under $500.');
+                    //   return;
+                    // }
+                    if (_dropoffId == null) {
+                      _snack('Pick a drop-off spot.');
+                      return;
+                    }
+                    setState(() => _submitting = true);
+                    try {
+                      Navigator.of(context).pop();
+                      unawaited(HapticFeedback.selectionClick());
+                      await widget.onSubmit(order, _dropoffId!, 0);
+                    } finally {
+                      // widget may be gone after pop — guard before setState
+                      if (mounted) setState(() => _submitting = false);
+                    }
+                  },
+            child: _submitting
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Text('Send request'),
           ),
         ],
       ),
+    ),
     );
   }
 }

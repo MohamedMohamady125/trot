@@ -109,8 +109,11 @@ class _SellScreenState extends ConsumerState<SellScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Sell something')),
       body: SafeArea(
-        child: Column(
-          children: [
+        child: GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          behavior: HitTestBehavior.translucent,
+          child: Column(
+            children: [
             // -- Step indicator --
             _StepIndicator(currentStep: _currentStep),
             // -- Form body --
@@ -267,6 +270,7 @@ class _SellScreenState extends ConsumerState<SellScreen> {
               ),
             ),
           ],
+          ),
         ),
       ),
     );

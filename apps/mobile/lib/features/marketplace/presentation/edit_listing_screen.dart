@@ -120,8 +120,11 @@ class _EditListingScreenState extends ConsumerState<EditListingScreen> {
           _prefill(listing);
           final tokens = context.tokens;
           return SafeArea(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(tokens.space4),
+            child: GestureDetector(
+              onTap: () => FocusScope.of(context).unfocus(),
+              behavior: HitTestBehavior.translucent,
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(tokens.space4),
               child: Form(
                 key: _formKey,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -218,6 +221,7 @@ class _EditListingScreenState extends ConsumerState<EditListingScreen> {
                   ],
                 ),
               ),
+            ),
             ),
           );
         },

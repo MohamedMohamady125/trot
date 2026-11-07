@@ -12,7 +12,7 @@ class RatingCreateRequest(BaseModel):
     rated_user_id: uuid.UUID
     context_type: RatingContext
     context_id: uuid.UUID
-    stars: int = Field(ge=1, le=5)
+    stars: float = Field(ge=1.0, le=5.0)
     comment: str | None = Field(default=None, max_length=2000)
 
 
@@ -24,7 +24,7 @@ class RatingResponse(BaseModel):
     rated_user_id: uuid.UUID
     context_type: RatingContext
     context_id: uuid.UUID
-    stars: int
+    stars: float
     comment: str | None
     created_at: datetime
 

@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 import httpx
 from sqlalchemy import func, select
 
+from app.core.scoring import GLOBAL_MEAN_SEED
 from app.db.session import async_session_factory
 from app.models import DailyMetric, Listing, Notification, User
 from app.models.enums import ListingStatus
@@ -58,7 +59,7 @@ async def test_purge_verification_codes(client: httpx.AsyncClient) -> None:
 
 async def test_global_mean_seeded_when_empty() -> None:
     async with async_session_factory() as session:
-        assert await recompute_global_mean_job(session) == 4.0
+        assert await recompute_global_mean_job(session) == GLOBAL_MEAN_SEED
 
 
 async def test_purge_notifications_respects_retention(client: httpx.AsyncClient) -> None:

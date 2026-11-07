@@ -105,8 +105,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         leading: BackButton(onPressed: () => context.go('/login')),
       ),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
+        child: GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          behavior: HitTestBehavior.translucent,
+          child: Center(
+            child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(
               horizontal: tokens.space6,
               vertical: tokens.space8,
@@ -268,6 +271,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               ),
             ),
           ),
+        ),
         ),
       ),
     );

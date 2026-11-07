@@ -38,7 +38,7 @@ class User(TimestampedBase):
         JSONB, default=list, server_default="[]", nullable=False
     )
     # Cached Bayesian reputation (spec §5.2); recomputed inside each rating transaction.
-    reputation_score: Mapped[float] = mapped_column(Numeric(3, 2), default=4.0)
+    reputation_score: Mapped[float] = mapped_column(Numeric(3, 2), default=5.0)
     rating_count: Mapped[int] = mapped_column(Integer, default=0)
     role: Mapped[UserRole] = mapped_column(
         Enum(UserRole, name="user_role"), default=UserRole.student

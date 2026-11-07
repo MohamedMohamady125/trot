@@ -286,7 +286,7 @@ class RunsRepository {
   Future<void> submitRating({
     required String ratedUserId,
     required String orderId,
-    required int stars,
+    required double stars,
     String? comment,
   }) async {
     await _api.getRatingsApi().createRatingApiV1RatingsPost(

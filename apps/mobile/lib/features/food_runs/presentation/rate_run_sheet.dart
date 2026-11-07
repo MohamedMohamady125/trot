@@ -84,7 +84,7 @@ class _RateRunSheetState extends ConsumerState<_RateRunSheet> {
   final _comment = TextEditingController();
   final _commentFocus = FocusNode();
   final _tags = <String>{};
-  int _stars = 0;
+  double _stars = 0;
   bool _submitting = false;
 
   @override
@@ -110,7 +110,7 @@ class _RateRunSheetState extends ConsumerState<_RateRunSheet> {
   }
 
   Future<void> _submit() async {
-    if (_stars == 0) return;
+    if (_stars <= 0) return;
     setState(() => _submitting = true);
     final messenger = ScaffoldMessenger.of(context);
     try {
@@ -136,7 +136,7 @@ class _RateRunSheetState extends ConsumerState<_RateRunSheet> {
           ),
         ),
       );
-      Navigator.of(context).pop();
+      // Do NOT pop on error — keep the sheet open so the user can retry.
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -145,9 +145,12 @@ class _RateRunSheetState extends ConsumerState<_RateRunSheet> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      child: ColoredBox(
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      behavior: HitTestBehavior.translucent,
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: ColoredBox(
         color: context.colors.surface,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -165,23 +168,26 @@ class _RateRunSheetState extends ConsumerState<_RateRunSheet> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      for (var star = 1; star <= 5; star++)
-                        IconButton(
-                          tooltip: '$star star${star == 1 ? '' : 's'}',
-                          iconSize: 40,
-                          onPressed: () => setState(() => _stars = star),
-                          icon: Icon(
-                            star <= _stars ? Icons.star : Icons.star_border,
-                            color: star <= _stars
-                                ? tokens.ratingStar
-                                : context.colors.onSurfaceVariant,
-                          ),
-                        ),
-                    ],
+                  _HalfStarRow(
+                    value: _stars,
+                    onChanged: (v) {
+                      FocusScope.of(context).unfocus();
+                      setState(() => _stars = v);
+                    },
                   ),
+                  if (_stars > 0) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      _stars % 1 == 0
+                          ? '${_stars.toInt()} star${_stars == 1 ? '' : 's'}'
+                          : '$_stars stars',
+                      textAlign: TextAlign.center,
+                      style: context.text.labelMedium?.copyWith(
+                        color: tokens.ratingStar,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
                   SizedBox(height: tokens.space3),
                   Wrap(
                     alignment: WrapAlignment.center,
@@ -192,11 +198,14 @@ class _RateRunSheetState extends ConsumerState<_RateRunSheet> {
                         _TagPill(
                           label: tag,
                           selected: _tags.contains(tag),
-                          onTap: () => setState(
-                            () => _tags.contains(tag)
-                                ? _tags.remove(tag)
-                                : _tags.add(tag),
-                          ),
+                          onTap: () {
+                            FocusScope.of(context).unfocus();
+                            setState(
+                              () => _tags.contains(tag)
+                                  ? _tags.remove(tag)
+                                  : _tags.add(tag),
+                            );
+                          },
                         ),
                     ],
                   ),
@@ -240,6 +249,7 @@ class _RateRunSheetState extends ConsumerState<_RateRunSheet> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -339,6 +349,75 @@ class _TagPill extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Five half-star slots — tap left half of a star = N-0.5, tap right half = N.
+/// Produces values 0.5, 1.0, 1.5 … 5.0 so averages read as "4.3" not "4".
+class _HalfStarRow extends StatelessWidget {
+  const _HalfStarRow({required this.value, required this.onChanged});
+
+  final double value;
+  final ValueChanged<double> onChanged;
+
+  static const _count = 5;
+  static const _size = 44.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final inactive = context.colors.onSurfaceVariant.withValues(alpha: .3);
+    return Semantics(
+      label: 'Star rating, ${value == 0 ? "not rated" : "$value out of 5"}',
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 1; i <= _count; i++)
+            SizedBox(
+              width: _size,
+              height: _size,
+              child: Stack(
+                children: [
+                  // Full star icon as backdrop.
+                  Center(
+                    child: Icon(
+                      i <= value
+                          ? Icons.star_rounded
+                          : i - 0.5 == value
+                          ? Icons.star_half_rounded
+                          : Icons.star_outline_rounded,
+                      size: 38,
+                      color: i <= value || i - 0.5 == value
+                          ? tokens.ratingStar
+                          : inactive,
+                    ),
+                  ),
+                  // Left half → i-0.5 stars.
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: _size / 2,
+                    child: GestureDetector(
+                      onTap: () => onChanged(i - 0.5),
+                    ),
+                  ),
+                  // Right half → i stars.
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: _size / 2,
+                    child: GestureDetector(
+                      onTap: () => onChanged(i.toDouble()),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

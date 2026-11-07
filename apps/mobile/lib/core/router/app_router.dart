@@ -90,7 +90,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/verify',
         builder: (_, state) {
-          final extra = state.extra! as (String, String);
+          final extra = state.extra as (String, String)?;
+          if (extra == null) return const LoginScreen();
           return VerifyScreen(email: extra.$1, password: extra.$2);
         },
       ),

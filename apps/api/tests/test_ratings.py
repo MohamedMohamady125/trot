@@ -17,7 +17,7 @@ def test_bayesian_cold_start_neutral() -> None:
     """A brand-new user sits at the global mean, not at 0."""
     assert bayesian_reputation(
         ratings_sum=0, ratings_count=0, global_mean=GLOBAL_MEAN_SEED
-    ) == pytest.approx(4.0)
+    ) == pytest.approx(GLOBAL_MEAN_SEED)
 
 
 def test_bayesian_small_sample_does_not_outrank_large() -> None:
@@ -117,7 +117,8 @@ async def test_rating_creates_feed_notification(client: httpx.AsyncClient) -> No
             .one()
         )
     assert str(note.user_id) == seller_id
-    assert note.payload["stars"] == "4"
+    # Stars are floats since half-star ratings shipped; payload stringifies the float.
+    assert note.payload["stars"] == "4.0"
     assert note.payload["rater_name"]
 
 

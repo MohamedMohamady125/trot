@@ -75,6 +75,249 @@
         "title": "AdminBroadcastResponse",
         "type": "object"
       },
+      "AdminUserDetail": {
+        "properties": {
+          "avatar_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Key"
+          },
+          "bio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "email_verified": {
+            "title": "Email Verified",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_active_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Active At"
+          },
+          "major": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Major"
+          },
+          "open_reports_against": {
+            "title": "Open Reports Against",
+            "type": "integer"
+          },
+          "orders_count": {
+            "title": "Orders Count",
+            "type": "integer"
+          },
+          "rating_count": {
+            "title": "Rating Count",
+            "type": "integer"
+          },
+          "reports_against": {
+            "title": "Reports Against",
+            "type": "integer"
+          },
+          "reputation_score": {
+            "title": "Reputation Score",
+            "type": "number"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "runs_count": {
+            "title": "Runs Count",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/UserStatus"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "role",
+          "status",
+          "email_verified",
+          "reputation_score",
+          "rating_count",
+          "runs_count",
+          "orders_count",
+          "created_at",
+          "last_active_at",
+          "year",
+          "major",
+          "bio",
+          "avatar_key",
+          "reports_against",
+          "open_reports_against"
+        ],
+        "title": "AdminUserDetail",
+        "type": "object"
+      },
+      "AdminUserItem": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "email_verified": {
+            "title": "Email Verified",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_active_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Active At"
+          },
+          "orders_count": {
+            "title": "Orders Count",
+            "type": "integer"
+          },
+          "rating_count": {
+            "title": "Rating Count",
+            "type": "integer"
+          },
+          "reputation_score": {
+            "title": "Reputation Score",
+            "type": "number"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "runs_count": {
+            "title": "Runs Count",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/UserStatus"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "role",
+          "status",
+          "email_verified",
+          "reputation_score",
+          "rating_count",
+          "runs_count",
+          "orders_count",
+          "created_at",
+          "last_active_at"
+        ],
+        "title": "AdminUserItem",
+        "type": "object"
+      },
+      "AdminUserPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminUserItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor",
+          "total"
+        ],
+        "title": "AdminUserPage",
+        "type": "object"
+      },
       "AvatarUploadUrlRequest": {
         "description": "Signed-URL request for a profile photo (required to post a run).",
         "properties": {
@@ -1051,6 +1294,37 @@
         "title": "DropoffLocationResponse",
         "type": "object"
       },
+      "EmailStats": {
+        "properties": {
+          "by_kind": {
+            "items": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            "title": "By Kind",
+            "type": "array"
+          },
+          "sent_7d": {
+            "title": "Sent 7D",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sent_7d",
+          "by_kind"
+        ],
+        "title": "EmailStats",
+        "type": "object"
+      },
       "EventStat": {
         "properties": {
           "count": {
@@ -1074,7 +1348,7 @@
         "title": "EventStat",
         "type": "object"
       },
-      "FlagItem": {
+      "FlagResponse": {
         "properties": {
           "enabled": {
             "title": "Enabled",
@@ -1094,7 +1368,37 @@
           "enabled",
           "rollout_percent"
         ],
-        "title": "FlagItem",
+        "title": "FlagResponse",
+        "type": "object"
+      },
+      "FlagUpdateRequest": {
+        "properties": {
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "rollout_percent": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rollout Percent"
+          }
+        },
+        "title": "FlagUpdateRequest",
         "type": "object"
       },
       "FoodSpotCategory": {
@@ -1284,6 +1588,29 @@
         "title": "HealthResponse",
         "type": "object"
       },
+      "HeatmapCell": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "dow": {
+            "title": "Dow",
+            "type": "integer"
+          },
+          "hour": {
+            "title": "Hour",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dow",
+          "hour",
+          "count"
+        ],
+        "title": "HeatmapCell",
+        "type": "object"
+      },
       "ImageUploadRequest": {
         "description": "Direct image upload: base64 body, stored in Postgres.\n\nBase64 inflates ~33%, so the field cap is above the 5MB binary limit;\nthe decoded size is enforced server-side.",
         "properties": {
@@ -1366,6 +1693,79 @@
           "key"
         ],
         "title": "ImageUploadUrlResponse",
+        "type": "object"
+      },
+      "KPIs": {
+        "properties": {
+          "active_runs": {
+            "title": "Active Runs",
+            "type": "integer"
+          },
+          "avg_rating": {
+            "title": "Avg Rating",
+            "type": "number"
+          },
+          "completion_rate": {
+            "title": "Completion Rate",
+            "type": "number"
+          },
+          "new_users_today": {
+            "title": "New Users Today",
+            "type": "integer"
+          },
+          "new_users_week": {
+            "title": "New Users Week",
+            "type": "integer"
+          },
+          "no_show_rate": {
+            "title": "No Show Rate",
+            "type": "number"
+          },
+          "open_reports": {
+            "title": "Open Reports",
+            "type": "integer"
+          },
+          "orders_today": {
+            "title": "Orders Today",
+            "type": "integer"
+          },
+          "orders_yesterday": {
+            "title": "Orders Yesterday",
+            "type": "integer"
+          },
+          "runs_today": {
+            "title": "Runs Today",
+            "type": "integer"
+          },
+          "runs_yesterday": {
+            "title": "Runs Yesterday",
+            "type": "integer"
+          },
+          "total_ratings": {
+            "title": "Total Ratings",
+            "type": "integer"
+          },
+          "total_users": {
+            "title": "Total Users",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_users",
+          "new_users_today",
+          "new_users_week",
+          "active_runs",
+          "runs_today",
+          "runs_yesterday",
+          "orders_today",
+          "orders_yesterday",
+          "avg_rating",
+          "total_ratings",
+          "completion_rate",
+          "no_show_rate",
+          "open_reports"
+        ],
+        "title": "KPIs",
         "type": "object"
       },
       "ListingCategory": {
@@ -2033,6 +2433,24 @@
         "title": "PaymentMethod",
         "type": "object"
       },
+      "PaymentMethodSplit": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "count"
+        ],
+        "title": "PaymentMethodSplit",
+        "type": "object"
+      },
       "PaymentMethodType": {
         "description": "Off-app peer payment rails a runner can advertise (food-runs spec).\n\nCampusConnect never moves money \u2014 these are just handles a requester\nuses to pay the runner in the corresponding third-party app.",
         "enum": [
@@ -2154,6 +2572,29 @@
         "title": "RankedTutorResponse",
         "type": "object"
       },
+      "RatingBucket": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "pct": {
+            "title": "Pct",
+            "type": "number"
+          },
+          "stars": {
+            "title": "Stars",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stars",
+          "count",
+          "pct"
+        ],
+        "title": "RatingBucket",
+        "type": "object"
+      },
       "RatingContext": {
         "enum": [
           "listing",
@@ -2194,7 +2635,7 @@
             "maximum": 5.0,
             "minimum": 1.0,
             "title": "Stars",
-            "type": "integer"
+            "type": "number"
           }
         },
         "required": [
@@ -2277,7 +2718,7 @@
           },
           "stars": {
             "title": "Stars",
-            "type": "integer"
+            "type": "number"
           }
         },
         "required": [
@@ -2318,6 +2759,49 @@
           "redis"
         ],
         "title": "ReadyResponse",
+        "type": "object"
+      },
+      "RecentRun": {
+        "properties": {
+          "fee_cents": {
+            "title": "Fee Cents",
+            "type": "integer"
+          },
+          "leaving_at": {
+            "title": "Leaving At",
+            "type": "string"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "integer"
+          },
+          "posted_ago": {
+            "title": "Posted Ago",
+            "type": "string"
+          },
+          "runner": {
+            "title": "Runner",
+            "type": "string"
+          },
+          "spot": {
+            "title": "Spot",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "runner",
+          "spot",
+          "orders",
+          "fee_cents",
+          "status",
+          "leaving_at",
+          "posted_ago"
+        ],
+        "title": "RecentRun",
         "type": "object"
       },
       "RefreshRequest": {
@@ -3142,6 +3626,29 @@
         "title": "RunUserSummary",
         "type": "object"
       },
+      "RunnerStat": {
+        "properties": {
+          "avg_rating": {
+            "title": "Avg Rating",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "runs",
+          "avg_rating"
+        ],
+        "title": "RunnerStat",
+        "type": "object"
+      },
       "ScreenStat": {
         "properties": {
           "avg_seconds": {
@@ -3175,6 +3682,42 @@
         "title": "ScreenStat",
         "type": "object"
       },
+      "SpotStat": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "runs"
+        ],
+        "title": "SpotStat",
+        "type": "object"
+      },
+      "StatusCount": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "count"
+        ],
+        "title": "StatusCount",
+        "type": "object"
+      },
       "SubscriptionResponse": {
         "properties": {
           "current_period_end": {
@@ -3203,6 +3746,24 @@
           "current_period_end"
         ],
         "title": "SubscriptionResponse",
+        "type": "object"
+      },
+      "TimeSeriesPoint": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "value"
+        ],
+        "title": "TimeSeriesPoint",
         "type": "object"
       },
       "TokenResponse": {
@@ -3467,6 +4028,39 @@
         ],
         "title": "UserRole",
         "type": "string"
+      },
+      "UserStatus": {
+        "enum": [
+          "active",
+          "suspended",
+          "banned"
+        ],
+        "title": "UserStatus",
+        "type": "string"
+      },
+      "UserStatusUpdateRequest": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "$ref": "#/components/schemas/UserStatus"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "UserStatusUpdateRequest",
+        "type": "object"
       },
       "UserUpdateRequest": {
         "properties": {
@@ -3737,6 +4331,63 @@
         ]
       }
     },
+    "/api/v1/admin/flags/{key}": {
+      "patch": {
+        "operationId": "update_flag_api_v1_admin_flags__key__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlagUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlagResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Flag",
+        "tags": [
+          "meta"
+        ]
+      }
+    },
     "/api/v1/admin/metrics": {
       "get": {
         "operationId": "admin_metrics_api_v1_admin_metrics_get",
@@ -3789,7 +4440,6 @@
     },
     "/api/v1/admin/notifications": {
       "post": {
-        "description": "Send a custom announcement (in-app feed + push) to chosen users or everyone.",
         "operationId": "send_broadcast_api_v1_admin_notifications_post",
         "requestBody": {
           "content": {
@@ -3955,6 +4605,790 @@
         "summary": "Update Report",
         "tags": [
           "reports"
+        ]
+      }
+    },
+    "/api/v1/admin/stats/email": {
+      "get": {
+        "operationId": "stats_email_api_v1_admin_stats_email_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailStats"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stats Email",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/stats/heatmap": {
+      "get": {
+        "operationId": "stats_heatmap_api_v1_admin_stats_heatmap_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 90,
+              "minimum": 7,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HeatmapCell"
+                  },
+                  "title": "Response Stats Heatmap Api V1 Admin Stats Heatmap Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stats Heatmap",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/stats/kpis": {
+      "get": {
+        "operationId": "stats_kpis_api_v1_admin_stats_kpis_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KPIs"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stats Kpis",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/stats/order-status": {
+      "get": {
+        "operationId": "stats_order_status_api_v1_admin_stats_order_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StatusCount"
+                  },
+                  "title": "Response Stats Order Status Api V1 Admin Stats Order Status Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stats Order Status",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/stats/orders-series": {
+      "get": {
+        "operationId": "stats_orders_series_api_v1_admin_stats_orders_series_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 90,
+              "minimum": 7,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TimeSeriesPoint"
+                  },
+                  "title": "Response Stats Orders Series Api V1 Admin Stats Orders Series Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stats Orders Series",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/stats/payment-methods": {
+      "get": {
+        "description": "Count runs by each payment_prefs value (unnested from JSONB array).",
+        "operationId": "stats_payment_methods_api_v1_admin_stats_payment_methods_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PaymentMethodSplit"
+                  },
+                  "title": "Response Stats Payment Methods Api V1 Admin Stats Payment Methods Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stats Payment Methods",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/stats/rating-dist": {
+      "get": {
+        "operationId": "stats_rating_dist_api_v1_admin_stats_rating_dist_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RatingBucket"
+                  },
+                  "title": "Response Stats Rating Dist Api V1 Admin Stats Rating Dist Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stats Rating Dist",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/stats/recent-runs": {
+      "get": {
+        "operationId": "stats_recent_runs_api_v1_admin_stats_recent_runs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecentRun"
+                  },
+                  "title": "Response Stats Recent Runs Api V1 Admin Stats Recent Runs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stats Recent Runs",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/stats/run-status": {
+      "get": {
+        "operationId": "stats_run_status_api_v1_admin_stats_run_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StatusCount"
+                  },
+                  "title": "Response Stats Run Status Api V1 Admin Stats Run Status Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stats Run Status",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/stats/runs-series": {
+      "get": {
+        "operationId": "stats_runs_series_api_v1_admin_stats_runs_series_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 90,
+              "minimum": 7,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TimeSeriesPoint"
+                  },
+                  "title": "Response Stats Runs Series Api V1 Admin Stats Runs Series Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stats Runs Series",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/stats/spots-top": {
+      "get": {
+        "operationId": "stats_spots_top_api_v1_admin_stats_spots_top_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 8,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SpotStat"
+                  },
+                  "title": "Response Stats Spots Top Api V1 Admin Stats Spots Top Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stats Spots Top",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/stats/top-runners": {
+      "get": {
+        "operationId": "stats_top_runners_api_v1_admin_stats_top_runners_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 90,
+              "minimum": 7,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 5,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RunnerStat"
+                  },
+                  "title": "Response Stats Top Runners Api V1 Admin Stats Top Runners Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stats Top Runners",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/stats/user-growth": {
+      "get": {
+        "operationId": "stats_user_growth_api_v1_admin_stats_user_growth_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 90,
+              "minimum": 7,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TimeSeriesPoint"
+                  },
+                  "title": "Response Stats User Growth Api V1 Admin Stats User Growth Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stats User Growth",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "operationId": "list_users_api_v1_admin_users_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/UserStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/UserRole"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Users",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{user_id}": {
+      "get": {
+        "operationId": "get_user_api_v1_admin_users__user_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get User",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{user_id}/status": {
+      "patch": {
+        "operationId": "set_user_status_api_v1_admin_users__user_id__status_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserStatusUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set User Status",
+        "tags": [
+          "admin"
         ]
       }
     },
@@ -5600,7 +7034,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/FlagItem"
+                    "$ref": "#/components/schemas/FlagResponse"
                   },
                   "title": "Response Get Flags Api V1 Flags Get",
                   "type": "array"

@@ -114,7 +114,7 @@ def _unsubscribe_footer(user_id: uuid.UUID, scope: str) -> str:
         f"?token={make_unsubscribe_token(user_id, scope)}"
     )
     label = "these alerts" if scope == PREF_RUN_POSTED else "emails like this"
-    return f"\n\n—\nUnsubscribe from {label}: {url}\n{_POSTAL_LINE}"
+    return f"\n\nUnsubscribe from {label}: {url}\n{_POSTAL_LINE}"
 
 
 # --- Consent / cap queries ----------------------------------------------------
@@ -216,17 +216,16 @@ async def send_welcome_email(session: AsyncSession, *, user: User) -> None:
     body = (
         f"Hey {user.display_name.split(' ')[0]},\n\n"
         "Your campus email is verified. Trot in 15 seconds:\n\n"
-        '1. Someone posts a run — "Chick-fil-A, leaving at 6".\n'
+        '1. Someone posts a run: "Chick-fil-A, leaving at 6".\n'
         "2. You add your order and a drop-off spot.\n"
         "3. They bring it back. You pay them directly, plus their small fee.\n\n"
-        "Heading out yourself? Post the run and keep the fees.\n\n"
-        "— Trot"
+        "Heading out yourself? Post the run and keep the fees."
     )
     await send_program_email(
         session,
         user=user,
         kind=KIND_WELCOME,
-        subject="You're in — here's how Trot works",
+        subject="You're in! Here's how Trot works",
         body=body,
     )
 
@@ -257,7 +256,7 @@ async def send_order_confirmed_email(
         session,
         user=requester,
         kind=KIND_ORDER_CONFIRMED,
-        subject=f"Order's in — {run.food_spot.name}"[:50],
+        subject=f"Order's in: {run.food_spot.name}"[:50],
         body=body,
     )
 
@@ -265,7 +264,7 @@ async def send_order_confirmed_email(
 async def send_order_accepted_email(session: AsyncSession, *, order: RunOrder, run: Run) -> None:
     total, _ = _order_total_cents(order, run)
     prepay = (
-        f"\n\nThis is a PREPAY run — pay {run.runner.display_name} now in the app."
+        f"\n\nThis is a PREPAY run. Pay {run.runner.display_name} now in the app."
         if run.prepay_required
         else ""
     )
@@ -280,7 +279,7 @@ async def send_order_accepted_email(session: AsyncSession, *, order: RunOrder, r
         session,
         user=order.requester,
         kind=KIND_ORDER_ACCEPTED,
-        subject=f"Accepted — {run.food_spot.name} run"[:50],
+        subject=f"Accepted: {run.food_spot.name} run"[:50],
         body=body,
     )
 
@@ -291,7 +290,7 @@ async def send_run_receipt_email(session: AsyncSession, *, order: RunOrder, run:
     item = order.actual_price_cents if final else order.item_price_cents
     assert item is not None
     paid = order.payment_confirmed_at is not None or order.payment_submitted_at is not None
-    settle = "Payment is settled — all done." if paid else "Settle up in the app if you haven't."
+    settle = "Payment is settled. All done." if paid else "Settle up in the app if you haven't."
     body = (
         f"{run.runner.display_name} delivered your {run.food_spot.name} order.\n\n"
         f"ORDER: {order.order_text}\n"
@@ -304,7 +303,7 @@ async def send_run_receipt_email(session: AsyncSession, *, order: RunOrder, run:
         session,
         user=order.requester,
         kind=KIND_RUN_RECEIPT,
-        subject="Delivered — your receipt",
+        subject="Delivered: your receipt",
         body=body,
     )
 
@@ -323,7 +322,7 @@ async def send_payment_reminder_email(
         session,
         user=requester,
         kind=KIND_PAYMENT_REMINDER,
-        subject=f"You owe {format_dollars(owed_cents)} — {run.food_spot.name}"[:50],
+        subject=f"You owe {format_dollars(owed_cents)} for {run.food_spot.name}"[:50],
         body=body,
     )
 

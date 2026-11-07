@@ -114,11 +114,13 @@ class AuthService:
         await self._email.send(
             to=to_email or user.email,
             subject=subjects[purpose],
+            # The code sits alone on its own paragraph: the HTML template
+            # renders a lone 6-digit paragraph as the big code chip.
             body=(
-                f"Your Trot verification code is {code}.\n\n"
+                f"Your Trot verification code:\n\n"
+                f"{code}\n\n"
                 f"It expires in {CODE_TTL_MINUTES} minutes. If you didn't request this, "
-                "you can safely ignore this email.\n\n"
-                "— Trot · food runs at GCU · trot.website"
+                "you can safely ignore this email."
             ),
         )
 

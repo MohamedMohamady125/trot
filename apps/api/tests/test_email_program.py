@@ -117,7 +117,7 @@ async def test_accepted_email_calls_out_prepay(client: httpx.AsyncClient) -> Non
 
     accepted = _mail(provider.sent[start:], to="req@campus.edu", subject_part="Accepted")
     assert len(accepted) == 1
-    assert "PREPAY run — pay runner now in the app" in accepted[0]["body"]
+    assert "PREPAY run. Pay runner now in the app" in accepted[0]["body"]
 
 
 async def _complete_run_with_order(

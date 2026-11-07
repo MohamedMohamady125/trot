@@ -108,8 +108,18 @@ class AuthService:
             VerificationPurpose.password_reset: "Reset your Trot password",
             VerificationPurpose.email_change: "Confirm your new Trot email",
         }
+        # Deliverability: a bare one-liner from a young domain is a classic
+        # spam-filter signature at the campus Outlook gateway. Say who we are,
+        # why they got it, and that it expires.
         await self._email.send(
-            to=to_email or user.email, subject=subjects[purpose], body=f"Your code is {code}."
+            to=to_email or user.email,
+            subject=subjects[purpose],
+            body=(
+                f"Your Trot verification code is {code}.\n\n"
+                f"It expires in {CODE_TTL_MINUTES} minutes. If you didn't request this, "
+                "you can safely ignore this email.\n\n"
+                "— Trot · food runs at GCU · trot.website"
+            ),
         )
 
     async def resend_code(self, *, email: str) -> None:

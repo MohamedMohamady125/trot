@@ -1,6 +1,8 @@
 """M2 acceptance: register → verify → login → guarded route → refresh → logout,
 brute-force 429, cross-account protections (spec §14 M2)."""
 
+import re
+
 import httpx
 
 from app.integrations.email.provider import get_email_provider
@@ -15,8 +17,8 @@ def _last_code_for(email: str) -> str:
     assert isinstance(provider, StubEmailProvider)
     sent = [m for m in provider.sent if m["to"] == email]
     assert sent, f"no email sent to {email}"
-    # Body format: "Your code is 123456."
-    return sent[-1]["body"].split()[-1].rstrip(".")
+    # The 6-digit code appears in the body ("Your Trot verification code is 123456.").
+    return re.search(r"\b(\d{6})\b", sent[-1]["body"]).group(1)
 
 
 async def _register_and_verify(client: httpx.AsyncClient, email: str = EMAIL) -> None:

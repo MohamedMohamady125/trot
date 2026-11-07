@@ -1,6 +1,7 @@
 """M8 hardening tests: security headers, flags endpoint, cache, WS gating."""
 
 import asyncio
+import re
 import uuid
 
 import httpx
@@ -96,7 +97,8 @@ def _login_ws_user(tc: TestClient, email: str) -> str:
     )
     provider = get_email_provider()
     assert isinstance(provider, StubEmailProvider)
-    code = [m for m in provider.sent if m["to"] == email][-1]["body"].split()[-1].rstrip(".")
+    last_body = [m for m in provider.sent if m["to"] == email][-1]["body"]
+    code = re.search(r"\b(\d{6})\b", last_body).group(1)
     assert tc.post("/api/v1/auth/verify", json={"email": email, "code": code}).status_code == 200
     login = tc.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})
     assert login.status_code == 200

@@ -1,5 +1,7 @@
 """Test helpers: quick user factory returning auth headers."""
 
+import re
+
 import httpx
 
 PASSWORD = "Sup3rSecret!pw"
@@ -28,7 +30,8 @@ async def make_user(
     assert resp.status_code == 201, resp.text
     provider = get_email_provider()
     assert isinstance(provider, StubEmailProvider)
-    code = [m for m in provider.sent if m["to"] == email][-1]["body"].split()[-1].rstrip(".")
+    last_body = [m for m in provider.sent if m["to"] == email][-1]["body"]
+    code = re.search(r"\b(\d{6})\b", last_body).group(1)
     assert (
         await client.post("/api/v1/auth/verify", json={"email": email, "code": code})
     ).status_code == 200

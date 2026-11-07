@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Trot Admin — Analytics</title>
+  <title>Trot Admin</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -53,8 +53,9 @@
       display: flex;
       flex-direction: column;
       position: fixed;
-      top: 0; left: 0;
+      top: 0; left: 0; bottom: 0;
       z-index: 100;
+      overflow-y: auto;
     }
 
     .sidebar-logo {
@@ -146,7 +147,13 @@
     }
     .admin-info { flex: 1; min-width: 0; }
     .admin-name { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .admin-role { font-size: 11px; color: rgba(255,255,255,0.4); }
+    .admin-role { font-size: 11px; color: rgba(255,255,255,0.4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .logout-btn {
+      background: none; border: none; cursor: pointer;
+      color: rgba(255,255,255,0.4); font-size: 15px; padding: 4px;
+      border-radius: 6px;
+    }
+    .logout-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
 
     /* ─── MAIN ────────────────────────────────────── */
     .main {
@@ -214,8 +221,10 @@
       50% { opacity: 0.4; }
     }
 
-    /* ─── CONTENT ─────────────────────────────────── */
+    /* ─── CONTENT / VIEWS ─────────────────────────── */
     .content { padding: 28px 32px 48px; }
+    .view { display: none; }
+    .view.active { display: block; }
 
     /* ─── KPI ROW ─────────────────────────────────── */
     .kpi-grid {
@@ -263,6 +272,7 @@
       gap: 4px;
       font-size: 12px;
       font-weight: 600;
+      color: var(--text-2);
     }
     .kpi-trend.up { color: var(--green-text); }
     .kpi-trend.down { color: var(--red-text); }
@@ -369,6 +379,7 @@
     }
     .data-table tr:last-child td { border-bottom: none; }
     .data-table tr:hover td { background: #FAFAFA; }
+    .data-table tr.clickable { cursor: pointer; }
 
     .user-cell { display: flex; align-items: center; gap: 10px; }
     .user-av {
@@ -392,6 +403,7 @@
       border-radius: 100px;
       font-size: 11px;
       font-weight: 600;
+      white-space: nowrap;
     }
     .badge-dot { width: 6px; height: 6px; border-radius: 50%; }
     .badge-open    { background: rgba(59,130,246,0.1); color: #2563EB; }
@@ -401,6 +413,24 @@
     .badge-done    { background: rgba(107,114,128,0.1); color: #4B5563; }
     .badge-cancelled{ background: rgba(239,68,68,0.1); color: #DC2626; }
     .badge-expired { background: rgba(156,163,175,0.1); color: #6B7280; }
+    .badge-received{ background: rgba(16,185,129,0.1); color: #047857; }
+    .badge-delivered{ background: rgba(59,130,246,0.1); color: #2563EB; }
+    .badge-accepted{ background: rgba(139,92,246,0.1); color: #7C3AED; }
+    .badge-requested{ background: rgba(245,158,11,0.1); color: #B45309; }
+    .badge-declined{ background: rgba(156,163,175,0.1); color: #6B7280; }
+    .badge-no_show { background: rgba(239,68,68,0.1); color: #DC2626; }
+    /* user statuses */
+    .badge-active   { background: rgba(16,185,129,0.1); color: #047857; }
+    .badge-suspended{ background: rgba(245,158,11,0.1); color: #B45309; }
+    .badge-banned   { background: rgba(239,68,68,0.1); color: #DC2626; }
+    /* report statuses */
+    .badge-reviewing{ background: rgba(139,92,246,0.1); color: #7C3AED; }
+    .badge-actioned { background: rgba(16,185,129,0.1); color: #047857; }
+    .badge-dismissed{ background: rgba(156,163,175,0.1); color: #6B7280; }
+    /* roles */
+    .badge-role-admin    { background: rgba(184,64,53,0.1); color: var(--coral); }
+    .badge-role-moderator{ background: rgba(59,130,246,0.1); color: #2563EB; }
+    .badge-role-student  { background: var(--page-bg); color: var(--text-2); }
 
     /* ─── SPOT BAR ───────────────────────────────── */
     .spot-bars { display: flex; flex-direction: column; gap: 12px; }
@@ -493,6 +523,163 @@
     .kpi-spark { height: 36px; margin-top: 8px; }
     .kpi-spark canvas { width: 100% !important; height: 36px !important; }
 
+    /* ─── TOOLBAR / FORMS ────────────────────────── */
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+    .toolbar .spacer { flex: 1; }
+    .search-input, .select, .text-input, .textarea {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text-1);
+      background: #fff;
+      outline: none;
+      padding: 8px 12px;
+      transition: border-color 0.15s;
+    }
+    .search-input:focus, .select:focus, .text-input:focus, .textarea:focus { border-color: var(--coral); }
+    .search-input { width: 280px; }
+    .textarea { width: 100%; resize: vertical; min-height: 80px; }
+    .text-input { width: 100%; }
+    .field { margin-bottom: 16px; }
+    .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 5px; }
+    .field-hint { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: none; cursor: pointer;
+      border-radius: 8px;
+      font-size: 13px; font-weight: 600;
+      font-family: inherit;
+      padding: 8px 14px;
+      transition: all 0.15s;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--coral); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--coral-light); }
+    .btn-ghost { background: var(--page-bg); color: var(--text-1); }
+    .btn-ghost:hover:not(:disabled) { background: var(--border); }
+    .btn-amber { background: rgba(245,158,11,0.12); color: var(--amber-text); }
+    .btn-amber:hover:not(:disabled) { background: rgba(245,158,11,0.22); }
+    .btn-danger { background: rgba(239,68,68,0.1); color: var(--red-text); }
+    .btn-danger:hover:not(:disabled) { background: rgba(239,68,68,0.2); }
+    .btn-green { background: rgba(16,185,129,0.12); color: var(--green-text); }
+    .btn-green:hover:not(:disabled) { background: rgba(16,185,129,0.22); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+    .table-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--text-2);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-3);
+      font-size: 13px;
+    }
+    .empty-state .big { font-size: 32px; margin-bottom: 8px; }
+
+    /* ─── DRAWER ─────────────────────────────────── */
+    .drawer-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.35);
+      z-index: 200;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: 420px; max-width: 92vw;
+      background: #fff;
+      z-index: 201;
+      box-shadow: -8px 0 32px rgba(0,0,0,0.15);
+      transform: translateX(100%);
+      transition: transform 0.22s ease;
+      display: flex; flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 20px 24px; }
+    .drawer-close {
+      margin-left: auto;
+      background: var(--page-bg); border: none; cursor: pointer;
+      width: 30px; height: 30px; border-radius: 8px;
+      font-size: 14px; color: var(--text-2);
+    }
+    .drawer-close:hover { background: var(--border); }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-bottom: 20px; }
+    .detail-item .dl { font-size: 11px; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+    .detail-item .dv { font-size: 13px; font-weight: 600; }
+    .drawer-section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin: 20px 0 10px; }
+
+    /* ─── MODAL ──────────────────────────────────── */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 300;
+      display: none;
+      align-items: center; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 420px; max-width: 92vw;
+      padding: 24px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.3);
+    }
+    .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .modal-message { font-size: 13px; color: var(--text-2); line-height: 1.5; margin-bottom: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+
+    /* ─── TOAST ──────────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #111827; color: #fff;
+      font-size: 13px; font-weight: 500;
+      padding: 10px 18px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      z-index: 400;
+      opacity: 0;
+      transition: all 0.25s;
+      pointer-events: none;
+      max-width: 80vw;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.error { background: var(--red-text); }
+
+    /* ─── SWITCH ─────────────────────────────────── */
+    .switch {
+      position: relative; width: 38px; height: 22px;
+      background: var(--border); border-radius: 100px;
+      cursor: pointer; border: none; flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .switch::after {
+      content: ''; position: absolute;
+      top: 3px; left: 3px;
+      width: 16px; height: 16px;
+      background: #fff; border-radius: 50%;
+      box-shadow: var(--shadow-sm);
+      transition: left 0.15s;
+    }
+    .switch.on { background: var(--green); }
+    .switch.on::after { left: 19px; }
+    .switch:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .muted { color: var(--text-3); font-size: 12px; }
+
     /* scrollbar */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -510,51 +697,52 @@
   </div>
 
   <div class="sidebar-section-label">Analytics</div>
-  <a class="nav-item active" href="#">
+  <a class="nav-item" data-nav="overview" href="#overview">
     <span class="nav-icon">▤</span> Overview
   </a>
-  <a class="nav-item" href="#">
+  <a class="nav-item" data-nav="overview/runs" href="#overview/runs">
     <span class="nav-icon">🏃</span> Runs
   </a>
-  <a class="nav-item" href="#">
+  <a class="nav-item" data-nav="overview/orders" href="#overview/orders">
     <span class="nav-icon">📦</span> Orders
   </a>
-  <a class="nav-item" href="#">
-    <span class="nav-icon">👥</span> Users
+  <a class="nav-item" data-nav="overview/growth" href="#overview/growth">
+    <span class="nav-icon">📈</span> Growth
   </a>
-  <a class="nav-item" href="#">
+  <a class="nav-item" data-nav="overview/spots" href="#overview/spots">
     <span class="nav-icon">📍</span> Food Spots
   </a>
-  <a class="nav-item" href="#">
+  <a class="nav-item" data-nav="overview/ratings" href="#overview/ratings">
     <span class="nav-icon">⭐</span> Ratings
   </a>
 
   <div class="sidebar-section-label">Operations</div>
-  <a class="nav-item" href="#">
+  <a class="nav-item" data-nav="users" href="#users">
+    <span class="nav-icon">👥</span> Users
+  </a>
+  <a class="nav-item" data-nav="reports" href="#reports">
     <span class="nav-icon">🚨</span> Reports
-    <span class="nav-badge">3</span>
+    <span class="nav-badge" id="reports-badge" style="display:none;">0</span>
   </a>
-  <a class="nav-item" href="#">
+  <a class="nav-item" data-nav="broadcast" href="#broadcast">
+    <span class="nav-icon">🔔</span> Broadcast
+  </a>
+  <a class="nav-item" data-nav="emails" href="#emails">
     <span class="nav-icon">📧</span> Emails
-  </a>
-  <a class="nav-item" href="#">
-    <span class="nav-icon">🔔</span> Notifications
-  </a>
-  <a class="nav-item" href="#">
-    <span class="nav-icon">🚩</span> Feature Flags
   </a>
 
   <div class="sidebar-section-label">Config</div>
-  <a class="nav-item" href="#">
-    <span class="nav-icon">⚙️</span> Settings
+  <a class="nav-item" data-nav="flags" href="#flags">
+    <span class="nav-icon">🚩</span> Feature Flags
   </a>
 
   <div class="sidebar-footer">
     <div class="admin-avatar" id="admin-av-label">A</div>
     <div class="admin-info">
       <div class="admin-name" id="admin-name-label">Admin</div>
-      <div class="admin-role" id="admin-role-label">admin@trot.website</div>
+      <div class="admin-role" id="admin-role-label">—</div>
     </div>
+    <button class="logout-btn" id="logout-btn" title="Sign out">⏻</button>
   </div>
 </aside>
 
@@ -564,82 +752,76 @@
   <!-- HEADER -->
   <header class="header">
     <div>
-      <div class="header-title">Overview</div>
-      <div class="header-subtitle" id="today-date"></div>
+      <div class="header-title" id="header-title">Overview</div>
+      <div class="header-subtitle" id="header-subtitle"></div>
     </div>
     <div class="header-spacer"></div>
-    <div class="date-range">
-      <button class="date-btn" onclick="setRange(this,'7d')">7d</button>
-      <button class="date-btn active" onclick="setRange(this,'30d')">30d</button>
-      <button class="date-btn" onclick="setRange(this,'90d')">90d</button>
+    <div class="date-range" id="date-range">
+      <button class="date-btn" data-days="7">7d</button>
+      <button class="date-btn active" data-days="30">30d</button>
+      <button class="date-btn" data-days="90">90d</button>
     </div>
-    <div class="live-badge"><span class="live-dot"></span>Live</div>
+    <div class="live-badge" id="live-badge"><span class="live-dot"></span>Live</div>
   </header>
 
   <!-- CONTENT -->
   <div class="content">
 
+  <!-- ═══ VIEW: OVERVIEW ═══════════════════════════════ -->
+  <section class="view" id="view-overview">
+
     <!-- KPI CARDS -->
     <div class="kpi-grid">
-      <!-- Total Users -->
       <div class="kpi-card">
         <div class="kpi-label">
           <div class="kpi-icon" style="background:rgba(59,130,246,0.1);">👥</div>
           Total Users
         </div>
         <div class="kpi-value" id="kpi-users">—</div>
-        <div class="kpi-trend up"><span>↑ 12 new</span><span class="vs">vs last week</span></div>
+        <div class="kpi-trend up" id="trend-users"></div>
         <div class="kpi-spark"><canvas id="spark-users"></canvas></div>
       </div>
-      <!-- Active Runs -->
       <div class="kpi-card">
         <div class="kpi-label">
           <div class="kpi-icon" style="background:rgba(184,64,53,0.1);">🏃</div>
           Active Runs
         </div>
         <div class="kpi-value" id="kpi-active">—</div>
-        <div class="kpi-trend up"><span>↑ 3</span><span class="vs">vs 1h ago</span></div>
-        <div class="kpi-spark"><canvas id="spark-active"></canvas></div>
+        <div class="kpi-trend" id="trend-active"></div>
       </div>
-      <!-- Runs Today -->
       <div class="kpi-card">
         <div class="kpi-label">
           <div class="kpi-icon" style="background:rgba(139,92,246,0.1);">📋</div>
           Runs Today
         </div>
         <div class="kpi-value" id="kpi-runs-today">—</div>
-        <div class="kpi-trend up"><span>↑ 18%</span><span class="vs">vs yesterday</span></div>
+        <div class="kpi-trend" id="trend-runs"></div>
         <div class="kpi-spark"><canvas id="spark-runs"></canvas></div>
       </div>
-      <!-- Orders Today -->
       <div class="kpi-card">
         <div class="kpi-label">
           <div class="kpi-icon" style="background:rgba(16,185,129,0.1);">📦</div>
           Orders Today
         </div>
         <div class="kpi-value" id="kpi-orders">—</div>
-        <div class="kpi-trend up"><span>↑ 9%</span><span class="vs">vs yesterday</span></div>
+        <div class="kpi-trend" id="trend-orders"></div>
         <div class="kpi-spark"><canvas id="spark-orders"></canvas></div>
       </div>
-      <!-- Avg Rating -->
       <div class="kpi-card">
         <div class="kpi-label">
           <div class="kpi-icon" style="background:rgba(245,158,11,0.1);">⭐</div>
           Avg Rating
         </div>
         <div class="kpi-value" id="kpi-rating">—</div>
-        <div class="kpi-trend up"><span>↑ 0.1</span><span class="vs">vs last month</span></div>
-        <div class="kpi-spark"><canvas id="spark-rating"></canvas></div>
+        <div class="kpi-trend" id="trend-rating"></div>
       </div>
-      <!-- Completion Rate -->
       <div class="kpi-card">
         <div class="kpi-label">
           <div class="kpi-icon" style="background:rgba(16,185,129,0.1);">✓</div>
           Completion
         </div>
         <div class="kpi-value" id="kpi-completion">—</div>
-        <div class="kpi-trend up"><span>↑ 2%</span><span class="vs">vs last week</span></div>
-        <div class="kpi-spark"><canvas id="spark-completion"></canvas></div>
+        <div class="kpi-trend" id="trend-completion"></div>
       </div>
     </div>
 
@@ -647,37 +829,36 @@
     <div class="card" style="margin-bottom:20px;">
       <div class="health-grid">
         <div class="health-cell">
-          <div class="health-value health-green" id="health-uptime">—</div>
-          <div class="health-label">API Uptime</div>
+          <div class="health-value health-green" id="health-status">—</div>
+          <div class="health-label">API Status</div>
         </div>
         <div class="health-cell">
           <div class="health-value health-blue" id="health-latency">—</div>
-          <div class="health-label">p95 Latency</div>
+          <div class="health-label">Dashboard Response</div>
         </div>
         <div class="health-cell">
           <div class="health-value health-green" id="health-noshows">—</div>
           <div class="health-label">No-Show Rate</div>
         </div>
-        <div class="health-cell">
+        <div class="health-cell" style="cursor:pointer;" onclick="location.hash='#reports'">
           <div class="health-value health-amber" id="health-reports">—</div>
-          <div class="health-label">Open Reports</div>
+          <div class="health-label">Open Reports →</div>
         </div>
       </div>
     </div>
 
-    <!-- ROW: Runs over time + Order Status -->
+    <!-- ROW: Volume over time + Order Status -->
     <div class="row row-6040">
-      <!-- Runs over time -->
-      <div class="card">
+      <div class="card" id="sec-runs">
         <div class="card-header">
           <div>
-            <div class="card-title">Runs Over Time</div>
-            <div class="card-sub">Daily run volume · last 30 days</div>
+            <div class="card-title">Volume Over Time</div>
+            <div class="card-sub" id="series-sub">Daily run volume</div>
           </div>
-          <div class="chart-tabs">
-            <button class="chart-tab active">Runs</button>
-            <button class="chart-tab">Orders</button>
-            <button class="chart-tab">Users</button>
+          <div class="chart-tabs" id="series-tabs">
+            <button class="chart-tab active" data-series="runs">Runs</button>
+            <button class="chart-tab" data-series="orders">Orders</button>
+            <button class="chart-tab" data-series="users">Users</button>
           </div>
         </div>
         <div class="card-body">
@@ -686,34 +867,25 @@
           </div>
         </div>
       </div>
-      <!-- Order status donut -->
-      <div class="card">
+      <div class="card" id="sec-orders">
         <div class="card-header">
           <div>
             <div class="card-title">Order Status</div>
-            <div class="card-sub">Current period breakdown</div>
+            <div class="card-sub">All-time breakdown</div>
           </div>
         </div>
         <div class="card-body">
           <div class="chart-wrap" style="height:160px;">
             <canvas id="chart-order-status"></canvas>
           </div>
-          <div class="stat-pills" style="margin-top:12px;margin-bottom:0;">
-            <div class="stat-pill"><span class="stat-pill-dot" style="background:#10B981;"></span>Received</div>
-            <div class="stat-pill"><span class="stat-pill-dot" style="background:#3B82F6;"></span>Delivered</div>
-            <div class="stat-pill"><span class="stat-pill-dot" style="background:#8B5CF6;"></span>Accepted</div>
-            <div class="stat-pill"><span class="stat-pill-dot" style="background:#F59E0B;"></span>Requested</div>
-            <div class="stat-pill"><span class="stat-pill-dot" style="background:#EF4444;"></span>No-show</div>
-            <div class="stat-pill"><span class="stat-pill-dot" style="background:#9CA3AF;"></span>Cancelled</div>
-          </div>
+          <div class="stat-pills" style="margin-top:12px;margin-bottom:0;" id="order-status-pills"></div>
         </div>
       </div>
     </div>
 
     <!-- ROW: Popular spots + User growth -->
     <div class="row row-4060">
-      <!-- Popular spots -->
-      <div class="card">
+      <div class="card" id="sec-spots">
         <div class="card-header">
           <div>
             <div class="card-title">Top Food Spots</div>
@@ -724,16 +896,15 @@
           <div class="spot-bars" id="spot-bars"></div>
         </div>
       </div>
-      <!-- User growth -->
-      <div class="card">
+      <div class="card" id="sec-growth">
         <div class="card-header">
           <div>
             <div class="card-title">User Growth</div>
-            <div class="card-sub">Cumulative verified students</div>
+            <div class="card-sub">Verified students</div>
           </div>
-          <div class="chart-tabs">
-            <button class="chart-tab active">Cumulative</button>
-            <button class="chart-tab">New / Day</button>
+          <div class="chart-tabs" id="growth-tabs">
+            <button class="chart-tab active" data-growth="cumulative">Cumulative</button>
+            <button class="chart-tab" data-growth="daily">New / Day</button>
           </div>
         </div>
         <div class="card-body">
@@ -746,19 +917,17 @@
 
     <!-- ROW: Run funnel + Top Runners + Rating dist -->
     <div class="row row-333">
-      <!-- Run status funnel -->
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Run Lifecycle Funnel</div>
-            <div class="card-sub">Status distribution today</div>
+            <div class="card-title">Run Lifecycle</div>
+            <div class="card-sub">Status distribution · all time</div>
           </div>
         </div>
         <div class="card-body">
           <div class="funnel" id="run-funnel"></div>
         </div>
       </div>
-      <!-- Top Runners -->
       <div class="card">
         <div class="card-header">
           <div>
@@ -770,8 +939,7 @@
           <div class="runner-list" id="runner-list" style="padding:0 20px;"></div>
         </div>
       </div>
-      <!-- Rating distribution -->
-      <div class="card">
+      <div class="card" id="sec-ratings">
         <div class="card-header">
           <div>
             <div class="card-title">Rating Distribution</div>
@@ -780,22 +948,21 @@
         </div>
         <div class="card-body">
           <div style="margin-bottom:14px;">
-            <div style="font-size:36px;font-weight:800;letter-spacing:-1px;" id="avg-rating-big">4.8</div>
-            <div style="font-size:13px;color:var(--text-2);">★★★★★ Average platform rating</div>
+            <div style="font-size:36px;font-weight:800;letter-spacing:-1px;" id="avg-rating-big">—</div>
+            <div style="font-size:13px;color:var(--text-2);">★ Average platform rating</div>
           </div>
           <div class="rating-dist" id="rating-dist"></div>
         </div>
       </div>
     </div>
 
-    <!-- ROW: Hourly heatmap + Payment methods -->
+    <!-- ROW: Hourly heatmap + Payment methods / emails -->
     <div class="row row-6040" style="margin-bottom:20px;">
-      <!-- Heatmap -->
       <div class="card">
         <div class="card-header">
           <div>
             <div class="card-title">Activity Heatmap</div>
-            <div class="card-sub">Runs by hour and day of week · last 30 days</div>
+            <div class="card-sub">Runs by hour and day of week</div>
           </div>
         </div>
         <div class="card-body">
@@ -814,14 +981,12 @@
           </div>
         </div>
       </div>
-      <!-- Payment methods + emails -->
       <div style="display:flex;flex-direction:column;gap:20px;">
-        <!-- Payment method split -->
         <div class="card" style="flex:1;">
           <div class="card-header">
             <div>
               <div class="card-title">Payment Methods</div>
-              <div class="card-sub">Runner preferences</div>
+              <div class="card-sub">Runner preferences — off-app handoff, Trot never moves money</div>
             </div>
           </div>
           <div class="card-body">
@@ -830,32 +995,16 @@
             </div>
           </div>
         </div>
-        <!-- Email stats -->
         <div class="card" style="flex:1;">
           <div class="card-header">
             <div>
-              <div class="card-title">Email Delivery</div>
-              <div class="card-sub">Last 7 days</div>
+              <div class="card-title">Email Sends</div>
+              <div class="card-sub">Last 7 days · <a class="section-link" href="#emails">details →</a></div>
             </div>
           </div>
           <div class="card-body" style="padding-top:12px;">
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-size:12px;color:var(--text-2);">Sent</span>
-                <span style="font-size:14px;font-weight:700;">247</span>
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-size:12px;color:var(--text-2);">Delivered</span>
-                <span style="font-size:14px;font-weight:700;color:var(--green-text);">241 <span style="font-size:11px;font-weight:500;color:var(--text-3);">(97.6%)</span></span>
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-size:12px;color:var(--text-2);">Bounced</span>
-                <span style="font-size:14px;font-weight:700;color:var(--red-text);">6</span>
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-size:12px;color:var(--text-2);">Unsubscribes</span>
-                <span style="font-size:14px;font-weight:700;">2</span>
-              </div>
+            <div style="display:flex;flex-direction:column;gap:8px;" id="overview-email-stats">
+              <div class="muted">Loading…</div>
             </div>
           </div>
         </div>
@@ -869,7 +1018,6 @@
           <div class="card-title">Recent Runs</div>
           <div class="card-sub">Live feed of run activity</div>
         </div>
-        <a class="section-link" href="#">View all →</a>
       </div>
       <div class="card-body-flush">
         <table class="data-table" id="runs-table">
@@ -889,27 +1037,248 @@
       </div>
     </div>
 
+  </section><!-- /view-overview -->
+
+  <!-- ═══ VIEW: USERS ══════════════════════════════════ -->
+  <section class="view" id="view-users">
+    <div class="toolbar">
+      <input class="search-input" id="users-search" type="search" placeholder="Search name or email…" autocomplete="off">
+      <select class="select" id="users-status-filter">
+        <option value="">All statuses</option>
+        <option value="active">Active</option>
+        <option value="suspended">Suspended</option>
+        <option value="banned">Banned</option>
+      </select>
+      <select class="select" id="users-role-filter">
+        <option value="">All roles</option>
+        <option value="student">Students</option>
+        <option value="moderator">Moderators</option>
+        <option value="admin">Admins</option>
+      </select>
+      <div class="spacer"></div>
+      <span class="muted" id="users-total"></span>
+    </div>
+    <div class="card">
+      <div class="card-body-flush">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Rating</th>
+              <th>Runs</th>
+              <th>Orders</th>
+              <th>Joined</th>
+              <th>Last Active</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+        <div class="empty-state" id="users-empty" style="display:none;">
+          <div class="big">👥</div>No users match this search.
+        </div>
+        <div class="table-footer">
+          <span id="users-count-label"></span>
+          <button class="btn btn-ghost btn-sm" id="users-load-more" style="display:none;">Load more</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ VIEW: REPORTS ════════════════════════════════ -->
+  <section class="view" id="view-reports">
+    <div class="card">
+      <div class="card-body-flush">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Reported</th>
+              <th>Reason</th>
+              <th>Reporter</th>
+              <th>Status</th>
+              <th>Filed</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="reports-tbody"></tbody>
+        </table>
+        <div class="empty-state" id="reports-empty" style="display:none;">
+          <div class="big">✅</div>No reports. The campus is behaving.
+        </div>
+        <div class="table-footer">
+          <span id="reports-count-label"></span>
+          <button class="btn btn-ghost btn-sm" id="reports-load-more" style="display:none;">Load more</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ VIEW: BROADCAST ══════════════════════════════ -->
+  <section class="view" id="view-broadcast">
+    <div class="row row-5050">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Send a Broadcast</div>
+            <div class="card-sub">In-app notification + push to students</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="broadcast-guard" class="muted" style="display:none;margin-bottom:14px;">
+            Broadcasts can only be sent by admin accounts. You're signed in as a moderator — read-only here.
+          </div>
+          <form id="broadcast-form">
+            <div class="field">
+              <label class="field-label" for="bc-title">Title</label>
+              <input class="text-input" id="bc-title" maxlength="80" required placeholder="e.g. Trot is live at GCU 🎉">
+              <div class="field-hint"><span id="bc-title-count">0</span>/80</div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="bc-body">Message</label>
+              <textarea class="textarea" id="bc-body" maxlength="300" placeholder="Optional body text…"></textarea>
+              <div class="field-hint"><span id="bc-body-count">0</span>/300</div>
+            </div>
+            <div class="field">
+              <label class="field-label">Recipients</label>
+              <div style="display:flex;gap:16px;margin-bottom:8px;">
+                <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="radio" name="bc-mode" value="everyone" checked> Everyone (all active users)
+                </label>
+                <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="radio" name="bc-mode" value="specific"> Specific emails
+                </label>
+              </div>
+              <textarea class="textarea" id="bc-emails" style="display:none;" placeholder="one@gcu.edu, two@gcu.edu — comma or newline separated (max 200)"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" id="bc-send">Send broadcast</button>
+          </form>
+          <div id="bc-result" style="margin-top:16px;"></div>
+        </div>
+      </div>
+      <div class="card" style="align-self:start;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Before you hit send</div>
+          </div>
+        </div>
+        <div class="card-body" style="font-size:13px;color:var(--text-2);line-height:1.7;">
+          <p style="margin-bottom:10px;">A broadcast lands as a push notification on every recipient's phone <strong>immediately</strong> and cannot be unsent. Triple-check the text.</p>
+          <p style="margin-bottom:10px;">Keep it short: the title is what shows on the lock screen.</p>
+          <p>Use "Specific emails" to test on yourself before going to everyone.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ VIEW: EMAILS ═════════════════════════════════ -->
+  <section class="view" id="view-emails">
+    <div class="row row-4060">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Sent — Last 7 Days</div>
+            <div class="card-sub">All transactional + program email</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div style="font-size:48px;font-weight:800;letter-spacing:-2px;" id="emails-sent-7d">—</div>
+          <div class="muted" style="margin-top:4px;">emails handed to the provider</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">By Kind</div>
+            <div class="card-sub">Last 7 days</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="spot-bars" id="emails-kinds"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ VIEW: FLAGS ══════════════════════════════════ -->
+  <section class="view" id="view-flags">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Feature Flags</div>
+          <div class="card-sub">Toggles apply to the live app immediately — flip with care.</div>
+        </div>
+      </div>
+      <div class="card-body-flush">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Flag</th>
+              <th>Enabled</th>
+              <th>Rollout %</th>
+              <th style="text-align:right;"></th>
+            </tr>
+          </thead>
+          <tbody id="flags-tbody"></tbody>
+        </table>
+        <div class="empty-state" id="flags-empty" style="display:none;">
+          <div class="big">🚩</div>No feature flags defined.
+        </div>
+      </div>
+    </div>
+  </section>
+
   </div><!-- /content -->
 </div><!-- /main -->
+
+<!-- ─── USER DRAWER ───────────────────────────────────── -->
+<div class="drawer-backdrop" id="drawer-backdrop"></div>
+<aside class="drawer" id="user-drawer">
+  <div class="drawer-header">
+    <div class="user-av" id="drawer-av" style="width:40px;height:40px;font-size:16px;">?</div>
+    <div>
+      <div style="font-size:15px;font-weight:700;" id="drawer-name">—</div>
+      <div class="muted" id="drawer-email">—</div>
+    </div>
+    <button class="drawer-close" id="drawer-close">✕</button>
+  </div>
+  <div class="drawer-body" id="drawer-body">
+    <div class="muted">Loading…</div>
+  </div>
+</aside>
+
+<!-- ─── CONFIRM MODAL ─────────────────────────────────── -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-message" id="modal-message"></div>
+    <div class="field" id="modal-reason-field" style="display:none;">
+      <label class="field-label" for="modal-reason">Reason (kept in the audit log)</label>
+      <input class="text-input" id="modal-reason" maxlength="500" placeholder="Why?">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modal-cancel">Cancel</button>
+      <button class="btn btn-primary" id="modal-confirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
 const API = 'https://campusconnect-api-production.up.railway.app/api/v1';
-const SPOTS = []; // will be populated from API
 
-// ─── AUTH ────────────────────────────────────────────────────────────────────
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
 let TOKEN = sessionStorage.getItem('trot_admin_token') || '';
-let runsChart, ordersChart, growthChart, orderStatusChart, paymentChart;
+let ME = null;           // /users/me — role gates the write actions
+let IS_ADMIN = false;
 
 const loginOverlay = document.getElementById('login-overlay');
 const loginError   = document.getElementById('login-error');
 
-function showLogin() {
-  loginOverlay.style.display = 'flex';
-}
-function hideLogin() {
-  loginOverlay.style.display = 'none';
-}
+function showLogin() { loginOverlay.style.display = 'flex'; }
+function hideLogin() { loginOverlay.style.display = 'none'; }
 
 document.getElementById('login-form').addEventListener('submit', async e => {
   e.preventDefault();
@@ -927,49 +1296,205 @@ document.getElementById('login-form').addEventListener('submit', async e => {
     TOKEN = data.access_token;
     sessionStorage.setItem('trot_admin_token', TOKEN);
     hideLogin();
-    loadDashboard();
+    boot();
   } catch (err) {
     loginError.textContent = err.message || 'Login failed';
   }
 });
 
-// ─── API HELPER ──────────────────────────────────────────────────────────────
-async function api(path) {
+document.getElementById('logout-btn').addEventListener('click', () => {
+  TOKEN = '';
+  sessionStorage.removeItem('trot_admin_token');
+  location.reload();
+});
+
+// ─── API HELPER ───────────────────────────────────────────────────────────────
+async function api(path, opts = {}) {
   const res = await fetch(`${API}${path}`, {
-    headers: { Authorization: `Bearer ${TOKEN}` }
+    method: opts.method || 'GET',
+    headers: {
+      Authorization: `Bearer ${TOKEN}`,
+      ...(opts.body ? { 'Content-Type': 'application/json' } : {})
+    },
+    body: opts.body ? JSON.stringify(opts.body) : undefined
   });
   if (res.status === 401) {
     TOKEN = '';
     sessionStorage.removeItem('trot_admin_token');
     showLogin();
-    throw new Error('Unauthorized');
+    throw new Error('Session expired — sign in again');
   }
-  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  if (!res.ok) {
+    let msg = `API error ${res.status}`;
+    try { const e = await res.json(); msg = (e.error && e.error.message) || msg; } catch (_) {}
+    throw new Error(msg);
+  }
+  if (res.status === 204) return null;
   return res.json();
 }
 
-// ─── SPARKLINE FACTORY ───────────────────────────────────────────────────────
-function sparkline(id, data, color) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  new Chart(el, {
-    type: 'line',
-    data: {
-      labels: data.map((_,i) => i),
-      datasets: [{ data, borderColor: color, borderWidth: 2, fill: true,
-        backgroundColor: color.replace(')',',0.12)').replace('rgb','rgba'),
-        tension: 0.4, pointRadius: 0 }]
-    },
-    options: { responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{display:false}, tooltip:{enabled:false} },
-      scales:{ x:{display:false}, y:{display:false} }, animation:{duration:800} }
+// ─── UTILITIES ────────────────────────────────────────────────────────────────
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function timeAgo(iso) {
+  if (!iso) return '—';
+  const diff = Math.floor((Date.now() - new Date(iso)) / 1000);
+  if (diff < 60)    return `${Math.max(diff,0)}s ago`;
+  if (diff < 3600)  return `${Math.floor(diff/60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
+  return `${Math.floor(diff/86400)}d ago`;
+}
+function fmtDate(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function todayStr() {
+  return new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+}
+
+let toastTimer;
+function toast(msg, isError = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (isError ? ' error' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+// Confirm modal → Promise<{ok, reason}>
+function confirmModal({ title, message, confirmLabel = 'Confirm', danger = false, withReason = false }) {
+  return new Promise(resolve => {
+    const bd = document.getElementById('modal-backdrop');
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-message').innerHTML = message;
+    const reasonField = document.getElementById('modal-reason-field');
+    const reasonInput = document.getElementById('modal-reason');
+    reasonField.style.display = withReason ? 'block' : 'none';
+    reasonInput.value = '';
+    const confirmBtn = document.getElementById('modal-confirm');
+    confirmBtn.textContent = confirmLabel;
+    confirmBtn.className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary');
+    bd.classList.add('open');
+    const done = ok => {
+      bd.classList.remove('open');
+      confirmBtn.onclick = null;
+      document.getElementById('modal-cancel').onclick = null;
+      resolve({ ok, reason: reasonInput.value.trim() });
+    };
+    confirmBtn.onclick = () => done(true);
+    document.getElementById('modal-cancel').onclick = () => done(false);
   });
 }
 
-// ─── CHART HELPERS ───────────────────────────────────────────────────────────
+// ─── ROUTER ───────────────────────────────────────────────────────────────────
+const VIEW_META = {
+  overview:  { title: 'Overview',      sub: () => todayStr(), range: true },
+  users:     { title: 'Users',         sub: () => 'Search accounts · suspend or ban with an audit trail' },
+  reports:   { title: 'Reports',       sub: () => 'Moderation queue — reports filed from the app' },
+  broadcast: { title: 'Broadcast',     sub: () => 'Push an announcement to students' },
+  emails:    { title: 'Emails',        sub: () => 'Outbound email volume' },
+  flags:     { title: 'Feature Flags', sub: () => 'Runtime switches for the live app' },
+};
+const loadedViews = {};
+
+function route() {
+  const hash = (location.hash || '#overview').replace(/^#/, '');
+  const [view, anchor] = hash.split('/');
+  const name = VIEW_META[view] ? view : 'overview';
+
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(`view-${name}`).classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.nav === (anchor ? `${name}/${anchor}` : name));
+  });
+
+  const meta = VIEW_META[name];
+  document.getElementById('header-title').textContent = meta.title;
+  document.getElementById('header-subtitle').textContent = meta.sub();
+  document.getElementById('date-range').style.display = meta.range ? 'flex' : 'none';
+  document.getElementById('live-badge').style.display = meta.range ? 'flex' : 'none';
+
+  if (!TOKEN) return;
+  if (name === 'overview' && !loadedViews.overview) { loadedViews.overview = true; loadOverview(); }
+  if (name === 'users'    && !loadedViews.users)    { loadedViews.users = true; fetchUsers(true); }
+  if (name === 'reports')  loadReports(true);
+  if (name === 'emails'   && !loadedViews.emails)   { loadedViews.emails = true; loadEmails(); }
+  if (name === 'flags')    loadFlags();
+
+  if (name === 'overview' && anchor) {
+    const target = { runs:'sec-runs', orders:'sec-orders', growth:'sec-growth', spots:'sec-spots', ratings:'sec-ratings' }[anchor];
+    if (target) setTimeout(() => {
+      const el = document.getElementById(target);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  } else {
+    window.scrollTo({ top: 0 });
+  }
+}
+window.addEventListener('hashchange', route);
+
+// ═══ OVERVIEW ═══════════════════════════════════════════════════════════════
+let RANGE_DAYS = 30;
+let seriesCache = {};   // { runs:[], orders:[], users:[] } for current range
+let growthMode = 'cumulative';
+let activeSeries = 'runs';
+
+document.getElementById('date-range').addEventListener('click', e => {
+  const btn = e.target.closest('.date-btn');
+  if (!btn) return;
+  document.querySelectorAll('.date-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  RANGE_DAYS = Number(btn.dataset.days);
+  seriesCache = {};
+  loadSeries().catch(err => toast(err.message, true));
+  populateHeatmap().catch(() => {});
+});
+
+document.getElementById('series-tabs').addEventListener('click', e => {
+  const tab = e.target.closest('.chart-tab');
+  if (!tab) return;
+  document.querySelectorAll('#series-tabs .chart-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  activeSeries = tab.dataset.series;
+  renderMainChart();
+});
+
+document.getElementById('growth-tabs').addEventListener('click', e => {
+  const tab = e.target.closest('.chart-tab');
+  if (!tab) return;
+  document.querySelectorAll('#growth-tabs .chart-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  growthMode = tab.dataset.growth;
+  renderGrowthChart();
+});
+
+function sparkline(id, data, color) {
+  const el = document.getElementById(id);
+  if (!el || !data.length) return;
+  const existing = Chart.getChart(el);
+  if (existing) existing.destroy();
+  new Chart(el, {
+    type: 'line',
+    data: {
+      labels: data.map((_, i) => i),
+      datasets: [{ data, borderColor: color, borderWidth: 2, fill: true,
+        backgroundColor: color.replace(')', ',0.12)').replace('rgb', 'rgba'),
+        tension: 0.4, pointRadius: 0 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: { x: { display: false }, y: { display: false } }, animation: { duration: 800 } }
+  });
+}
+
 function makeAreaChart(id, labels, dataset, color, unitLabel) {
   const el = document.getElementById(id);
   if (!el) return null;
+  const existing = Chart.getChart(el);
+  if (existing) existing.destroy();
   return new Chart(el, {
     type: 'line',
     data: {
@@ -981,128 +1506,175 @@ function makeAreaChart(id, labels, dataset, color, unitLabel) {
         borderWidth: 2.5,
         fill: true,
         backgroundColor: ctx => {
-          const g = ctx.chart.ctx.createLinearGradient(0,0,0,200);
-          g.addColorStop(0, color.replace('rgb','rgba').replace(')',',0.18)'));
-          g.addColorStop(1, color.replace('rgb','rgba').replace(')',',0.0)'));
+          const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, 200);
+          g.addColorStop(0, color.replace('rgb', 'rgba').replace(')', ',0.18)'));
+          g.addColorStop(1, color.replace('rgb', 'rgba').replace(')', ',0.0)'));
           return g;
         },
         tension: 0.4, pointRadius: 0, pointHoverRadius: 5
       }]
     },
     options: {
-      responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{display:false}, tooltip:{
-        backgroundColor:'#fff', borderColor:'#E8EBF0', borderWidth:1,
-        titleColor:'#111827', bodyColor:'#6B7280',
-        callbacks:{ label: t => `${t.raw} ${unitLabel.toLowerCase()}` }
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        backgroundColor: '#fff', borderColor: '#E8EBF0', borderWidth: 1,
+        titleColor: '#111827', bodyColor: '#6B7280',
+        callbacks: { label: t => `${t.raw} ${unitLabel.toLowerCase()}` }
       }},
-      scales:{
-        x:{ grid:{display:false}, ticks:{color:'#9CA3AF',font:{size:10},maxTicksLimit:6} },
-        y:{ grid:{color:'#F2F4F8'}, ticks:{color:'#9CA3AF',font:{size:10}}, beginAtZero:true }
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#9CA3AF', font: { size: 10 }, maxTicksLimit: 6 } },
+        y: { grid: { color: '#F2F4F8' }, ticks: { color: '#9CA3AF', font: { size: 10 } }, beginAtZero: true }
       }
     }
   });
 }
 
-// ─── POPULATE KPIs ───────────────────────────────────────────────────────────
 async function populateKPIs() {
+  const t0 = performance.now();
   const d = await api('/admin/stats/kpis');
-  document.getElementById('today-date').textContent =
-    new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const latency = Math.round(performance.now() - t0);
+
   document.getElementById('kpi-users').textContent      = d.total_users.toLocaleString();
-  document.getElementById('kpi-active').textContent     = d.active_today;
+  document.getElementById('kpi-active').textContent     = d.active_runs;
   document.getElementById('kpi-runs-today').textContent = d.runs_today;
   document.getElementById('kpi-orders').textContent     = d.orders_today;
-  document.getElementById('kpi-rating').textContent     = `${d.avg_rating.toFixed(1)}★`;
+  document.getElementById('kpi-rating').textContent     = d.total_ratings ? `${d.avg_rating.toFixed(1)}★` : '—';
   document.getElementById('kpi-completion').textContent = `${d.completion_rate}%`;
   document.getElementById('total-ratings').textContent  = d.total_ratings.toLocaleString();
-  document.getElementById('avg-rating-big').textContent = d.avg_rating.toFixed(1);
+  document.getElementById('avg-rating-big').textContent = d.total_ratings ? d.avg_rating.toFixed(1) : '—';
+
+  // Real trends computed from the API — no invented numbers.
+  const trendPct = (today, yest) => {
+    if (!yest) return null;
+    return Math.round(((today - yest) / yest) * 100);
+  };
+  const setTrend = (id, html, dir) => {
+    const el = document.getElementById(id);
+    el.innerHTML = html;
+    el.className = 'kpi-trend' + (dir === 'up' ? ' up' : dir === 'down' ? ' down' : '');
+  };
+  setTrend('trend-users', `<span>+${d.new_users_week}</span><span class="vs">this week · +${d.new_users_today} today</span>`,
+    d.new_users_week > 0 ? 'up' : null);
+  setTrend('trend-active', `<span class="vs">live right now</span>`, null);
+  const rp = trendPct(d.runs_today, d.runs_yesterday);
+  setTrend('trend-runs', rp === null
+    ? `<span class="vs">${d.runs_yesterday} yesterday</span>`
+    : `<span>${rp >= 0 ? '↑' : '↓'} ${Math.abs(rp)}%</span><span class="vs">vs yesterday</span>`,
+    rp === null ? null : rp >= 0 ? 'up' : 'down');
+  const op = trendPct(d.orders_today, d.orders_yesterday);
+  setTrend('trend-orders', op === null
+    ? `<span class="vs">${d.orders_yesterday} yesterday</span>`
+    : `<span>${op >= 0 ? '↑' : '↓'} ${Math.abs(op)}%</span><span class="vs">vs yesterday</span>`,
+    op === null ? null : op >= 0 ? 'up' : 'down');
+  setTrend('trend-rating', `<span class="vs">${d.total_ratings} ratings all-time</span>`, null);
+  setTrend('trend-completion', `<span class="vs">of non-open runs reach done</span>`, null);
 
   // Platform health
-  document.getElementById('health-uptime').textContent  = '99.9%';
-  document.getElementById('health-latency').textContent = '—';
-
+  document.getElementById('health-latency').textContent = `${latency}ms`;
   const noshowEl = document.getElementById('health-noshows');
-  noshowEl.textContent = `${d.noshow_rate}%`;
-  noshowEl.className = 'health-value ' + (d.noshow_rate > 5 ? 'health-amber' : 'health-green');
-
+  noshowEl.textContent = `${d.no_show_rate}%`;
+  noshowEl.className = 'health-value ' + (d.no_show_rate > 5 ? 'health-amber' : 'health-green');
   const reportsEl = document.getElementById('health-reports');
   reportsEl.textContent = d.open_reports;
-  reportsEl.className = 'health-value ' + (d.open_reports > 5 ? 'health-red' : 'health-amber');
-
-  // Sparklines from series data (flat arrays)
-  sparkline('spark-users',      [d.total_users], 'rgb(59,130,246)');
-  sparkline('spark-active',     [d.active_today], 'rgb(184,64,53)');
-  sparkline('spark-runs',       [d.runs_today], 'rgb(139,92,246)');
-  sparkline('spark-orders',     [d.orders_today], 'rgb(16,185,129)');
-  sparkline('spark-rating',     [d.avg_rating], 'rgb(245,158,11)');
-  sparkline('spark-completion', [d.completion_rate], 'rgb(16,185,129)');
+  reportsEl.className = 'health-value ' + (d.open_reports > 5 ? 'health-red' : d.open_reports > 0 ? 'health-amber' : 'health-green');
+  const badge = document.getElementById('reports-badge');
+  badge.textContent = d.open_reports;
+  badge.style.display = d.open_reports > 0 ? 'inline-block' : 'none';
 }
 
-// ─── POPULATE CHARTS ─────────────────────────────────────────────────────────
-async function populateRunsSeries() {
-  const d = await api('/admin/stats/runs-series');
-  const labels  = d.map(r => r.date);
-  const dataset = d.map(r => r.count);
-  sparkline('spark-runs', dataset.slice(-14), 'rgb(139,92,246)');
-  if (runsChart) runsChart.destroy();
-  runsChart = makeAreaChart('chart-runs-time', labels, dataset, 'rgb(184,64,53)', 'Runs');
+async function populateHealthStatus() {
+  const el = document.getElementById('health-status');
+  try {
+    const res = await fetch(`${API}/health/ready`);
+    const h = await res.json();
+    const ok = res.ok && h.database && h.redis;
+    el.textContent = ok ? 'Online' : 'Degraded';
+    el.className = 'health-value ' + (ok ? 'health-green' : 'health-red');
+  } catch (_) {
+    el.textContent = 'Down';
+    el.className = 'health-value health-red';
+  }
 }
 
-async function populateOrdersSeries() {
-  const d = await api('/admin/stats/orders-series');
-  const labels  = d.map(r => r.date);
-  const dataset = d.map(r => r.count);
-  sparkline('spark-orders', dataset.slice(-14), 'rgb(16,185,129)');
+async function loadSeries() {
+  const [runs, orders, users] = await Promise.all([
+    api(`/admin/stats/runs-series?days=${RANGE_DAYS}`),
+    api(`/admin/stats/orders-series?days=${RANGE_DAYS}`),
+    api(`/admin/stats/user-growth?days=${RANGE_DAYS}`)
+  ]);
+  seriesCache = { runs, orders, users };
+  renderMainChart();
+  renderGrowthChart();
+  sparkline('spark-users',  users.map(r => r.value).slice(-14),  'rgb(59,130,246)');
+  sparkline('spark-runs',   runs.map(r => r.value).slice(-14),   'rgb(139,92,246)');
+  sparkline('spark-orders', orders.map(r => r.value).slice(-14), 'rgb(16,185,129)');
 }
 
-async function populateUserGrowth() {
-  const d = await api('/admin/stats/user-growth');
-  const labels  = d.map(r => r.date);
-  const dataset = d.map(r => r.cumulative);
-  sparkline('spark-users', dataset.slice(-14), 'rgb(59,130,246)');
-  if (growthChart) growthChart.destroy();
-  growthChart = makeAreaChart('chart-user-growth', labels, dataset, 'rgb(59,130,246)', 'Users');
+function renderMainChart() {
+  const conf = {
+    runs:   { data: seriesCache.runs,   color: 'rgb(184,64,53)',  label: 'Runs',   sub: 'Daily run volume' },
+    orders: { data: seriesCache.orders, color: 'rgb(16,185,129)', label: 'Orders', sub: 'Daily order volume' },
+    users:  { data: seriesCache.users,  color: 'rgb(59,130,246)', label: 'Users',  sub: 'Cumulative users' }
+  }[activeSeries];
+  if (!conf || !conf.data) return;
+  document.getElementById('series-sub').textContent = `${conf.sub} · last ${RANGE_DAYS} days`;
+  makeAreaChart('chart-runs-time', conf.data.map(r => r.date), conf.data.map(r => r.value), conf.color, conf.label);
 }
+
+function renderGrowthChart() {
+  const d = seriesCache.users;
+  if (!d) return;
+  let dataset;
+  if (growthMode === 'cumulative') {
+    dataset = d.map(r => r.value);
+  } else {
+    dataset = d.map((r, i) => i === 0 ? r.value : r.value - d[i - 1].value);
+  }
+  makeAreaChart('chart-user-growth', d.map(r => r.date), dataset, 'rgb(59,130,246)', 'Users');
+}
+
+const ORDER_COLORS = {
+  received: '#10B981', delivered: '#3B82F6', accepted: '#8B5CF6',
+  requested: '#F59E0B', declined: '#9CA3AF', no_show: '#EF4444', cancelled: '#6B7280'
+};
 
 async function populateOrderStatus() {
   const d = await api('/admin/stats/order-status');
-  const colors = {
-    received:'#10B981', delivered:'#3B82F6', accepted:'#8B5CF6',
-    requested:'#F59E0B', no_show:'#EF4444', cancelled:'#9CA3AF'
-  };
-  const labels = d.map(r => r.status.replace('_',' '));
-  const vals   = d.map(r => r.count);
-  const bgs    = d.map(r => colors[r.status] || '#9CA3AF');
-  if (orderStatusChart) orderStatusChart.destroy();
   const el = document.getElementById('chart-order-status');
   if (!el) return;
-  orderStatusChart = new Chart(el, {
+  const existing = Chart.getChart(el);
+  if (existing) existing.destroy();
+  new Chart(el, {
     type: 'doughnut',
-    data: { labels, datasets:[{ data:vals, backgroundColor:bgs, borderWidth:2, borderColor:'#fff', hoverBorderWidth:0 }] },
-    options:{ responsive:true, maintainAspectRatio:false, cutout:'70%',
-      plugins:{ legend:{display:false}, tooltip:{
-        backgroundColor:'#fff', borderColor:'#E8EBF0', borderWidth:1,
-        titleColor:'#111827', bodyColor:'#6B7280'
+    data: {
+      labels: d.map(r => r.status.replace('_', ' ')),
+      datasets: [{ data: d.map(r => r.count), backgroundColor: d.map(r => ORDER_COLORS[r.status] || '#9CA3AF'), borderWidth: 2, borderColor: '#fff', hoverBorderWidth: 0 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '70%',
+      plugins: { legend: { display: false }, tooltip: {
+        backgroundColor: '#fff', borderColor: '#E8EBF0', borderWidth: 1,
+        titleColor: '#111827', bodyColor: '#6B7280'
       }}
     }
   });
+  document.getElementById('order-status-pills').innerHTML = d.map(r => `
+    <div class="stat-pill"><span class="stat-pill-dot" style="background:${ORDER_COLORS[r.status] || '#9CA3AF'};"></span>${esc(r.status.replace('_',' '))} · ${r.count}</div>
+  `).join('');
 }
 
 async function populatePaymentMethods() {
   const d = await api('/admin/stats/payment-methods');
   const palettes = ['#3B82F6','#10B981','#F59E0B','#8B5CF6','#EF4444','#9CA3AF'];
-  const labels = d.map(r => r.method);
-  const vals   = d.map(r => r.count);
-  if (paymentChart) paymentChart.destroy();
   const el = document.getElementById('chart-payment');
   if (!el) return;
-  paymentChart = new Chart(el, {
+  const existing = Chart.getChart(el);
+  if (existing) existing.destroy();
+  new Chart(el, {
     type: 'doughnut',
-    data: { labels, datasets:[{ data:vals, backgroundColor:palettes, borderWidth:2, borderColor:'#fff' }] },
-    options:{ responsive:true, maintainAspectRatio:false, cutout:'62%',
-      plugins:{ legend:{ display:true, position:'right',
-        labels:{ font:{size:11}, color:'#6B7280', boxWidth:10, padding:8 }
+    data: { labels: d.map(r => r.method), datasets: [{ data: d.map(r => r.count), backgroundColor: palettes, borderWidth: 2, borderColor: '#fff' }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '62%',
+      plugins: { legend: { display: true, position: 'right',
+        labels: { font: { size: 11 }, color: '#6B7280', boxWidth: 10, padding: 8 }
       }}
     }
   });
@@ -1110,105 +1682,86 @@ async function populatePaymentMethods() {
 
 async function populateSpots() {
   const d = await api('/admin/stats/spots-top');
-  const max = d.length ? d[0].count : 1;
-  const el = document.getElementById('spot-bars');
-  el.innerHTML = '';
-  d.forEach(s => {
-    const pct = Math.round((s.count / max) * 100);
-    el.innerHTML += `
-      <div class="spot-row">
-        <div class="spot-meta">
-          <span class="spot-name">${s.spot}</span>
-          <span class="spot-count">${s.count} runs</span>
-        </div>
-        <div class="spot-bar-track">
-          <div class="spot-bar-fill" style="width:${pct}%;"></div>
-        </div>
-      </div>`;
-  });
+  const max = d.length ? Math.max(...d.map(s => s.runs), 1) : 1;
+  document.getElementById('spot-bars').innerHTML = d.map(s => `
+    <div class="spot-row">
+      <div class="spot-meta">
+        <span class="spot-name">${esc(s.name)}</span>
+        <span class="spot-count">${s.runs} runs</span>
+      </div>
+      <div class="spot-bar-track">
+        <div class="spot-bar-fill" style="width:${Math.round((s.runs / max) * 100)}%;"></div>
+      </div>
+    </div>`).join('') || '<div class="muted">No runs yet.</div>';
 }
 
 async function populateFunnel() {
   const d = await api('/admin/stats/run-status');
-  const colors = { open:'#3B82F6', locked:'#8B5CF6', at_store:'#F59E0B', delivering:'#10B981', done:'#6B7280', cancelled:'#EF4444' };
-  const maxCount = d.reduce((m,r) => Math.max(m, r.count), 1);
-  const el = document.getElementById('run-funnel');
-  el.innerHTML = '';
-  d.forEach(f => {
+  const colors = { open:'#3B82F6', locked:'#8B5CF6', at_store:'#F59E0B', delivering:'#10B981', done:'#6B7280', cancelled:'#EF4444', expired:'#9CA3AF' };
+  const maxCount = d.reduce((m, r) => Math.max(m, r.count), 1);
+  document.getElementById('run-funnel').innerHTML = d.map(f => {
     const pct = Math.round((f.count / maxCount) * 100);
-    const color = colors[f.status] || '#9CA3AF';
-    const label = f.status.replace('_',' ');
-    el.innerHTML += `
+    return `
       <div class="funnel-step">
-        <span class="funnel-label">${label}</span>
+        <span class="funnel-label">${esc(f.status.replace('_',' '))}</span>
         <div class="funnel-bar-track">
-          <div class="funnel-bar-fill" style="width:${pct}%;background:${color};">
+          <div class="funnel-bar-fill" style="width:${Math.max(pct, 8)}%;background:${colors[f.status] || '#9CA3AF'};">
             <span class="funnel-bar-label">${f.count}</span>
           </div>
         </div>
         <span class="funnel-pct">${pct}%</span>
       </div>`;
-  });
+  }).join('') || '<div class="muted">No runs yet.</div>';
 }
 
 async function populateTopRunners() {
   const d = await api('/admin/stats/top-runners');
-  const el = document.getElementById('runner-list');
-  el.innerHTML = '';
-  d.forEach((r, i) => {
-    const initials = (r.display_name || '?')[0].toUpperCase();
-    const rating   = r.avg_rating ? r.avg_rating.toFixed(1) + ' ★' : '—';
-    const earnings = r.total_earned != null ? `$${Number(r.total_earned).toFixed(0)}` : '—';
-    el.innerHTML += `
-      <div class="runner-row">
-        <span class="runner-rank">${i+1}</span>
-        <div class="user-av" style="width:32px;height:32px;font-size:12px;">${initials}</div>
-        <div class="runner-info">
-          <div class="runner-name">${r.display_name || 'Unknown'}</div>
-          <div class="runner-stat">${rating} · ${r.run_count} runs</div>
-        </div>
-        <span class="runner-earnings">${earnings}</span>
-      </div>`;
-  });
+  document.getElementById('runner-list').innerHTML = d.map((r, i) => `
+    <div class="runner-row">
+      <span class="runner-rank">${i + 1}</span>
+      <div class="user-av" style="width:32px;height:32px;font-size:12px;">${esc((r.name || '?')[0].toUpperCase())}</div>
+      <div class="runner-info">
+        <div class="runner-name">${esc(r.name || 'Unknown')}</div>
+        <div class="runner-stat">${r.avg_rating ? r.avg_rating.toFixed(1) + ' ★' : 'no ratings yet'}</div>
+      </div>
+      <span class="runner-earnings">${r.runs} runs</span>
+    </div>`).join('') || '<div class="muted" style="padding:16px 0;">No completed runs in the last 30 days.</div>';
 }
 
 async function populateRatingDist() {
   const d = await api('/admin/stats/rating-dist');
   const total = d.reduce((s, r) => s + r.count, 0) || 1;
-  const el = document.getElementById('rating-dist');
-  el.innerHTML = '';
-  // Sort descending by stars
-  [...d].sort((a,b) => b.stars - a.stars).forEach(r => {
+  const byStar = {};
+  d.forEach(r => { byStar[r.stars] = r; });
+  document.getElementById('rating-dist').innerHTML = [5,4,3,2,1].map(star => {
+    const r = byStar[star] || { count: 0 };
     const pct = Math.round((r.count / total) * 100);
-    el.innerHTML += `
+    return `
       <div class="rating-row-d">
-        <span class="rating-stars">${r.stars}</span>
+        <span class="rating-stars">${star}</span>
         <div class="rating-track">
           <div class="rating-fill" style="width:${pct}%;"></div>
         </div>
         <span class="rating-pct">${pct}%</span>
       </div>`;
-  });
+  }).join('');
 }
 
 async function populateHeatmap() {
-  const d = await api('/admin/stats/heatmap');
-  // d: [ { dow: 0, hour: 14, count: 5 }, ... ]
+  const d = await api(`/admin/stats/heatmap?days=${RANGE_DAYS}`);
   const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  // Build 7×24 grid
-  const grid = Array.from({length:7}, () => new Array(24).fill(0));
+  const grid = Array.from({ length: 7 }, () => new Array(24).fill(0));
   d.forEach(r => { grid[r.dow][r.hour] = r.count; });
   const heatMax = Math.max(...grid.flat(), 1);
 
-  const hoursEl = document.getElementById('heatmap-hours');
-  hoursEl.innerHTML = '<div></div>' + Array.from({length:24},(_,h) =>
-    `<div class="heatmap-hour-label">${h===0?'12a':h<12?h+'a':h===12?'12p':(h-12)+'p'}</div>`
+  document.getElementById('heatmap-hours').innerHTML = '<div></div>' + Array.from({ length: 24 }, (_, h) =>
+    `<div class="heatmap-hour-label">${h === 0 ? '12a' : h < 12 ? h + 'a' : h === 12 ? '12p' : (h - 12) + 'p'}</div>`
   ).join('');
 
   const heatEl = document.getElementById('heatmap');
-  heatEl.innerHTML = '';
+  let html = '';
   DAYS.forEach((day, di) => {
-    heatEl.innerHTML += `<div class="heatmap-day">${day}</div>`;
+    html += `<div class="heatmap-day">${day}</div>`;
     grid[di].forEach(v => {
       const intensity = v / heatMax;
       let bg;
@@ -1216,67 +1769,51 @@ async function populateHeatmap() {
       else if (intensity < 0.3)  bg = 'rgba(184,64,53,0.2)';
       else if (intensity < 0.55) bg = 'rgba(184,64,53,0.45)';
       else if (intensity < 0.75) bg = 'rgba(184,64,53,0.7)';
-      else                        bg = '#B84035';
-      heatEl.innerHTML += `<div class="heatmap-cell" style="background:${bg};" title="${v} runs"></div>`;
+      else                       bg = '#B84035';
+      html += `<div class="heatmap-cell" style="background:${bg};" title="${v} runs"></div>`;
     });
   });
+  heatEl.innerHTML = html;
 }
 
 async function populateRecentRuns() {
   const d = await api('/admin/stats/recent-runs');
-  const tbody = document.getElementById('runs-tbody');
-  tbody.innerHTML = '';
-  d.forEach(r => {
-    const ago = r.created_at ? timeAgo(r.created_at) : '—';
-    const leaveTime = r.leaving_at
-      ? new Date(r.leaving_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
-      : '—';
-    tbody.innerHTML += `
-      <tr>
-        <td>
-          <div class="user-cell">
-            <div class="user-av">${(r.runner_name||'?')[0].toUpperCase()}</div>
-            <div class="user-name">${r.runner_name || '—'}</div>
-          </div>
-        </td>
-        <td>${r.spot || '—'}</td>
-        <td>${r.order_count ?? 0}</td>
-        <td>${r.runner_fee != null ? '$' + Number(r.runner_fee).toFixed(2) : '—'}</td>
-        <td><span class="badge badge-${r.status}"><span class="badge-dot" style="background:currentColor;"></span>${(r.status||'').replace(/_/g,' ')}</span></td>
-        <td>${leaveTime}</td>
-        <td style="color:var(--text-3);">${ago}</td>
-      </tr>`;
-  });
+  document.getElementById('runs-tbody').innerHTML = d.map(r => `
+    <tr>
+      <td>
+        <div class="user-cell">
+          <div class="user-av">${esc((r.runner || '?')[0].toUpperCase())}</div>
+          <div class="user-name">${esc(r.runner || '—')}</div>
+        </div>
+      </td>
+      <td>${esc(r.spot || '—')}</td>
+      <td>${r.orders ?? 0}</td>
+      <td>${r.fee_cents != null ? '$' + (r.fee_cents / 100).toFixed(2) : '—'}</td>
+      <td><span class="badge badge-${esc(r.status)}"><span class="badge-dot" style="background:currentColor;"></span>${esc((r.status || '').replace(/_/g,' '))}</span></td>
+      <td>${esc(r.leaving_at || '—')}</td>
+      <td style="color:var(--text-3);">${esc(r.posted_ago || '—')}</td>
+    </tr>`).join('') || '<tr><td colspan="7" class="muted" style="text-align:center;padding:24px;">No runs yet.</td></tr>';
 }
 
-function timeAgo(iso) {
-  const diff = Math.floor((Date.now() - new Date(iso)) / 1000);
-  if (diff < 60)   return `${diff}s ago`;
-  if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
-  if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
-  return `${Math.floor(diff/86400)}d ago`;
+async function populateOverviewEmail() {
+  const d = await api('/admin/stats/email');
+  const kinds = (d.by_kind || []).slice(0, 4);
+  document.getElementById('overview-email-stats').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:12px;color:var(--text-2);">Sent (7d)</span>
+      <span style="font-size:16px;font-weight:800;">${d.sent_7d}</span>
+    </div>` + kinds.map(k => `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:12px;color:var(--text-2);">${esc(String(k.kind).replace(/_/g,' '))}</span>
+      <span style="font-size:13px;font-weight:700;">${k.count}</span>
+    </div>`).join('');
 }
 
-// ─── LOAD DASHBOARD ──────────────────────────────────────────────────────────
-async function loadDashboard() {
-  document.getElementById('today-date').textContent =
-    new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
-
-  // Fetch profile for sidebar
-  try {
-    const me = await api('/users/me');
-    const initials = (me.display_name || me.email || 'A')[0].toUpperCase();
-    document.getElementById('admin-av-label').textContent    = initials;
-    document.getElementById('admin-name-label').textContent  = me.display_name || me.email;
-    document.getElementById('admin-role-label').textContent  = me.email;
-  } catch(_) {}
-
-  // Run all data fetches concurrently; individual failures degrade gracefully
+async function loadOverview() {
   const tasks = [
     populateKPIs(),
-    populateRunsSeries(),
-    populateOrdersSeries(),
-    populateUserGrowth(),
+    populateHealthStatus(),
+    loadSeries(),
     populateOrderStatus(),
     populatePaymentMethods(),
     populateSpots(),
@@ -1285,23 +1822,412 @@ async function loadDashboard() {
     populateRatingDist(),
     populateHeatmap(),
     populateRecentRuns(),
+    populateOverviewEmail()
   ];
-  tasks.forEach(p => p.catch(err => console.warn('Dashboard section error:', err)));
+  tasks.forEach(p => p.catch(err => console.warn('Overview section error:', err)));
   await Promise.allSettled(tasks);
 }
 
-// ─── DATE RANGE BUTTON ───────────────────────────────────────────────────────
-function setRange(btn, range) {
-  document.querySelectorAll('.date-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+// ═══ USERS ══════════════════════════════════════════════════════════════════
+const usersState = { q: '', status: '', role: '', cursor: null, items: [], total: 0, loading: false };
+
+let searchTimer;
+document.getElementById('users-search').addEventListener('input', e => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { usersState.q = e.target.value.trim(); fetchUsers(true); }, 300);
+});
+document.getElementById('users-status-filter').addEventListener('change', e => {
+  usersState.status = e.target.value; fetchUsers(true);
+});
+document.getElementById('users-role-filter').addEventListener('change', e => {
+  usersState.role = e.target.value; fetchUsers(true);
+});
+document.getElementById('users-load-more').addEventListener('click', () => fetchUsers(false));
+
+async function fetchUsers(reset) {
+  if (reset) { usersState.cursor = null; usersState.items = []; }
+  try {
+    const p = new URLSearchParams({ limit: '30' });
+    if (usersState.q)      p.set('q', usersState.q);
+    if (usersState.status) p.set('status', usersState.status);
+    if (usersState.role)   p.set('role', usersState.role);
+    if (usersState.cursor) p.set('cursor', usersState.cursor);
+    const page = await api(`/admin/users?${p}`);
+    usersState.items = usersState.items.concat(page.items);
+    usersState.cursor = page.next_cursor;
+    usersState.total = page.total;
+    renderUsers();
+  } catch (err) {
+    toast(err.message, true);
+  }
 }
 
-// ─── INIT ────────────────────────────────────────────────────────────────────
+function renderUsers() {
+  const tbody = document.getElementById('users-tbody');
+  tbody.innerHTML = usersState.items.map(u => `
+    <tr class="clickable" onclick="openUserDrawer('${esc(String(u.id))}')">
+      <td>
+        <div class="user-cell">
+          <div class="user-av">${esc((u.display_name || '?')[0].toUpperCase())}</div>
+          <div>
+            <div class="user-name">${esc(u.display_name)}${u.email_verified ? ' <span title="Email verified" style="color:var(--green-text);">✓</span>' : ''}</div>
+            <div class="user-email">${esc(u.email)}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="badge badge-role-${esc(u.role)}">${esc(u.role)}</span></td>
+      <td><span class="badge badge-${esc(u.status)}"><span class="badge-dot" style="background:currentColor;"></span>${esc(u.status)}</span></td>
+      <td>${u.rating_count ? `${Number(u.reputation_score).toFixed(1)}★ <span class="muted">(${u.rating_count})</span>` : '<span class="muted">—</span>'}</td>
+      <td>${u.runs_count}</td>
+      <td>${u.orders_count}</td>
+      <td>${fmtDate(u.created_at)}</td>
+      <td style="color:var(--text-3);">${timeAgo(u.last_active_at)}</td>
+    </tr>`).join('');
+  document.getElementById('users-empty').style.display = usersState.items.length ? 'none' : 'block';
+  document.getElementById('users-total').textContent = `${usersState.total.toLocaleString()} user${usersState.total === 1 ? '' : 's'}`;
+  document.getElementById('users-count-label').textContent = `Showing ${usersState.items.length} of ${usersState.total.toLocaleString()}`;
+  document.getElementById('users-load-more').style.display = usersState.cursor ? 'inline-flex' : 'none';
+}
+
+// ── drawer ──
+const drawer = document.getElementById('user-drawer');
+const drawerBackdrop = document.getElementById('drawer-backdrop');
+function closeDrawer() { drawer.classList.remove('open'); drawerBackdrop.classList.remove('open'); }
+document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+drawerBackdrop.addEventListener('click', closeDrawer);
+
+async function openUserDrawer(id) {
+  drawer.classList.add('open');
+  drawerBackdrop.classList.add('open');
+  document.getElementById('drawer-body').innerHTML = '<div class="muted">Loading…</div>';
+  try {
+    const d = await api(`/admin/users/${id}`);
+    document.getElementById('drawer-av').textContent = (d.display_name || '?')[0].toUpperCase();
+    document.getElementById('drawer-name').textContent = d.display_name;
+    document.getElementById('drawer-email').textContent = d.email;
+    document.getElementById('drawer-body').innerHTML = renderUserDetail(d);
+  } catch (err) {
+    document.getElementById('drawer-body').innerHTML = `<div class="muted">${esc(err.message)}</div>`;
+  }
+}
+
+function renderUserDetail(d) {
+  const di = (label, value) => `<div class="detail-item"><div class="dl">${label}</div><div class="dv">${value}</div></div>`;
+  let actions;
+  if (!IS_ADMIN) {
+    actions = '<p class="muted">Moderators have read-only access. Status changes need an admin account.</p>';
+  } else if (d.role === 'admin') {
+    actions = '<p class="muted">Admin accounts can\'t be suspended or banned from here.</p>';
+  } else {
+    const btns = [];
+    if (d.status !== 'active') btns.push(`<button class="btn btn-green" onclick="changeStatus('${esc(String(d.id))}','active')">Reactivate</button>`);
+    if (d.status === 'active') btns.push(`<button class="btn btn-amber" onclick="changeStatus('${esc(String(d.id))}','suspended')">Suspend</button>`);
+    if (d.status !== 'banned') btns.push(`<button class="btn btn-danger" onclick="changeStatus('${esc(String(d.id))}','banned')">Ban</button>`);
+    actions = `<div style="display:flex;gap:8px;flex-wrap:wrap;">${btns.join('')}</div>`;
+  }
+  return `
+    <div style="display:flex;gap:8px;margin-bottom:20px;">
+      <span class="badge badge-role-${esc(d.role)}">${esc(d.role)}</span>
+      <span class="badge badge-${esc(d.status)}"><span class="badge-dot" style="background:currentColor;"></span>${esc(d.status)}</span>
+      ${d.email_verified ? '<span class="badge badge-active">verified</span>' : '<span class="badge badge-expired">unverified</span>'}
+    </div>
+    <div class="detail-grid">
+      ${di('Joined', fmtDate(d.created_at))}
+      ${di('Last active', timeAgo(d.last_active_at))}
+      ${di('Year', esc(d.year || '—'))}
+      ${di('Major', esc(d.major || '—'))}
+      ${di('Rating', d.rating_count ? `${Number(d.reputation_score).toFixed(2)}★ (${d.rating_count})` : '—')}
+      ${di('User ID', `<span class="mono">${esc(String(d.id).slice(0, 8))}…</span>`)}
+    </div>
+    ${d.bio ? `<div class="drawer-section-title">Bio</div><p style="font-size:13px;color:var(--text-2);">${esc(d.bio)}</p>` : ''}
+    <div class="drawer-section-title">Activity</div>
+    <div class="detail-grid">
+      ${di('Runs (as runner)', d.runs_count)}
+      ${di('Orders placed', d.orders_count)}
+      ${di('Reports against', d.reports_against)}
+      ${di('Open reports', d.open_reports_against)}
+    </div>
+    <div class="drawer-section-title">Moderation</div>
+    ${actions}
+  `;
+}
+
+const STATUS_COPY = {
+  suspended: {
+    title: 'Suspend this account?',
+    message: 'The user is <strong>locked out immediately</strong> — the app rejects them on their next action and they cannot sign back in until reactivated. Their runs, orders and messages stay visible to others. This is recorded in the audit log.',
+    confirmLabel: 'Suspend account',
+    danger: false
+  },
+  banned: {
+    title: 'Ban this account?',
+    message: 'This is the <strong>strongest moderation action</strong>. The user is locked out immediately and stays locked out until an admin reactivates them. Use suspend for anything short of a serious or repeat violation. This is recorded in the audit log.',
+    confirmLabel: 'Ban account',
+    danger: true
+  },
+  active: {
+    title: 'Reactivate this account?',
+    message: 'The user regains full access the moment you confirm. This is recorded in the audit log.',
+    confirmLabel: 'Reactivate',
+    danger: false
+  }
+};
+
+async function changeStatus(id, status) {
+  const copy = STATUS_COPY[status];
+  const res = await confirmModal({ ...copy, withReason: status !== 'active' });
+  if (!res.ok) return;
+  try {
+    const updated = await api(`/admin/users/${id}/status`, {
+      method: 'PATCH',
+      body: { status, reason: res.reason || null }
+    });
+    const idx = usersState.items.findIndex(u => u.id === id);
+    if (idx >= 0) { usersState.items[idx] = { ...usersState.items[idx], ...updated }; renderUsers(); }
+    openUserDrawer(id);
+    toast(`${updated.display_name} is now ${status}.`);
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+// ═══ REPORTS ════════════════════════════════════════════════════════════════
+const reportsState = { cursor: null, items: [] };
+const nameCache = {};
+
+document.getElementById('reports-load-more').addEventListener('click', () => loadReports(false));
+
+async function loadReports(reset) {
+  if (reset) { reportsState.cursor = null; reportsState.items = []; }
+  try {
+    const p = new URLSearchParams({ limit: '30' });
+    if (reportsState.cursor) p.set('cursor', reportsState.cursor);
+    const page = await api(`/admin/reports?${p}`);
+    reportsState.items = reportsState.items.concat(page.items);
+    reportsState.cursor = page.next_cursor;
+    renderReports();
+    page.items.forEach(r => resolveUserName(r.reporter_id));
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function resolveUserName(id) {
+  if (nameCache[id]) return;
+  nameCache[id] = '…';
+  try {
+    const u = await api(`/admin/users/${id}`);
+    nameCache[id] = u.display_name;
+  } catch (_) {
+    nameCache[id] = 'unknown';
+  }
+  document.querySelectorAll(`[data-uid="${id}"]`).forEach(el => { el.textContent = nameCache[id]; });
+}
+
+function reportActions(r) {
+  const btns = [];
+  if (r.status === 'open') {
+    btns.push(`<button class="btn btn-ghost btn-sm" onclick="patchReport('${esc(String(r.id))}','reviewing')">Start review</button>`);
+  }
+  if (r.status === 'open' || r.status === 'reviewing') {
+    btns.push(`<button class="btn btn-green btn-sm" onclick="patchReport('${esc(String(r.id))}','actioned')">Actioned</button>`);
+    btns.push(`<button class="btn btn-ghost btn-sm" onclick="patchReport('${esc(String(r.id))}','dismissed')">Dismiss</button>`);
+  }
+  return btns.join('');
+}
+
+function renderReports() {
+  document.getElementById('reports-tbody').innerHTML = reportsState.items.map(r => `
+    <tr>
+      <td>
+        <div class="user-name">${esc(r.target_type.replace(/_/g,' '))}</div>
+        <div class="user-email mono">${esc(String(r.target_id).slice(0, 8))}…</div>
+      </td>
+      <td style="max-width:320px;">${esc(r.reason)}</td>
+      <td><span data-uid="${esc(String(r.reporter_id))}">${esc(nameCache[r.reporter_id] || '…')}</span></td>
+      <td><span class="badge badge-${esc(r.status)}"><span class="badge-dot" style="background:currentColor;"></span>${esc(r.status)}</span></td>
+      <td style="color:var(--text-3);white-space:nowrap;">${timeAgo(r.created_at)}</td>
+      <td style="text-align:right;white-space:nowrap;">${reportActions(r)}</td>
+    </tr>`).join('');
+  document.getElementById('reports-empty').style.display = reportsState.items.length ? 'none' : 'block';
+  document.getElementById('reports-count-label').textContent = `${reportsState.items.length} report${reportsState.items.length === 1 ? '' : 's'} loaded`;
+  document.getElementById('reports-load-more').style.display = reportsState.cursor ? 'inline-flex' : 'none';
+}
+
+async function patchReport(id, status) {
+  if (status === 'dismissed') {
+    const res = await confirmModal({
+      title: 'Dismiss this report?',
+      message: 'The report is closed with no action against the reported user.',
+      confirmLabel: 'Dismiss'
+    });
+    if (!res.ok) return;
+  }
+  try {
+    const updated = await api(`/admin/reports/${id}`, { method: 'PATCH', body: { status } });
+    const idx = reportsState.items.findIndex(r => r.id === id);
+    if (idx >= 0) { reportsState.items[idx] = updated; renderReports(); }
+    toast(`Report marked ${status}.`);
+    populateKPIs().catch(() => {});
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+// ═══ BROADCAST ══════════════════════════════════════════════════════════════
+document.querySelectorAll('input[name="bc-mode"]').forEach(r => r.addEventListener('change', () => {
+  const specific = document.querySelector('input[name="bc-mode"]:checked').value === 'specific';
+  document.getElementById('bc-emails').style.display = specific ? 'block' : 'none';
+}));
+document.getElementById('bc-title').addEventListener('input', e => {
+  document.getElementById('bc-title-count').textContent = e.target.value.length;
+});
+document.getElementById('bc-body').addEventListener('input', e => {
+  document.getElementById('bc-body-count').textContent = e.target.value.length;
+});
+
+document.getElementById('broadcast-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!IS_ADMIN) { toast('Only admins can send broadcasts.', true); return; }
+  const title = document.getElementById('bc-title').value.trim();
+  const body  = document.getElementById('bc-body').value.trim();
+  const specific = document.querySelector('input[name="bc-mode"]:checked').value === 'specific';
+  let emails = null;
+  if (specific) {
+    emails = document.getElementById('bc-emails').value.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+    if (!emails.length) { toast('Add at least one email, or switch to Everyone.', true); return; }
+  }
+  const audience = specific
+    ? `<strong>${emails.length} specific email${emails.length === 1 ? '' : 's'}</strong>`
+    : '<strong>every active user</strong>';
+  const res = await confirmModal({
+    title: 'Send this broadcast?',
+    message: `This pushes a notification to ${audience} <strong>immediately</strong> and cannot be unsent.<br><br>"<strong>${esc(title)}</strong>"${body ? '<br>' + esc(body) : ''}`,
+    confirmLabel: 'Send now',
+    danger: !specific
+  });
+  if (!res.ok) return;
+  const btn = document.getElementById('bc-send');
+  btn.disabled = true;
+  try {
+    const result = await api('/admin/notifications', { method: 'POST', body: { title, body, emails } });
+    document.getElementById('bc-result').innerHTML = `
+      <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:10px;padding:14px;font-size:13px;">
+        ✅ Sent to <strong>${result.sent}</strong> user${result.sent === 1 ? '' : 's'}.
+        ${result.unknown_emails.length ? `<br>⚠️ Unknown emails skipped: ${result.unknown_emails.map(esc).join(', ')}` : ''}
+      </div>`;
+    document.getElementById('broadcast-form').reset();
+    document.getElementById('bc-emails').style.display = 'none';
+    document.getElementById('bc-title-count').textContent = '0';
+    document.getElementById('bc-body-count').textContent = '0';
+  } catch (err) {
+    document.getElementById('bc-result').innerHTML = `
+      <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:10px;padding:14px;font-size:13px;color:var(--red-text);">
+        ${esc(err.message)}
+      </div>`;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// ═══ EMAILS ═════════════════════════════════════════════════════════════════
+async function loadEmails() {
+  try {
+    const d = await api('/admin/stats/email');
+    document.getElementById('emails-sent-7d').textContent = d.sent_7d.toLocaleString();
+    const kinds = d.by_kind || [];
+    const max = kinds.length ? Math.max(...kinds.map(k => k.count), 1) : 1;
+    document.getElementById('emails-kinds').innerHTML = kinds.map(k => `
+      <div class="spot-row">
+        <div class="spot-meta">
+          <span class="spot-name">${esc(String(k.kind).replace(/_/g,' '))}</span>
+          <span class="spot-count">${k.count}</span>
+        </div>
+        <div class="spot-bar-track">
+          <div class="spot-bar-fill" style="width:${Math.round((k.count / max) * 100)}%;"></div>
+        </div>
+      </div>`).join('') || '<div class="muted">No emails sent in the last 7 days.</div>';
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+// ═══ FLAGS ══════════════════════════════════════════════════════════════════
+async function loadFlags() {
+  try {
+    const flags = await api('/flags');
+    document.getElementById('flags-tbody').innerHTML = flags.map(f => `
+      <tr>
+        <td><span class="mono" style="font-weight:600;">${esc(f.key)}</span></td>
+        <td>
+          <button class="switch ${f.enabled ? 'on' : ''}" ${IS_ADMIN ? '' : 'disabled'}
+            role="switch" aria-checked="${f.enabled}" aria-label="Toggle ${esc(f.key)}"
+            onclick="toggleFlag('${esc(f.key)}', ${!f.enabled})"></button>
+        </td>
+        <td>
+          <input class="text-input" style="width:72px;padding:5px 8px;font-size:12px;" type="number" min="0" max="100"
+            value="${Number(f.rollout_percent)}" id="rollout-${esc(f.key)}" ${IS_ADMIN ? '' : 'disabled'}>
+        </td>
+        <td style="text-align:right;">
+          ${IS_ADMIN ? `<button class="btn btn-ghost btn-sm" onclick="saveRollout('${esc(f.key)}')">Save %</button>` : ''}
+        </td>
+      </tr>`).join('');
+    document.getElementById('flags-empty').style.display = flags.length ? 'none' : 'block';
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function toggleFlag(key, enabled) {
+  const res = await confirmModal({
+    title: `${enabled ? 'Enable' : 'Disable'} "${key}"?`,
+    message: `This changes behavior for <strong>every user of the live app</strong> the moment you confirm. It is recorded in the audit log.`,
+    confirmLabel: enabled ? 'Enable' : 'Disable',
+    danger: !enabled
+  });
+  if (!res.ok) return;
+  try {
+    await api(`/admin/flags/${encodeURIComponent(key)}`, { method: 'PATCH', body: { enabled } });
+    toast(`${key} ${enabled ? 'enabled' : 'disabled'}.`);
+    loadFlags();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function saveRollout(key) {
+  const val = Number(document.getElementById(`rollout-${key}`).value);
+  if (Number.isNaN(val) || val < 0 || val > 100) { toast('Rollout must be 0-100.', true); return; }
+  try {
+    await api(`/admin/flags/${encodeURIComponent(key)}`, { method: 'PATCH', body: { rollout_percent: val } });
+    toast(`${key} rollout set to ${val}%.`);
+    loadFlags();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+// ═══ BOOT ═══════════════════════════════════════════════════════════════════
+async function boot() {
+  try {
+    ME = await api('/users/me');
+    IS_ADMIN = ME.role === 'admin';
+    const initials = (ME.display_name || ME.email || 'A')[0].toUpperCase();
+    document.getElementById('admin-av-label').textContent   = initials;
+    document.getElementById('admin-name-label').textContent = ME.display_name || ME.email;
+    document.getElementById('admin-role-label').textContent = `${ME.role} · ${ME.email}`;
+    document.getElementById('broadcast-guard').style.display = IS_ADMIN ? 'none' : 'block';
+    document.getElementById('bc-send').disabled = !IS_ADMIN;
+  } catch (_) {}
+  route();
+}
+
 if (TOKEN) {
   hideLogin();
-  loadDashboard();
+  boot();
 } else {
   showLogin();
+  route(); // paint the shell behind the overlay
 }
 </script>
 

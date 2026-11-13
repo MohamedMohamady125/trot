@@ -13,6 +13,7 @@ Method | HTTP request | Description
 [**cancelTutorPremiumApiV1TutoringPremiumSubscriptionDelete**](TutoringApi.md#canceltutorpremiumapiv1tutoringpremiumsubscriptiondelete) | **DELETE** /api/v1/tutoring/premium/subscription | Cancel Tutor Premium
 [**createOfferingApiV1TutoringOfferingsPost**](TutoringApi.md#createofferingapiv1tutoringofferingspost) | **POST** /api/v1/tutoring/offerings | Create Offering
 [**deleteOfferingApiV1TutoringOfferingsOfferingIdDelete**](TutoringApi.md#deleteofferingapiv1tutoringofferingsofferingiddelete) | **DELETE** /api/v1/tutoring/offerings/{offering_id} | Delete Offering
+[**myOfferingsApiV1TutoringOfferingsMineGet**](TutoringApi.md#myofferingsapiv1tutoringofferingsmineget) | **GET** /api/v1/tutoring/offerings/mine | My Offerings
 [**rankedTutorsApiV1TutoringTutorsGet**](TutoringApi.md#rankedtutorsapiv1tutoringtutorsget) | **GET** /api/v1/tutoring/tutors | Ranked Tutors
 [**subscribeTutorPremiumApiV1TutoringPremiumSubscriptionPost**](TutoringApi.md#subscribetutorpremiumapiv1tutoringpremiumsubscriptionpost) | **POST** /api/v1/tutoring/premium/subscription | Subscribe Tutor Premium
 
@@ -164,6 +165,45 @@ Name | Type | Description  | Notes
 ### Return type
 
 void (empty response body)
+
+### Authorization
+
+[HTTPBearer](../README.md#HTTPBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **myOfferingsApiV1TutoringOfferingsMineGet**
+> BuiltList<OfferingResponse> myOfferingsApiV1TutoringOfferingsMineGet()
+
+My Offerings
+
+The caller's own active offerings — backs the 'Become a tutor' screen (QA #10: offerings were create/delete-only with no way to list yours).
+
+### Example
+```dart
+import 'package:campus_api/api.dart';
+
+final api = CampusApi().getTutoringApi();
+
+try {
+    final response = api.myOfferingsApiV1TutoringOfferingsMineGet();
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling TutoringApi->myOfferingsApiV1TutoringOfferingsMineGet: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**BuiltList&lt;OfferingResponse&gt;**](OfferingResponse.md)
 
 ### Authorization
 

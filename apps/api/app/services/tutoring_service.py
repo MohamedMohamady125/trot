@@ -44,6 +44,10 @@ class TutoringService:
         assert result is not None
         return result
 
+    async def my_offerings(self, *, user: User) -> list[TutorOffering]:
+        """The caller's own active offerings (QA #10)."""
+        return await self._repo.active_offerings_for_tutor(user.id)
+
     async def delete_offering(self, *, offering_id: uuid.UUID, user: User) -> None:
         offering = await self._repo.get_offering(offering_id)
         if offering is None:

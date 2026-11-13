@@ -389,6 +389,10 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<RunResponse>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(OfferingResponse)]),
+        () => ListBuilder<OfferingResponse>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(TimeSeriesPoint)]),
         () => ListBuilder<TimeSeriesPoint>(),
       )

@@ -9212,6 +9212,37 @@
         ]
       }
     },
+    "/api/v1/tutoring/offerings/mine": {
+      "get": {
+        "description": "The caller's own active offerings \u2014 backs the 'Become a tutor' screen\n(QA #10: offerings were create/delete-only with no way to list yours).",
+        "operationId": "my_offerings_api_v1_tutoring_offerings_mine_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OfferingResponse"
+                  },
+                  "title": "Response My Offerings Api V1 Tutoring Offerings Mine Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Offerings",
+        "tags": [
+          "tutoring"
+        ]
+      }
+    },
     "/api/v1/tutoring/offerings/{offering_id}": {
       "delete": {
         "operationId": "delete_offering_api_v1_tutoring_offerings__offering_id__delete",

@@ -54,6 +54,17 @@ async def create_offering(
     return OfferingResponse.model_validate(offering)
 
 
+@router.get("/tutoring/offerings/mine", response_model=list[OfferingResponse])
+async def my_offerings(
+    user: User = Depends(get_current_user),
+    svc: TutoringService = Depends(_service),
+) -> list[OfferingResponse]:
+    """The caller's own active offerings — backs the 'Become a tutor' screen
+    (QA #10: offerings were create/delete-only with no way to list yours)."""
+    offerings = await svc.my_offerings(user=user)
+    return [OfferingResponse.model_validate(o) for o in offerings]
+
+
 @router.delete("/tutoring/offerings/{offering_id}", status_code=204)
 async def delete_offering(
     offering_id: uuid.UUID,

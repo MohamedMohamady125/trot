@@ -69,6 +69,17 @@ class TutoringRepository:
         )
         return result.scalar_one_or_none()
 
+    async def active_offerings_for_tutor(self, tutor_id: uuid.UUID) -> list[TutorOffering]:
+        """The tutor's own active offerings (QA #10: 'become a tutor' UI needs
+        a way to list what you already offer)."""
+        stmt = (
+            select(TutorOffering)
+            .options(selectinload(TutorOffering.tutor), selectinload(TutorOffering.course))
+            .where(TutorOffering.tutor_id == tutor_id, TutorOffering.active.is_(True))
+            .order_by(TutorOffering.created_at.desc())
+        )
+        return list((await self._session.execute(stmt)).scalars())
+
     async def active_offerings_for_course(self, course_id: uuid.UUID) -> list[TutorOffering]:
         stmt = (
             select(TutorOffering)

@@ -201,3 +201,28 @@ async def test_j2_course_to_ranked_list_to_message(client: httpx.AsyncClient) ->
         headers=student,
     )
     assert resp.status_code == 201
+
+
+async def test_my_offerings_lists_only_mine(client: httpx.AsyncClient) -> None:
+    """QA #10: GET /tutoring/offerings/mine backs the 'Become a tutor' UI."""
+    tutor = await make_user(client, "tutor@campus.edu")
+    other = await make_user(client, "other@campus.edu")
+    course_id = await _seed_course()
+
+    resp = await client.post(
+        "/api/v1/tutoring/offerings",
+        json={"course_id": course_id, "term_taken": "2025-fall", "grade_received": "A"},
+        headers=tutor,
+    )
+    assert resp.status_code == 201
+    offering_id = resp.json()["id"]
+
+    mine = await client.get("/api/v1/tutoring/offerings/mine", headers=tutor)
+    assert mine.status_code == 200
+    assert [o["id"] for o in mine.json()] == [offering_id]
+
+    # Someone else's list is empty — and deleting mine empties mine too.
+    assert (await client.get("/api/v1/tutoring/offerings/mine", headers=other)).json() == []
+    resp = await client.delete(f"/api/v1/tutoring/offerings/{offering_id}", headers=tutor)
+    assert resp.status_code == 204
+    assert (await client.get("/api/v1/tutoring/offerings/mine", headers=tutor)).json() == []

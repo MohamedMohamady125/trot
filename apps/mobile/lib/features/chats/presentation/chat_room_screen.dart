@@ -57,12 +57,20 @@ class ChatRoomController
     }
   }
 
-  Future<bool> send(String body, String senderId) async {
+  /// Optimistic post with rollback. Returns null on success, or the server's
+  /// human error message on failure (QA #12: a muted/banned member used to get
+  /// a generic "didn't send" forever — now they learn why).
+  Future<String?> send(
+    String body, {
+    required String senderId,
+    required String senderName,
+  }) async {
     final local = ChatMessageResponse(
       (b) => b
         ..id = 'local-${DateTime.now().microsecondsSinceEpoch}'
         ..chatId = arg
         ..senderId = senderId
+        ..senderName = senderName
         ..body = body
         ..createdAt = DateTime.now().toUtc(),
     );
@@ -79,13 +87,13 @@ class ChatRoomController
         ],
         loading: false,
       );
-      return true;
-    } on Object {
+      return null;
+    } on Object catch (e) {
       state = ChatRoomState(
         messages: state.messages.where((m) => m.id != local.id).toList(),
         loading: false,
       );
-      return false;
+      return apiErrorMessage(e);
     }
   }
 
@@ -155,15 +163,43 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
   }
 
   Future<void> _send(String body) async {
-    final myId = ref.read(authControllerProvider).user?.id ?? '';
-    final ok = await ref
+    final me = ref.read(authControllerProvider).user;
+    final error = await ref
         .read(chatRoomControllerProvider(widget.chatId).notifier)
-        .send(body, myId);
-    if (!ok && mounted) {
+        .send(body, senderId: me?.id ?? '', senderName: me?.displayName ?? '');
+    if (error != null && mounted) {
       _composer.text = body; // preserve input on rollback (spec §6.3)
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("That didn't send. Try again.")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
+    }
+  }
+
+  /// Leaves the group (QA #11: joining used to be forever — no leave UI).
+  /// Owners get the server's OWNER_CANNOT_LEAVE message.
+  Future<void> _leave() async {
+    try {
+      await ref.read(chatsRepositoryProvider).leave(widget.chatId);
+      if (mounted) context.go('/chats');
+    } on Object catch (e) {
+      if (mounted) _snack(apiErrorMessage(e));
+    }
+  }
+
+  /// Author's own delete (QA #19): same tombstone, no mod role needed.
+  Future<void> _deleteOwn(ChatMessageResponse msg) async {
+    final reason = await showDeleteMessageDialog(context);
+    if (reason == null || !mounted) return;
+    final myName = ref.read(authControllerProvider).user?.displayName;
+    try {
+      await ref
+          .read(chatsRepositoryProvider)
+          .deleteMessage(widget.chatId, msg.id, reason);
+      ref
+          .read(chatRoomControllerProvider(widget.chatId).notifier)
+          .markDeleted(msg.id, reason: reason, byName: myName);
+    } on Object catch (e) {
+      if (mounted) _snack(apiErrorMessage(e));
     }
   }
 
@@ -237,10 +273,23 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
         leading: context.canPop()
             ? null
             : BackButton(onPressed: () => context.go('/chats')),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Group options',
+            onSelected: (value) {
+              if (value == 'leave') _leave().ignore();
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'leave', child: Text('Leave group')),
+            ],
+          ),
+        ],
       ),
       body: SafeArea(
         // Tap anywhere outside the composer to drop the keyboard.
         child: GestureDetector(
+          // Keyboard dismissal is a convenience, not a control (a11y: no label).
+          excludeFromSemantics: true,
           onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
           child: Column(
             children: [
@@ -288,12 +337,19 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
                             child: MessageBubble(
                               body: msg.body,
                               isMine: mine,
+                              senderName: mine ? null : msg.senderName,
                               status: pending
                                   ? MessageStatus.sending
                                   : MessageStatus.sent,
                               showTimestamp: true,
                               timestamp: _timeLabel(msg.createdAt.toLocal()),
-                              onLongPress: canModerate && !mine && !pending
+                              // Long-press: my message → delete it (QA #19);
+                              // someone else's → moderation (mods only).
+                              onLongPress: pending
+                                  ? null
+                                  : mine
+                                  ? () => _deleteOwn(msg).ignore()
+                                  : canModerate
                                   ? () => _moderate(
                                       msg,
                                       isOwner: isOwner,

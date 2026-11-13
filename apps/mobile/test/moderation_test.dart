@@ -32,6 +32,7 @@ ChatMessageResponse _deletedMsg() => ChatMessageResponse(
     ..id = 'cm-1'
     ..chatId = 'chat-1'
     ..senderId = 'u-9'
+    ..senderName = 'Sender u-9'
     ..body = ''
     ..createdAt = DateTime.utc(2026)
     ..deletedAt = DateTime.utc(2026, 1, 2)

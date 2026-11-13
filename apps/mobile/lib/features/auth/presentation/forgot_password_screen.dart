@@ -106,6 +106,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       ),
       body: SafeArea(
         child: GestureDetector(
+          // Keyboard dismissal is a convenience, not a control (a11y: no label).
+          excludeFromSemantics: true,
           onTap: () => FocusScope.of(context).unfocus(),
           behavior: HitTestBehavior.translucent,
           child: Center(

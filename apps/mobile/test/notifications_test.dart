@@ -50,6 +50,7 @@ class _FakeChatsRepository implements ChatsRepository {
         ..id = 'cm-1'
         ..chatId = chatId
         ..senderId = 'u-9'
+        ..senderName = 'Sender u-9'
         ..body = 'Welcome to CS majors!'
         ..createdAt = DateTime.utc(2026),
     ),

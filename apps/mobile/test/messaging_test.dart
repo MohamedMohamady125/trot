@@ -77,7 +77,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // Bubble rolled back; text restored in the composer for retry (§6.3).
-    expect(find.text("That didn't send. Try again."), findsOneWidget);
+    // The snackbar now carries the error explanation (QA #12) — for a plain
+    // network exception that's the generic fallback copy.
+    expect(find.text('Something went wrong. Please try again.'), findsOneWidget);
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.controller!.text, 'Hello?');
     expect(repo.messages, isEmpty);

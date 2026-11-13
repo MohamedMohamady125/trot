@@ -66,14 +66,14 @@ class _ThreadScreenState extends ConsumerState<ThreadScreen> {
 
   Future<void> _send(String body) async {
     final myId = ref.read(authControllerProvider).user?.id ?? '';
-    final ok = await ref
+    final error = await ref
         .read(threadControllerProvider(widget.conversationId).notifier)
         .send(body, myId);
-    if (!ok && mounted) {
+    if (error != null && mounted) {
       _composer.text = body; // preserve input on rollback (spec §6.3)
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("That didn't send. Try again.")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
     }
   }
 
@@ -99,6 +99,8 @@ class _ThreadScreenState extends ConsumerState<ThreadScreen> {
       body: SafeArea(
         child: GestureDetector(
           // Tap anywhere outside the composer to drop the keyboard.
+          // Keyboard dismissal is a convenience, not a control (a11y: no label).
+          excludeFromSemantics: true,
           onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
           child: Column(
             children: [

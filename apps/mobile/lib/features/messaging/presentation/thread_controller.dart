@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:campus_api/campus_api.dart';
+import 'package:campusconnect/core/error/api_error.dart';
 import 'package:campusconnect/features/messaging/data/conversations_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -59,8 +60,9 @@ class ThreadController extends AutoDisposeFamilyNotifier<ThreadState, String> {
   }
 
   /// Optimistic send: the bubble appears immediately; on failure it is
-  /// rolled back and `false` is returned so the UI can restore the input.
-  Future<bool> send(String body, String senderId) async {
+  /// rolled back and the server's human error message is returned (null =
+  /// success) so the UI can restore the input and say WHY it failed (QA #12).
+  Future<String?> send(String body, String senderId) async {
     final local = AppSchemasConversationMessageResponse(
       (b) => b
         ..id = 'local-${DateTime.now().microsecondsSinceEpoch}'
@@ -78,12 +80,12 @@ class ThreadController extends AutoDisposeFamilyNotifier<ThreadState, String> {
             if (m.id == local.id) sent else m,
         ],
       );
-      return true;
-    } on Object {
+      return null;
+    } on Object catch (e) {
       state = state.copyWith(
         messages: state.messages.where((m) => m.id != local.id).toList(),
       );
-      return false;
+      return apiErrorMessage(e);
     }
   }
 }

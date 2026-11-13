@@ -30,6 +30,7 @@ ChatMessageResponse _msg(String id, String sender, String body, int minute) =>
         ..id = id
         ..chatId = 'chat-1'
         ..senderId = sender
+        ..senderName = 'Sender $sender'
         ..body = body
         ..createdAt = DateTime.utc(2026, 1, 1, 12, minute),
     );
@@ -167,7 +168,9 @@ void main() {
     await tester.tap(find.byTooltip('Send'));
     await tester.pumpAndSettle();
 
-    expect(find.text("That didn't send. Try again."), findsOneWidget);
+    // The snackbar now carries the error explanation (QA #12) — for a plain
+    // network exception that's the generic fallback copy.
+    expect(find.text('Something went wrong. Please try again.'), findsOneWidget);
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.controller!.text, 'Anyone here?');
     expect(chats.messages, isEmpty);

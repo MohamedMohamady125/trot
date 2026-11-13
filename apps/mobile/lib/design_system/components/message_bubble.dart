@@ -21,10 +21,16 @@ class MessageBubble extends StatelessWidget {
     this.showTimestamp = false,
     this.onRetry,
     this.onLongPress,
+    this.senderName,
   });
 
   final String body;
   final bool isMine;
+
+  /// Who said it — rendered above the bubble for other people's messages in
+  /// group rooms (QA #7: bubbles were visually anonymous). Null hides it,
+  /// which is what 1:1 threads and my own messages pass.
+  final String? senderName;
   final String? timestamp;
   final MessageStatus status;
   final bool showTimestamp;
@@ -75,6 +81,16 @@ class MessageBubble extends StatelessWidget {
             ? CrossAxisAlignment.end
             : CrossAxisAlignment.start,
         children: [
+          if (!isMine && senderName != null)
+            Padding(
+              padding: EdgeInsets.only(left: tokens.space2, bottom: 2),
+              child: Text(
+                senderName!,
+                style: context.text.labelSmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ),
           GestureDetector(
             onTap: failed ? onRetry : null,
             onLongPress: onLongPress,

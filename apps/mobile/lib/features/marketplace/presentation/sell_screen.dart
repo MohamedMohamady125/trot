@@ -110,6 +110,8 @@ class _SellScreenState extends ConsumerState<SellScreen> {
       appBar: AppBar(title: const Text('Sell something')),
       body: SafeArea(
         child: GestureDetector(
+          // Keyboard dismissal is a convenience, not a control (a11y: no label).
+          excludeFromSemantics: true,
           onTap: () => FocusScope.of(context).unfocus(),
           behavior: HitTestBehavior.translucent,
           child: Column(

@@ -284,12 +284,16 @@ class ChatService:
         self, *, chat_id: uuid.UUID, message_id: uuid.UUID, actor: User, reason: str
     ) -> None:
         """Tombstone delete (Sprint 6): the message stays in the feed with a
-        blanked body plus who removed it and why. Reason is mandatory."""
+        blanked body plus who removed it and why. Reason is mandatory.
+
+        Authors may delete their own messages (QA #19: a typo or accidentally
+        shared info shouldn't need a moderator); everyone else needs mod."""
         await self._get_or_404(chat_id)
-        await self._assert_moderator(chat_id, actor)
         message = await self._repo.get_message(message_id)
         if message is None or message.chat_id != chat_id or message.deleted_at is not None:
             raise NotFoundError("Message not found.", code="MESSAGE_NOT_FOUND")
+        if message.sender_id != actor.id:
+            await self._assert_moderator(chat_id, actor)
         message.deleted_at = datetime.now(UTC)
         message.deleted_by_id = actor.id
         message.deleted_reason = reason

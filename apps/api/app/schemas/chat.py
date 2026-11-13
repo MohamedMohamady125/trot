@@ -55,6 +55,10 @@ class ChatMessageResponse(BaseModel):
     id: uuid.UUID
     chat_id: uuid.UUID
     sender_id: uuid.UUID
+    # Who said it (QA #7): group rooms render the name/avatar on every bubble —
+    # sender_id alone left messages visually anonymous.
+    sender_name: str
+    sender_avatar_url: str | None = None
     body: str  # blanked to "" server-side when the message is deleted
     created_at: datetime
     # Tombstone fields (Sprint 6): deleted messages stay in the feed.

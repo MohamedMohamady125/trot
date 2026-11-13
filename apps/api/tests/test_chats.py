@@ -95,13 +95,18 @@ async def test_moderation_with_audit_log(client: httpx.AsyncClient) -> None:
     await client.post(f"/api/v1/chats/{chat['id']}/join", headers=member)
 
     resp = await client.post(
+        f"/api/v1/chats/{chat['id']}/messages", json={"body": "welcome"}, headers=owner
+    )
+    owner_message_id = resp.json()["id"]
+    resp = await client.post(
         f"/api/v1/chats/{chat['id']}/messages", json={"body": "spam"}, headers=member
     )
     message_id = resp.json()["id"]
 
-    # Plain members cannot moderate.
+    # Plain members cannot moderate someone ELSE's message (their own is
+    # self-deletable — see test_author_self_delete_and_sender_identity).
     resp = await client.post(
-        f"/api/v1/chats/{chat['id']}/messages/{message_id}/delete",
+        f"/api/v1/chats/{chat['id']}/messages/{owner_message_id}/delete",
         json={"reason": "not a mod"},
         headers=member,
     )
@@ -188,3 +193,31 @@ async def test_notifications_fire_per_preferences(client: httpx.AsyncClient) -> 
         await client.post("/api/v1/notifications/read", json={}, headers=fan)
     ).status_code == 204
     assert (await client.get("/api/v1/notifications", headers=fan)).json()["unread_count"] == 0
+
+
+async def test_author_self_delete_and_sender_identity(client: httpx.AsyncClient) -> None:
+    """QA #19: an author can tombstone their own message without being a mod.
+    QA #7: every message carries sender identity so rooms aren't anonymous."""
+    owner = await make_user(client, "owner@campus.edu")
+    member = await make_user(client, "member@campus.edu")
+    chat = await _create_chat(client, owner)
+    await client.post(f"/api/v1/chats/{chat['id']}/join", headers=member)
+
+    resp = await client.post(
+        f"/api/v1/chats/{chat['id']}/messages", json={"body": "oops typo"}, headers=member
+    )
+    assert resp.status_code in (200, 201)
+    msg = resp.json()
+    assert msg["sender_name"]  # who said it, on the POST echo
+
+    resp = await client.post(
+        f"/api/v1/chats/{chat['id']}/messages/{msg['id']}/delete",
+        json={"reason": "typo"},
+        headers=member,
+    )
+    assert resp.status_code == 204
+
+    resp = await client.get(f"/api/v1/chats/{chat['id']}/messages", headers=member)
+    tomb = resp.json()["items"][0]
+    assert tomb["deleted_at"] is not None and tomb["body"] == ""
+    assert tomb["sender_name"]  # identity survives the tombstone

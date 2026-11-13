@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.deps import get_current_user
 from app.core.pagination import DEFAULT_PAGE_SIZE, clamp_limit, decode_cursor, encode_cursor
 from app.db.session import get_session
+from app.integrations.storage.resolve import image_public_url
 from app.models import Chat, ChatMessage, User
 from app.repositories.chat_repo import ChatRepository
 from app.schemas.chat import (
@@ -31,14 +32,20 @@ def _service(session: AsyncSession = Depends(get_session)) -> ChatService:
     return ChatService(session)
 
 
-def _message_response(m: ChatMessage) -> ChatMessageResponse:
+def _message_response(m: ChatMessage, *, sender: User | None = None) -> ChatMessageResponse:
     """Map a message to its API shape; deleted messages become tombstones with
-    a blanked body (Sprint 6) — the raw text is never exposed after deletion."""
+    a blanked body (Sprint 6) — the raw text is never exposed after deletion.
+
+    `sender` overrides the ORM relationship for freshly-posted messages whose
+    relationship isn't loaded (the poster IS the sender)."""
     deleted = m.deleted_at is not None
+    who = sender if sender is not None else m.sender
     return ChatMessageResponse(
         id=m.id,
         chat_id=m.chat_id,
         sender_id=m.sender_id,
+        sender_name=who.display_name,
+        sender_avatar_url=image_public_url(who.avatar_key) if who.avatar_key else None,
         body="" if deleted else m.body,
         created_at=m.created_at,
         deleted_at=m.deleted_at,
@@ -170,7 +177,7 @@ async def post_chat_message(
     svc: ChatService = Depends(_service),
 ) -> ChatMessageResponse:
     message = await svc.post_message(chat_id=chat_id, user=user, body=body.body)
-    return _message_response(message)
+    return _message_response(message, sender=user)
 
 
 @router.post("/{chat_id}/messages/{message_id}/delete", status_code=204)

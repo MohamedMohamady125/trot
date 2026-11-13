@@ -131,7 +131,7 @@ class ChatRepository:
         # (body blanked at the API layer) so the room shows "message removed".
         stmt = (
             select(ChatMessage)
-            .options(selectinload(ChatMessage.deleted_by))
+            .options(selectinload(ChatMessage.deleted_by), selectinload(ChatMessage.sender))
             .where(ChatMessage.chat_id == chat_id)
             .order_by(ChatMessage.created_at.desc(), ChatMessage.id.desc())
         )

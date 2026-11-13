@@ -399,7 +399,29 @@ class RunService:
         order = self._order_in(run, order_id)
         if order.requester_id != user.id:
             raise ForbiddenError("Not your order.", code="NOT_REQUESTER")
-        if order.status != RunOrderStatus.requested:
+        # A pending request is always withdrawable. An ACCEPTED order is
+        # withdrawable too while the runner hasn't started shopping (open/
+        # locked) and no money has moved — people's plans change, and the
+        # alternative is forcing the runner through a fake no-show (QA 1b.3).
+        # Once payment was submitted/confirmed, the exit is coordination
+        # (chat) + the runner dropping the order, never a silent withdraw.
+        paid = order.payment_submitted_at is not None or order.payment_confirmed_at is not None
+        withdrawable = order.status == RunOrderStatus.requested or (
+            order.status == RunOrderStatus.accepted
+            and run.status in (RunStatus.open, RunStatus.locked)
+            and not paid
+        )
+        if not withdrawable:
+            if order.status == RunOrderStatus.accepted and paid:
+                raise ConflictError(
+                    "You've already paid — message the runner to sort it out.",
+                    code="ORDER_ALREADY_PAID",
+                )
+            if order.status == RunOrderStatus.accepted:
+                raise ConflictError(
+                    "The runner is already on the way — message them instead.",
+                    code="ORDER_LOCKED_IN",
+                )
             raise ConflictError("Only pending requests can be withdrawn.", code="ORDER_NOT_PENDING")
         order.status = RunOrderStatus.cancelled
         # The runner was pushed "X wants in" — tell them to stand down so they
@@ -447,20 +469,18 @@ class RunService:
         order = self._order_in(run, order_id)
         if order.requester_id == run.runner_id:
             raise ConflictError("You cannot decline your own order.", code="CANNOT_DECLINE_SELF")
-        # Prepay enforcement is the runner's call, never automatic (off-app
-        # payment means the server can't verify money moved — only the human
-        # can). So on a prepay run the runner may drop an accepted order that
-        # still has no proof, but only before heading to the store.
-        droppable_unpaid = (
+        # The runner may drop an accepted order while they haven't started
+        # shopping (open/locked) and no money has moved (QA 1b.4: a flaky or
+        # unreachable requester used to be removable only via a fake no-show).
+        # Once payment was submitted/confirmed the order is protected — a
+        # runner who said "I got the money" can't turn around and drop it.
+        droppable_accepted = (
             order.status == RunOrderStatus.accepted
-            and run.prepay_required
             and order.payment_submitted_at is None
-            # Runner-confirmed payment counts as paid — once they said "I got
-            # the money" they cannot turn around and drop the order as unpaid.
             and order.payment_confirmed_at is None
             and run.status in (RunStatus.open, RunStatus.locked)
         )
-        if order.status != RunOrderStatus.requested and not droppable_unpaid:
+        if order.status != RunOrderStatus.requested and not droppable_accepted:
             raise ConflictError("Order is not pending.", code="ORDER_NOT_PENDING")
         order.status = RunOrderStatus.declined
         await self._notify(
@@ -686,9 +706,12 @@ class RunService:
     async def cancel_run(self, *, run_id: uuid.UUID, actor: User) -> Run:
         run = await self._get_or_404(run_id)
         self._assert_runner(run, actor)
-        if run.status not in (RunStatus.open, RunStatus.locked):
+        # at_store is cancellable too (QA 1b.7): the store-closed / out-of-stock
+        # abort is real and the alternative was falsely marking orders
+        # delivered or no-show. Once delivering, food was bought — no cancel.
+        if run.status not in (RunStatus.open, RunStatus.locked, RunStatus.at_store):
             raise ConflictError(
-                "Only open or locked runs can be cancelled.", code="INVALID_TRANSITION"
+                "Runs can be cancelled until you leave the store.", code="INVALID_TRANSITION"
             )
         run.status = RunStatus.cancelled
         for order in run.orders:

@@ -412,15 +412,18 @@ async def test_run_full_and_decline_and_withdraw(client: httpx.AsyncClient) -> N
     resp = await client.post(f"/api/v1/runs/{run['id']}/orders/{o2['id']}/decline", headers=runner)
     assert resp.status_code == 200
 
-    # r1 cannot withdraw an accepted order; a declined one is not pending either.
-    resp = await client.delete(f"/api/v1/runs/{run['id']}/orders/{o1['id']}", headers=r1)
-    assert resp.json()["error"]["code"] == "ORDER_NOT_PENDING"
     # r1 cannot withdraw r2's order.
     resp = await client.delete(f"/api/v1/runs/{run['id']}/orders/{o2['id']}", headers=r1)
     assert resp.status_code == 403
 
-    # Declined doesn't block a fresh request (QA regression): r2 can re-order.
-    assert (await order(r2))["error"]["code"] == "RUN_FULL"  # cap still applies
+    # Cap still applies while o1 holds the only spot.
+    assert (await order(r2))["error"]["code"] == "RUN_FULL"
+
+    # An ACCEPTED order IS withdrawable while the run is open and unpaid
+    # (QA 1b.3 escape hatch) — and that frees the spot for a fresh request.
+    resp = await client.delete(f"/api/v1/runs/{run['id']}/orders/{o1['id']}", headers=r1)
+    assert resp.status_code == 204
+    assert (await order(r2)).get("my_order") is not None  # spot freed
 
 
 async def test_reorder_after_withdraw_and_decline(client: httpx.AsyncClient) -> None:
@@ -1017,8 +1020,78 @@ async def test_cancel_and_no_show(client: httpx.AsyncClient) -> None:
             .all()
         )
     assert len(no_show_notifs) == 1
-    # Cancelled past at_store is illegal.
+    # at_store is still cancellable (QA 1b.7: store closed / out of stock);
+    # delivering is not — see test_cancel_from_at_store_but_not_delivering.
     resp = await client.post(f"/api/v1/runs/{run2['id']}/cancel", headers=runner)
+    assert resp.json()["status"] == "cancelled"
+
+
+async def test_accepted_order_escape_hatches(client: httpx.AsyncClient) -> None:
+    """QA 1b.3/1b.4: accepted orders have a legitimate exit for BOTH sides
+    while the runner hasn't started shopping and no money has moved."""
+    runner = await make_user(client, "runner@campus.edu")
+    req = await make_user(client, "req@campus.edu")
+    spot_id = await _make_spot()
+
+    # 1) Requester backs out of an accepted order while the run is open.
+    run, oid = await _accepted_run(client, runner, req, spot_id)
+    resp = await client.delete(f"/api/v1/runs/{run['id']}/orders/{oid}", headers=req)
+    assert resp.status_code == 204
+    view = (await client.get(f"/api/v1/runs/{run['id']}", headers=req)).json()
+    assert view["my_order"]["status"] == "cancelled"
+    async with async_session_factory() as session:
+        withdrawn = (
+            (
+                await session.execute(
+                    select(Notification).where(Notification.type == "run_order_withdrawn")
+                )
+            )
+            .scalars()
+            .all()
+        )
+    assert len(withdrawn) == 1  # the runner is told to stand down
+
+    # 2) Runner drops an accepted (unpaid, non-prepay) order while open.
+    run2, oid2 = await _accepted_run(client, runner, req, spot_id)
+    resp = await client.post(f"/api/v1/runs/{run2['id']}/orders/{oid2}/decline", headers=runner)
+    assert resp.status_code == 200
+    view = (await client.get(f"/api/v1/runs/{run2['id']}", headers=req)).json()
+    assert view["my_order"]["status"] == "declined"
+
+    # 3) Once the runner confirmed payment, neither side can silently drop it.
+    run3, oid3 = await _accepted_run(client, runner, req, spot_id)
+    resp = await client.post(
+        f"/api/v1/runs/{run3['id']}/orders/{oid3}/confirm-payment", headers=runner
+    )
+    assert resp.status_code == 200
+    resp = await client.delete(f"/api/v1/runs/{run3['id']}/orders/{oid3}", headers=req)
+    assert resp.json()["error"]["code"] == "ORDER_ALREADY_PAID"
+    resp = await client.post(f"/api/v1/runs/{run3['id']}/orders/{oid3}/decline", headers=runner)
+    assert resp.json()["error"]["code"] == "ORDER_NOT_PENDING"
+
+    # 4) Past locked the requester is locked in (runner already shopping).
+    run4, oid4 = await _accepted_run(client, runner, req, spot_id)
+    await client.post(
+        f"/api/v1/runs/{run4['id']}/status", json={"status": "at_store"}, headers=runner
+    )
+    resp = await client.delete(f"/api/v1/runs/{run4['id']}/orders/{oid4}", headers=req)
+    assert resp.json()["error"]["code"] == "ORDER_LOCKED_IN"
+
+
+async def test_cancel_from_at_store_but_not_delivering(client: httpx.AsyncClient) -> None:
+    """QA 1b.7: the store-closed abort is legal at_store; once delivering the
+    food is bought, so cancel stays illegal."""
+    runner = await make_user(client, "runner@campus.edu")
+    req = await make_user(client, "req@campus.edu")
+    spot_id = await _make_spot()
+    run, _oid = await _accepted_run(client, runner, req, spot_id)
+    await client.post(
+        f"/api/v1/runs/{run['id']}/status", json={"status": "at_store"}, headers=runner
+    )
+    await client.post(
+        f"/api/v1/runs/{run['id']}/status", json={"status": "delivering"}, headers=runner
+    )
+    resp = await client.post(f"/api/v1/runs/{run['id']}/cancel", headers=runner)
     assert resp.json()["error"]["code"] == "INVALID_TRANSITION"
 
 

@@ -1265,9 +1265,17 @@ async def test_expired_runs_leave_the_feed(client: httpx.AsyncClient) -> None:
     runner = await make_user(client, "runner@campus.edu")
     spot_id = await _make_spot()
     run = await _create_run(client, runner, spot_id)
+    # Recently departed but still open → still discoverable (the runner is
+    # walking and taking orders; the old `leaving_at > now` filter made
+    # "leaving now" runs vanish from the feed within seconds).
     await _shift_leaving_at(run["id"], minutes_ago=1)
     feed = (await client.get("/api/v1/runs", headers=runner)).json()
-    assert feed["items"] == []  # past leaving_at → hidden even before the sweep
+    assert [r["id"] for r in feed["items"]] == [run["id"]]
+
+    # Past the hard-expiry window → hidden even before the sweep flips status.
+    await _shift_leaving_at(run["id"], minutes_ago=91)
+    feed = (await client.get("/api/v1/runs", headers=runner)).json()
+    assert feed["items"] == []
 
     mine = (await client.get("/api/v1/runs/mine", headers=runner)).json()
     assert [r["id"] for r in mine["items"]] == [run["id"]]
@@ -1374,3 +1382,15 @@ async def test_run_order_chat_is_runner_and_orderer_only(
         headers=requester,
     )
     assert no_ctx.status_code == 422
+
+
+async def test_leaving_now_run_stays_in_the_feed(client: httpx.AsyncClient) -> None:
+    """QA eyeball pass: the create form defaults to leaving 'now' and the CTA
+    says 'takes orders now' — such a run must stay discoverable while open,
+    not vanish the moment leaving_at slips into the past."""
+    runner = await make_user(client, "runner@campus.edu")
+    viewer = await make_user(client, "viewer@campus.edu")
+    spot_id = await _make_spot()
+    run = await _create_run(client, runner, spot_id, leaving_at=datetime.now(UTC).isoformat())
+    feed = (await client.get("/api/v1/runs", headers=viewer)).json()
+    assert any(item["id"] == run["id"] for item in feed["items"])

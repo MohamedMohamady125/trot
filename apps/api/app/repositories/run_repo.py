@@ -1,7 +1,7 @@
 """Food run data access (food-runs spec)."""
 
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -9,6 +9,13 @@ from sqlalchemy.orm import selectinload
 
 from app.models import DropoffLocation, FoodSpot, Run, RunOrder
 from app.models.enums import RunOrderStatus, RunStatus
+
+# Runner ghost protection: any active run hard-expires this long after leaving
+# (enforced by workers.jobs.expire_runs_job). The feed uses the same window so
+# every legally-open run stays discoverable (QA eyeball pass: a run posted
+# with the default "leaving now" used to drop out of the feed within seconds
+# while still taking orders for 90 minutes).
+RUN_HARD_EXPIRY = timedelta(minutes=90)
 
 # Eager-load everything a RunResponse needs — no N+1 on the feed (spec §7.2).
 _RUN_LOAD = (
@@ -84,10 +91,12 @@ class RunRepository:
         cursor: tuple[datetime, uuid.UUID] | None,
         limit: int,
     ) -> list[Run]:
-        """Open runs still in the future, soonest departure first."""
+        """Open runs, soonest departure first — including ones that already
+        left but are still taking orders (the expire job closes them at
+        RUN_HARD_EXPIRY; the extra filter only guards against job lag)."""
         stmt = (
             select(Run)
-            .where(Run.status == RunStatus.open, Run.leaving_at > now)
+            .where(Run.status == RunStatus.open, Run.leaving_at > now - RUN_HARD_EXPIRY)
             .options(*_RUN_LOAD)
             .order_by(Run.leaving_at.asc(), Run.id.asc())
             .limit(limit)

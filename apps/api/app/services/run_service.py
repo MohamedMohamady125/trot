@@ -36,6 +36,7 @@ from app.models import (
 )
 from app.models.enums import RatingContext, RunOrderStatus, RunStatus
 from app.repositories.chat_repo import NotificationRepository
+from app.repositories.run_repo import RUN_HARD_EXPIRY as RUN_REPO_HARD_EXPIRY
 from app.repositories.run_repo import RunRepository
 from app.schemas.run import (
     DropoffLocationCreateRequest,
@@ -65,8 +66,10 @@ NOTIFICATION_TYPE_RUN_WITHDRAWN = "run_order_withdrawn"
 # Sent by the maintenance loop (workers/jobs.settle_up_reminder_job), not here.
 NOTIFICATION_TYPE_SETTLE_REMINDER = "run_settle_reminder"
 
-# Runner ghost protection: any active run hard-expires this long after leaving.
-RUN_HARD_EXPIRY = timedelta(minutes=90)
+# Runner ghost protection: any active run hard-expires this long after
+# leaving. Lives in run_repo (the feed visibility window must match);
+# re-exported here for the expiry job and existing imports.
+RUN_HARD_EXPIRY = RUN_REPO_HARD_EXPIRY
 
 # No-show counter (DoorDash-style): once the runner taps "I'm here" the
 # requester has this long to show before no-show becomes legal. Research:

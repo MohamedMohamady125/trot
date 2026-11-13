@@ -36,6 +36,24 @@ class ChatsRepository {
     await _chats.leaveChatApiV1ChatsChatIdLeavePost(chatId: chatId);
   }
 
+  /// Creates a group; the server makes the caller its owner (QA #11: only
+  /// seeded/admin groups could exist before).
+  Future<ChatResponse> create({
+    required String name,
+    String? description,
+    ChatVisibility visibility = ChatVisibility.open,
+  }) async {
+    final res = await _chats.createChatApiV1ChatsPost(
+      chatCreateRequest: ChatCreateRequest(
+        (b) => b
+          ..name = name
+          ..description = description
+          ..visibility = visibility,
+      ),
+    );
+    return res.data!;
+  }
+
   Future<List<ChatMessageResponse>> fetchMessages(String chatId) async {
     final res = await _chats.listChatMessagesApiV1ChatsChatIdMessagesGet(
       chatId: chatId,

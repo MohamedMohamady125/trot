@@ -77,7 +77,15 @@ class _TutorSearchScreenState extends ConsumerState<TutorSearchScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Find a tutor'),
-        actions: const [NotificationBell()],
+        actions: [
+          // QA #10: the tab was read-only — students couldn't list themselves.
+          IconButton(
+            tooltip: 'Become a tutor',
+            icon: const Icon(Icons.school_outlined),
+            onPressed: () => context.push('/tutors/offerings'),
+          ),
+          const NotificationBell(),
+        ],
       ),
       body: Column(
         children: [

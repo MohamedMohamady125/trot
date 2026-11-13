@@ -22,6 +22,37 @@ class TutoringRepository {
     );
     return res.data!.items.toList();
   }
+
+  // -- Own offerings (QA #10: there was no way to BECOME a tutor) ----------
+
+  Future<List<OfferingResponse>> myOfferings() async {
+    final res = await _tutoring.myOfferingsApiV1TutoringOfferingsMineGet();
+    return res.data!.toList();
+  }
+
+  Future<OfferingResponse> createOffering({
+    required String courseId,
+    required String termTaken,
+    required OfferingCreateRequestGradeReceivedEnum gradeReceived,
+    String? blurb,
+  }) async {
+    final res = await _tutoring.createOfferingApiV1TutoringOfferingsPost(
+      offeringCreateRequest: OfferingCreateRequest(
+        (b) => b
+          ..courseId = courseId
+          ..termTaken = termTaken
+          ..gradeReceived = gradeReceived
+          ..blurb = blurb,
+      ),
+    );
+    return res.data!;
+  }
+
+  Future<void> deleteOffering(String offeringId) async {
+    await _tutoring.deleteOfferingApiV1TutoringOfferingsOfferingIdDelete(
+      offeringId: offeringId,
+    );
+  }
 }
 
 final tutoringRepositoryProvider = Provider<TutoringRepository>(

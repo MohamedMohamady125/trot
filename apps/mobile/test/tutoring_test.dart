@@ -55,6 +55,20 @@ class _FakeTutoringRepository implements TutoringRepository {
   String? lastRankedCourse;
 
   @override
+  Future<List<OfferingResponse>> myOfferings() async => [];
+
+  @override
+  Future<OfferingResponse> createOffering({
+    required String courseId,
+    required String termTaken,
+    required OfferingCreateRequestGradeReceivedEnum gradeReceived,
+    String? blurb,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> deleteOffering(String offeringId) async {}
+
+  @override
   Future<List<CourseResponse>> autocompleteCourses(String query) async {
     lastCourseQuery = query;
     return [_course()];

@@ -53,6 +53,13 @@ class _FakeChatsRepository implements ChatsRepository {
   Future<void> leave(String chatId) async {}
 
   @override
+  Future<ChatResponse> create({
+    required String name,
+    String? description,
+    ChatVisibility visibility = ChatVisibility.open,
+  }) => throw UnimplementedError();
+
+  @override
   Future<List<ChatMessageResponse>> fetchMessages(String chatId) async => [
     _deletedMsg(),
   ];

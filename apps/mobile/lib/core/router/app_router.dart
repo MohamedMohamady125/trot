@@ -11,6 +11,7 @@ import 'package:campusconnect/features/auth/presentation/register_screen.dart';
 import 'package:campusconnect/features/auth/presentation/verify_screen.dart';
 import 'package:campusconnect/features/chats/presentation/chat_room_screen.dart';
 import 'package:campusconnect/features/chats/presentation/chats_screen.dart';
+import 'package:campusconnect/features/chats/presentation/create_chat_screen.dart';
 import 'package:campusconnect/features/food_runs/presentation/create_run_screen.dart';
 import 'package:campusconnect/features/food_runs/presentation/my_runs_screen.dart';
 import 'package:campusconnect/features/food_runs/presentation/payment_methods_screen.dart';
@@ -27,6 +28,7 @@ import 'package:campusconnect/features/profile/presentation/edit_profile_screen.
 import 'package:campusconnect/features/profile/presentation/orders_screen.dart';
 import 'package:campusconnect/features/profile/presentation/profile_screen.dart';
 import 'package:campusconnect/features/profile/presentation/security_screen.dart';
+import 'package:campusconnect/features/tutoring/presentation/my_offerings_screen.dart';
 import 'package:campusconnect/features/tutoring/presentation/tutor_search_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -170,6 +172,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/tutors',
                 builder: (_, _) => const TutorSearchScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'offerings',
+                    builder: (_, _) => const MyOfferingsScreen(),
+                  ),
+                ],
               ),
             ],
           ),
@@ -179,6 +187,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/chats',
                 builder: (_, _) => const ChatsScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'create',
+                    builder: (_, _) => const CreateChatScreen(),
+                  ),
                   GoRoute(
                     path: 'conversation/:id',
                     builder: (_, state) => ThreadScreen(

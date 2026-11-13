@@ -36,6 +36,7 @@ router = APIRouter(prefix="/admin", tags=["admin"])
 
 # ── broadcast (unchanged) ─────────────────────────────────────────────────────
 
+
 @router.post("/notifications", response_model=AdminBroadcastResponse, status_code=201)
 async def send_broadcast(
     body: AdminBroadcastRequest,
@@ -49,6 +50,7 @@ async def send_broadcast(
 
 
 # ── legacy metrics (keep for backward compat) ─────────────────────────────────
+
 
 class DailyMetricItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -70,12 +72,16 @@ async def admin_metrics(
 ) -> MetricsResponse:
     since = datetime.now(UTC).date() - timedelta(days=days)
     daily = (
-        await session.execute(
-            select(DailyMetric)
-            .where(DailyMetric.day >= since)
-            .order_by(DailyMetric.day.desc(), DailyMetric.name)
+        (
+            await session.execute(
+                select(DailyMetric)
+                .where(DailyMetric.day >= since)
+                .order_by(DailyMetric.day.desc(), DailyMetric.name)
+            )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
     users_total = (await session.execute(select(func.count(User.id)))).scalar_one()
     listings_active = (
         await session.execute(
@@ -97,6 +103,7 @@ async def admin_metrics(
 
 # ── dashboard stats ───────────────────────────────────────────────────────────
 
+
 class KPIs(BaseModel):
     total_users: int
     new_users_today: int
@@ -108,8 +115,8 @@ class KPIs(BaseModel):
     orders_yesterday: int
     avg_rating: float
     total_ratings: int
-    completion_rate: float   # 0-100
-    no_show_rate: float      # 0-100
+    completion_rate: float  # 0-100
+    no_show_rate: float  # 0-100
     open_reports: int
 
 
@@ -124,66 +131,81 @@ async def stats_kpis(
     week_start = today_start - timedelta(days=7)
 
     total_users = (await session.execute(select(func.count(User.id)))).scalar_one()
-    new_today = (await session.execute(
-        select(func.count(User.id)).where(User.created_at >= today_start)
-    )).scalar_one()
-    new_week = (await session.execute(
-        select(func.count(User.id)).where(User.created_at >= week_start)
-    )).scalar_one()
+    new_today = (
+        await session.execute(select(func.count(User.id)).where(User.created_at >= today_start))
+    ).scalar_one()
+    new_week = (
+        await session.execute(select(func.count(User.id)).where(User.created_at >= week_start))
+    ).scalar_one()
 
     active_statuses = [RunStatus.open, RunStatus.locked, RunStatus.at_store, RunStatus.delivering]
-    active_runs = (await session.execute(
-        select(func.count(Run.id)).where(Run.status.in_(active_statuses))
-    )).scalar_one()
+    active_runs = (
+        await session.execute(select(func.count(Run.id)).where(Run.status.in_(active_statuses)))
+    ).scalar_one()
 
-    runs_today = (await session.execute(
-        select(func.count(Run.id)).where(Run.created_at >= today_start)
-    )).scalar_one()
-    runs_yesterday = (await session.execute(
-        select(func.count(Run.id)).where(
-            Run.created_at >= yesterday_start, Run.created_at < today_start
+    runs_today = (
+        await session.execute(select(func.count(Run.id)).where(Run.created_at >= today_start))
+    ).scalar_one()
+    runs_yesterday = (
+        await session.execute(
+            select(func.count(Run.id)).where(
+                Run.created_at >= yesterday_start, Run.created_at < today_start
+            )
         )
-    )).scalar_one()
+    ).scalar_one()
 
-    orders_today = (await session.execute(
-        select(func.count(RunOrder.id)).where(RunOrder.created_at >= today_start)
-    )).scalar_one()
-    orders_yesterday = (await session.execute(
-        select(func.count(RunOrder.id)).where(
-            RunOrder.created_at >= yesterday_start, RunOrder.created_at < today_start
+    orders_today = (
+        await session.execute(
+            select(func.count(RunOrder.id)).where(RunOrder.created_at >= today_start)
         )
-    )).scalar_one()
+    ).scalar_one()
+    orders_yesterday = (
+        await session.execute(
+            select(func.count(RunOrder.id)).where(
+                RunOrder.created_at >= yesterday_start, RunOrder.created_at < today_start
+            )
+        )
+    ).scalar_one()
 
-    rating_row = (await session.execute(
-        select(func.avg(Rating.stars), func.count(Rating.id))
-        .where(Rating.context_type == RatingContext.run)
-    )).one()
+    rating_row = (
+        await session.execute(
+            select(func.avg(Rating.stars), func.count(Rating.id)).where(
+                Rating.context_type == RatingContext.run
+            )
+        )
+    ).one()
     avg_rating = float(rating_row[0] or 0.0)
     total_ratings = int(rating_row[1] or 0)
 
-    done_runs = (await session.execute(
-        select(func.count(Run.id)).where(Run.status == RunStatus.done)
-    )).scalar_one()
-    non_open_runs = (await session.execute(
-        select(func.count(Run.id)).where(
-            Run.status.not_in([RunStatus.open, RunStatus.expired])
+    done_runs = (
+        await session.execute(select(func.count(Run.id)).where(Run.status == RunStatus.done))
+    ).scalar_one()
+    non_open_runs = (
+        await session.execute(
+            select(func.count(Run.id)).where(Run.status.not_in([RunStatus.open, RunStatus.expired]))
         )
-    )).scalar_one()
+    ).scalar_one()
     completion_rate = round((done_runs / non_open_runs * 100) if non_open_runs else 0.0, 1)
 
-    no_show_orders = (await session.execute(
-        select(func.count(RunOrder.id)).where(RunOrder.status == RunOrderStatus.no_show)
-    )).scalar_one()
-    completed_orders = (await session.execute(
-        select(func.count(RunOrder.id)).where(
-            RunOrder.status.in_([RunOrderStatus.received, RunOrderStatus.no_show])
+    no_show_orders = (
+        await session.execute(
+            select(func.count(RunOrder.id)).where(RunOrder.status == RunOrderStatus.no_show)
         )
-    )).scalar_one()
+    ).scalar_one()
+    completed_orders = (
+        await session.execute(
+            select(func.count(RunOrder.id)).where(
+                RunOrder.status.in_([RunOrderStatus.received, RunOrderStatus.no_show])
+            )
+        )
+    ).scalar_one()
     no_show_rate = round((no_show_orders / completed_orders * 100) if completed_orders else 0.0, 1)
 
-    open_reports = (await session.execute(
-        select(func.count(Report.id)).where(Report.status == ReportStatus.open)
-    )).scalar_one()
+    open_reports = (
+        await session.execute(
+            select(func.count(Report.id)).where(Report.status == ReportStatus.open)
+        )
+    ).scalar_one()
 
     return KPIs(
         total_users=int(total_users),
@@ -214,15 +236,17 @@ async def stats_runs_series(
     session: AsyncSession = Depends(get_session),
 ) -> list[TimeSeriesPoint]:
     since = datetime.now(UTC) - timedelta(days=days)
-    rows = (await session.execute(
-        select(
-            func.date_trunc("day", Run.created_at).label("day"),
-            func.count(Run.id).label("cnt"),
+    rows = (
+        await session.execute(
+            select(
+                func.date_trunc("day", Run.created_at).label("day"),
+                func.count(Run.id).label("cnt"),
+            )
+            .where(Run.created_at >= since)
+            .group_by(text("day"))
+            .order_by(text("day"))
         )
-        .where(Run.created_at >= since)
-        .group_by(text("day"))
-        .order_by(text("day"))
-    )).all()
+    ).all()
     return [TimeSeriesPoint(date=str(r.day.date()), value=int(r.cnt)) for r in rows]
 
 
@@ -233,15 +257,17 @@ async def stats_orders_series(
     session: AsyncSession = Depends(get_session),
 ) -> list[TimeSeriesPoint]:
     since = datetime.now(UTC) - timedelta(days=days)
-    rows = (await session.execute(
-        select(
-            func.date_trunc("day", RunOrder.created_at).label("day"),
-            func.count(RunOrder.id).label("cnt"),
+    rows = (
+        await session.execute(
+            select(
+                func.date_trunc("day", RunOrder.created_at).label("day"),
+                func.count(RunOrder.id).label("cnt"),
+            )
+            .where(RunOrder.created_at >= since)
+            .group_by(text("day"))
+            .order_by(text("day"))
         )
-        .where(RunOrder.created_at >= since)
-        .group_by(text("day"))
-        .order_by(text("day"))
-    )).all()
+    ).all()
     return [TimeSeriesPoint(date=str(r.day.date()), value=int(r.cnt)) for r in rows]
 
 
@@ -252,15 +278,17 @@ async def stats_user_growth(
     session: AsyncSession = Depends(get_session),
 ) -> list[TimeSeriesPoint]:
     since = datetime.now(UTC) - timedelta(days=days)
-    rows = (await session.execute(
-        select(
-            func.date_trunc("day", User.created_at).label("day"),
-            func.count(User.id).label("cnt"),
+    rows = (
+        await session.execute(
+            select(
+                func.date_trunc("day", User.created_at).label("day"),
+                func.count(User.id).label("cnt"),
+            )
+            .where(User.created_at >= since)
+            .group_by(text("day"))
+            .order_by(text("day"))
         )
-        .where(User.created_at >= since)
-        .group_by(text("day"))
-        .order_by(text("day"))
-    )).all()
+    ).all()
     # Return cumulative counts
     result = []
     running = 0
@@ -280,11 +308,13 @@ async def stats_order_status(
     _: User = require_role(UserRole.moderator, UserRole.admin),
     session: AsyncSession = Depends(get_session),
 ) -> list[StatusCount]:
-    rows = (await session.execute(
-        select(RunOrder.status, func.count(RunOrder.id).label("cnt"))
-        .group_by(RunOrder.status)
-        .order_by(func.count(RunOrder.id).desc())
-    )).all()
+    rows = (
+        await session.execute(
+            select(RunOrder.status, func.count(RunOrder.id).label("cnt"))
+            .group_by(RunOrder.status)
+            .order_by(func.count(RunOrder.id).desc())
+        )
+    ).all()
     return [StatusCount(status=str(r.status), count=int(r.cnt)) for r in rows]
 
 
@@ -293,11 +323,13 @@ async def stats_run_status(
     _: User = require_role(UserRole.moderator, UserRole.admin),
     session: AsyncSession = Depends(get_session),
 ) -> list[StatusCount]:
-    rows = (await session.execute(
-        select(Run.status, func.count(Run.id).label("cnt"))
-        .group_by(Run.status)
-        .order_by(func.count(Run.id).desc())
-    )).all()
+    rows = (
+        await session.execute(
+            select(Run.status, func.count(Run.id).label("cnt"))
+            .group_by(Run.status)
+            .order_by(func.count(Run.id).desc())
+        )
+    ).all()
     return [StatusCount(status=str(r.status), count=int(r.cnt)) for r in rows]
 
 
@@ -312,13 +344,15 @@ async def stats_spots_top(
     _: User = require_role(UserRole.moderator, UserRole.admin),
     session: AsyncSession = Depends(get_session),
 ) -> list[SpotStat]:
-    rows = (await session.execute(
-        select(FoodSpot.name, func.count(Run.id).label("cnt"))
-        .join(Run, Run.food_spot_id == FoodSpot.id, isouter=True)
-        .group_by(FoodSpot.id, FoodSpot.name)
-        .order_by(func.count(Run.id).desc())
-        .limit(limit)
-    )).all()
+    rows = (
+        await session.execute(
+            select(FoodSpot.name, func.count(Run.id).label("cnt"))
+            .join(Run, Run.food_spot_id == FoodSpot.id, isouter=True)
+            .group_by(FoodSpot.id, FoodSpot.name)
+            .order_by(func.count(Run.id).desc())
+            .limit(limit)
+        )
+    ).all()
     return [SpotStat(name=str(r.name), runs=int(r.cnt)) for r in rows]
 
 
@@ -336,22 +370,24 @@ async def stats_top_runners(
     session: AsyncSession = Depends(get_session),
 ) -> list[RunnerStat]:
     since = datetime.now(UTC) - timedelta(days=days)
-    rows = (await session.execute(
-        select(
-            User.display_name,
-            func.count(Run.id).label("cnt"),
-            func.coalesce(func.avg(Rating.stars), 0).label("avg_stars"),
+    rows = (
+        await session.execute(
+            select(
+                User.display_name,
+                func.count(Run.id).label("cnt"),
+                func.coalesce(func.avg(Rating.stars), 0).label("avg_stars"),
+            )
+            .join(Run, Run.runner_id == User.id)
+            .outerjoin(
+                Rating,
+                (Rating.rated_user_id == User.id) & (Rating.context_type == RatingContext.run),
+            )
+            .where(Run.status == RunStatus.done, Run.created_at >= since)
+            .group_by(User.id, User.display_name)
+            .order_by(func.count(Run.id).desc())
+            .limit(limit)
         )
-        .join(Run, Run.runner_id == User.id)
-        .outerjoin(
-            Rating,
-            (Rating.rated_user_id == User.id) & (Rating.context_type == RatingContext.run),
-        )
-        .where(Run.status == RunStatus.done, Run.created_at >= since)
-        .group_by(User.id, User.display_name)
-        .order_by(func.count(Run.id).desc())
-        .limit(limit)
-    )).all()
+    ).all()
     return [
         RunnerStat(
             name=str(r.display_name), runs=int(r.cnt), avg_rating=round(float(r.avg_stars), 1)
@@ -371,15 +407,17 @@ async def stats_rating_dist(
     _: User = require_role(UserRole.moderator, UserRole.admin),
     session: AsyncSession = Depends(get_session),
 ) -> list[RatingBucket]:
-    rows = (await session.execute(
-        select(
-            cast(func.floor(Rating.stars), Integer).label("bucket"),
-            func.count(Rating.id).label("cnt"),
+    rows = (
+        await session.execute(
+            select(
+                cast(func.floor(Rating.stars), Integer).label("bucket"),
+                func.count(Rating.id).label("cnt"),
+            )
+            .where(Rating.context_type == RatingContext.run)
+            .group_by(text("bucket"))
+            .order_by(text("bucket desc"))
         )
-        .where(Rating.context_type == RatingContext.run)
-        .group_by(text("bucket"))
-        .order_by(text("bucket desc"))
-    )).all()
+    ).all()
     total = sum(int(r.cnt) for r in rows)
     return [
         RatingBucket(
@@ -392,8 +430,8 @@ async def stats_rating_dist(
 
 
 class HeatmapCell(BaseModel):
-    dow: int    # 0=Sun … 6=Sat
-    hour: int   # 0-23
+    dow: int  # 0=Sun … 6=Sat
+    hour: int  # 0-23
     count: int
 
 
@@ -404,16 +442,18 @@ async def stats_heatmap(
     session: AsyncSession = Depends(get_session),
 ) -> list[HeatmapCell]:
     since = datetime.now(UTC) - timedelta(days=days)
-    rows = (await session.execute(
-        select(
-            cast(func.extract("dow", Run.created_at), Integer).label("dow"),
-            cast(func.extract("hour", Run.created_at), Integer).label("hour"),
-            func.count(Run.id).label("cnt"),
+    rows = (
+        await session.execute(
+            select(
+                cast(func.extract("dow", Run.created_at), Integer).label("dow"),
+                cast(func.extract("hour", Run.created_at), Integer).label("hour"),
+                func.count(Run.id).label("cnt"),
+            )
+            .where(Run.created_at >= since)
+            .group_by(text("dow"), text("hour"))
+            .order_by(text("dow"), text("hour"))
         )
-        .where(Run.created_at >= since)
-        .group_by(text("dow"), text("hour"))
-        .order_by(text("dow"), text("hour"))
-    )).all()
+    ).all()
     return [HeatmapCell(dow=int(r.dow), hour=int(r.hour), count=int(r.cnt)) for r in rows]
 
 
@@ -428,14 +468,16 @@ async def stats_payment_methods(
     session: AsyncSession = Depends(get_session),
 ) -> list[PaymentMethodSplit]:
     """Count runs by each payment_prefs value (unnested from JSONB array)."""
-    rows = (await session.execute(
-        text("""
+    rows = (
+        await session.execute(
+            text("""
             SELECT method, COUNT(*) AS cnt
             FROM runs, jsonb_array_elements_text(payment_prefs) AS method
             GROUP BY method
             ORDER BY cnt DESC
         """)
-    )).all()
+        )
+    ).all()
     return [PaymentMethodSplit(method=str(r.method), count=int(r.cnt)) for r in rows]
 
 
@@ -455,23 +497,25 @@ async def stats_recent_runs(
     _: User = require_role(UserRole.moderator, UserRole.admin),
     session: AsyncSession = Depends(get_session),
 ) -> list[RecentRun]:
-    rows = (await session.execute(
-        select(
-            User.display_name.label("runner"),
-            FoodSpot.name.label("spot"),
-            func.count(RunOrder.id).label("order_count"),
-            Run.fee_cents,
-            Run.status,
-            Run.leaving_at,
-            Run.created_at,
+    rows = (
+        await session.execute(
+            select(
+                User.display_name.label("runner"),
+                FoodSpot.name.label("spot"),
+                func.count(RunOrder.id).label("order_count"),
+                Run.fee_cents,
+                Run.status,
+                Run.leaving_at,
+                Run.created_at,
+            )
+            .join(User, Run.runner_id == User.id)
+            .join(FoodSpot, Run.food_spot_id == FoodSpot.id)
+            .outerjoin(RunOrder, RunOrder.run_id == Run.id)
+            .group_by(Run.id, User.display_name, FoodSpot.name)
+            .order_by(Run.created_at.desc())
+            .limit(limit)
         )
-        .join(User, Run.runner_id == User.id)
-        .join(FoodSpot, Run.food_spot_id == FoodSpot.id)
-        .outerjoin(RunOrder, RunOrder.run_id == Run.id)
-        .group_by(Run.id, User.display_name, FoodSpot.name)
-        .order_by(Run.created_at.desc())
-        .limit(limit)
-    )).all()
+    ).all()
     now = datetime.now(UTC)
     results = []
     for r in rows:
@@ -482,15 +526,17 @@ async def stats_recent_runs(
             ago = f"{int(diff.total_seconds() // 3600)}h ago"
         else:
             ago = f"{diff.days}d ago"
-        results.append(RecentRun(
-            runner=str(r.runner),
-            spot=str(r.spot),
-            orders=int(r.order_count),
-            fee_cents=int(r.fee_cents),
-            status=str(r.status),
-            leaving_at=r.leaving_at.strftime("%-I:%M %p"),
-            posted_ago=ago,
-        ))
+        results.append(
+            RecentRun(
+                runner=str(r.runner),
+                spot=str(r.spot),
+                orders=int(r.order_count),
+                fee_cents=int(r.fee_cents),
+                status=str(r.status),
+                leaving_at=r.leaving_at.strftime("%-I:%M %p"),
+                posted_ago=ago,
+            )
+        )
     return results
 
 
@@ -505,15 +551,17 @@ async def stats_email(
     session: AsyncSession = Depends(get_session),
 ) -> EmailStats:
     since = datetime.now(UTC) - timedelta(days=7)
-    sent_7d = (await session.execute(
-        select(func.count(EmailLog.id)).where(EmailLog.created_at >= since)
-    )).scalar_one()
-    rows = (await session.execute(
-        select(EmailLog.kind, func.count(EmailLog.id).label("cnt"))
-        .where(EmailLog.created_at >= since)
-        .group_by(EmailLog.kind)
-        .order_by(func.count(EmailLog.id).desc())
-    )).all()
+    sent_7d = (
+        await session.execute(select(func.count(EmailLog.id)).where(EmailLog.created_at >= since))
+    ).scalar_one()
+    rows = (
+        await session.execute(
+            select(EmailLog.kind, func.count(EmailLog.id).label("cnt"))
+            .where(EmailLog.created_at >= since)
+            .group_by(EmailLog.kind)
+            .order_by(func.count(EmailLog.id).desc())
+        )
+    ).all()
     return EmailStats(
         sent_7d=int(sent_7d),
         by_kind=[{"kind": str(r.kind), "count": int(r.cnt)} for r in rows],

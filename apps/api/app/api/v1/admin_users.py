@@ -77,9 +77,7 @@ async def list_users(
 ) -> AdminUserPage:
     limit = clamp_limit(limit)
     conditions = _filters(q, status, role)
-    total = (
-        await session.execute(select(func.count(User.id)).where(*conditions))
-    ).scalar_one()
+    total = (await session.execute(select(func.count(User.id)).where(*conditions))).scalar_one()
 
     stmt = (
         select(User, _runs_count, _orders_count)

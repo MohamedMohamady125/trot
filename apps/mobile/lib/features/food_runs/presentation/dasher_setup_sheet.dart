@@ -170,58 +170,58 @@ class _DasherSetupSheetState extends ConsumerState<_DasherSetupSheet> {
             tokens.space4 + MediaQuery.viewInsetsOf(context).bottom,
           ),
           child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            FadeSlideIn(child: _header(context)),
-            SizedBox(height: tokens.space4),
-            if (_stepsTotal > 1) ...[
-              FadeSlideIn(index: 1, child: _progress(context)),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FadeSlideIn(child: _header(context)),
               SizedBox(height: tokens.space4),
-            ],
-            if (_error != null) ...[
-              Text(
-                _error!,
-                style: context.text.bodySmall?.copyWith(color: colors.error),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: tokens.space2),
-            ],
-            // The active step slides in from the right as steps complete.
-            AnimatedSwitcher(
-              duration: AppMotion.resolve(context, AppMotion.enter),
-              switchInCurve: AppMotion.decelerate,
-              switchOutCurve: AppMotion.accelerate,
-              transitionBuilder: (child, animation) {
-                final entering =
-                    (child.key == const ValueKey('photo')) == _onPhotoStep;
-                return FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(
-                    position: Tween<Offset>(
-                      begin: Offset(entering ? 0.15 : -0.15, 0),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: child,
-                  ),
-                );
-              },
-              child: _onPhotoStep
-                  ? _PhotoStep(
-                      key: const ValueKey('photo'),
-                      busy: _busy,
-                      onPick: _pickPhoto,
-                    )
-                  : _HandleStep(
-                      key: const ValueKey('handle'),
-                      busy: _busy,
-                      type: _type,
-                      handle: _handle,
-                      onTypeChanged: (t) => setState(() => _type = t),
-                      onSave: _saveHandle,
+              if (_stepsTotal > 1) ...[
+                FadeSlideIn(index: 1, child: _progress(context)),
+                SizedBox(height: tokens.space4),
+              ],
+              if (_error != null) ...[
+                Text(
+                  _error!,
+                  style: context.text.bodySmall?.copyWith(color: colors.error),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: tokens.space2),
+              ],
+              // The active step slides in from the right as steps complete.
+              AnimatedSwitcher(
+                duration: AppMotion.resolve(context, AppMotion.enter),
+                switchInCurve: AppMotion.decelerate,
+                switchOutCurve: AppMotion.accelerate,
+                transitionBuilder: (child, animation) {
+                  final entering =
+                      (child.key == const ValueKey('photo')) == _onPhotoStep;
+                  return FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: Offset(entering ? 0.15 : -0.15, 0),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
                     ),
-            ),
-          ],
+                  );
+                },
+                child: _onPhotoStep
+                    ? _PhotoStep(
+                        key: const ValueKey('photo'),
+                        busy: _busy,
+                        onPick: _pickPhoto,
+                      )
+                    : _HandleStep(
+                        key: const ValueKey('handle'),
+                        busy: _busy,
+                        type: _type,
+                        handle: _handle,
+                        onTypeChanged: (t) => setState(() => _type = t),
+                        onSave: _saveHandle,
+                      ),
+              ),
+            ],
           ),
         ),
       ),

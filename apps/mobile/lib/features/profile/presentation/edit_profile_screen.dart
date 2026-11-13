@@ -71,58 +71,58 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           onTap: () => FocusScope.of(context).unfocus(),
           behavior: HitTestBehavior.translucent,
           child: SingleChildScrollView(
-          padding: EdgeInsets.all(tokens.space4),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextFormField(
-                  controller: _name,
-                  enabled: !nameLocked,
-                  textCapitalization: TextCapitalization.words,
-                  maxLength: 80,
-                  decoration: InputDecoration(
-                    labelText: 'Name',
-                    counterText: '',
-                    helperText: nameLocked
-                        ? 'Name was changed once — now locked.'
-                        : 'You can change your name once.',
-                    suffixIcon: nameLocked
-                        ? const Icon(Icons.lock_outline, size: 20)
+            padding: EdgeInsets.all(tokens.space4),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextFormField(
+                    controller: _name,
+                    enabled: !nameLocked,
+                    textCapitalization: TextCapitalization.words,
+                    maxLength: 80,
+                    decoration: InputDecoration(
+                      labelText: 'Name',
+                      counterText: '',
+                      helperText: nameLocked
+                          ? 'Name was changed once — now locked.'
+                          : 'You can change your name once.',
+                      suffixIcon: nameLocked
+                          ? const Icon(Icons.lock_outline, size: 20)
+                          : null,
+                    ),
+                    validator: (v) => (v ?? '').trim().length < 2
+                        ? 'Use at least 2 characters'
                         : null,
                   ),
-                  validator: (v) => (v ?? '').trim().length < 2
-                      ? 'Use at least 2 characters'
-                      : null,
-                ),
-                SizedBox(height: tokens.space4),
-                TextFormField(
-                  initialValue: user?.email ?? '',
-                  enabled: false,
-                  decoration: const InputDecoration(
-                    labelText: 'Campus email',
-                    helperText: 'Verified identity — cannot change.',
-                    suffixIcon: Icon(Icons.lock_outline, size: 20),
+                  SizedBox(height: tokens.space4),
+                  TextFormField(
+                    initialValue: user?.email ?? '',
+                    enabled: false,
+                    decoration: const InputDecoration(
+                      labelText: 'Campus email',
+                      helperText: 'Verified identity — cannot change.',
+                      suffixIcon: Icon(Icons.lock_outline, size: 20),
+                    ),
                   ),
-                ),
-                SizedBox(height: tokens.space6),
-                FilledButton(
-                  onPressed: (_saving || nameLocked) ? null : _save,
-                  child: _saving
-                      ? SizedBox.square(
-                          dimension: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: colors.onPrimary,
-                          ),
-                        )
-                      : const Text('Save changes'),
-                ),
-              ],
+                  SizedBox(height: tokens.space6),
+                  FilledButton(
+                    onPressed: (_saving || nameLocked) ? null : _save,
+                    child: _saving
+                        ? SizedBox.square(
+                            dimension: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: colors.onPrimary,
+                            ),
+                          )
+                        : const Text('Save changes'),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
         ),
       ),
     );

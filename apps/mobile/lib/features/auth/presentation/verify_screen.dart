@@ -109,13 +109,11 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
                         validator: (v) {
                           final value = v?.trim() ?? '';
                           final valid =
-                              value.length == 6 &&
-                              int.tryParse(value) != null;
+                              value.length == 6 && int.tryParse(value) != null;
                           if (!valid) return 'Enter the 6-digit code';
                           return null;
                         },
-                        onFieldSubmitted: (_) =>
-                            _submitting ? null : _submit(),
+                        onFieldSubmitted: (_) => _submitting ? null : _submit(),
                       ),
                       SizedBox(height: tokens.space4),
                       FilledButton(

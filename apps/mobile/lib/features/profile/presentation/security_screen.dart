@@ -80,112 +80,112 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
           onTap: () => FocusScope.of(context).unfocus(),
           behavior: HitTestBehavior.translucent,
           child: SingleChildScrollView(
-          padding: EdgeInsets.all(tokens.space4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('Change password', style: context.text.titleMedium),
-              SizedBox(height: tokens.space3),
-              Form(
-                key: _passwordFormKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextFormField(
-                      controller: _currentPassword,
-                      obscureText: _obscureCurrent,
-                      autofillHints: const [AutofillHints.password],
-                      decoration: InputDecoration(
-                        labelText: 'Current password',
-                        suffixIcon: IconButton(
-                          tooltip: _obscureCurrent
-                              ? 'Show password'
-                              : 'Hide password',
-                          icon: Icon(
-                            _obscureCurrent
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                            size: 20,
-                          ),
-                          onPressed: () => setState(
-                            () => _obscureCurrent = !_obscureCurrent,
+            padding: EdgeInsets.all(tokens.space4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Change password', style: context.text.titleMedium),
+                SizedBox(height: tokens.space3),
+                Form(
+                  key: _passwordFormKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextFormField(
+                        controller: _currentPassword,
+                        obscureText: _obscureCurrent,
+                        autofillHints: const [AutofillHints.password],
+                        decoration: InputDecoration(
+                          labelText: 'Current password',
+                          suffixIcon: IconButton(
+                            tooltip: _obscureCurrent
+                                ? 'Show password'
+                                : 'Hide password',
+                            icon: Icon(
+                              _obscureCurrent
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              size: 20,
+                            ),
+                            onPressed: () => setState(
+                              () => _obscureCurrent = !_obscureCurrent,
+                            ),
                           ),
                         ),
+                        validator: (v) => (v ?? '').isEmpty
+                            ? 'Enter your current password'
+                            : null,
                       ),
-                      validator: (v) => (v ?? '').isEmpty
-                          ? 'Enter your current password'
-                          : null,
-                    ),
-                    SizedBox(height: tokens.space4),
-                    TextFormField(
-                      controller: _newPassword,
-                      obscureText: _obscureNew,
-                      autofillHints: const [AutofillHints.newPassword],
-                      decoration: InputDecoration(
-                        labelText: 'New password',
-                        suffixIcon: IconButton(
-                          tooltip: _obscureNew
-                              ? 'Show password'
-                              : 'Hide password',
-                          icon: Icon(
-                            _obscureNew
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                            size: 20,
+                      SizedBox(height: tokens.space4),
+                      TextFormField(
+                        controller: _newPassword,
+                        obscureText: _obscureNew,
+                        autofillHints: const [AutofillHints.newPassword],
+                        decoration: InputDecoration(
+                          labelText: 'New password',
+                          suffixIcon: IconButton(
+                            tooltip: _obscureNew
+                                ? 'Show password'
+                                : 'Hide password',
+                            icon: Icon(
+                              _obscureNew
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              size: 20,
+                            ),
+                            onPressed: () =>
+                                setState(() => _obscureNew = !_obscureNew),
                           ),
-                          onPressed: () =>
-                              setState(() => _obscureNew = !_obscureNew),
                         ),
+                        validator: _validateNewPassword,
+                        onFieldSubmitted: (_) =>
+                            _changingPassword ? null : _changePassword(),
                       ),
-                      validator: _validateNewPassword,
-                      onFieldSubmitted: (_) =>
-                          _changingPassword ? null : _changePassword(),
-                    ),
-                    SizedBox(height: tokens.space4),
-                    FilledButton(
-                      onPressed: _changingPassword ? null : _changePassword,
-                      child: _changingPassword
-                          ? SizedBox.square(
-                              dimension: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                color: colors.onPrimary,
-                              ),
-                            )
-                          : const Text('Update password'),
-                    ),
-                  ],
+                      SizedBox(height: tokens.space4),
+                      FilledButton(
+                        onPressed: _changingPassword ? null : _changePassword,
+                        child: _changingPassword
+                            ? SizedBox.square(
+                                dimension: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: colors.onPrimary,
+                                ),
+                              )
+                            : const Text('Update password'),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              SizedBox(height: tokens.space6),
-              Divider(color: colors.outlineVariant),
-              SizedBox(height: tokens.space6),
-              Text(
-                'Delete account',
-                style: context.text.titleMedium?.copyWith(
-                  color: colors.error,
+                SizedBox(height: tokens.space6),
+                Divider(color: colors.outlineVariant),
+                SizedBox(height: tokens.space6),
+                Text(
+                  'Delete account',
+                  style: context.text.titleMedium?.copyWith(
+                    color: colors.error,
+                  ),
                 ),
-              ),
-              SizedBox(height: tokens.space1),
-              Text(
-                'Permanently deletes your profile, orders and messages. '
-                'This cannot be undone.',
-                style: context.text.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
+                SizedBox(height: tokens.space1),
+                Text(
+                  'Permanently deletes your profile, orders and messages. '
+                  'This cannot be undone.',
+                  style: context.text.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
-              ),
-              SizedBox(height: tokens.space3),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: colors.error,
-                  side: BorderSide(color: colors.error),
+                SizedBox(height: tokens.space3),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: colors.error,
+                    side: BorderSide(color: colors.error),
+                  ),
+                  onPressed: _confirmDeleteAccount,
+                  child: const Text('Delete my account'),
                 ),
-                onPressed: _confirmDeleteAccount,
-                child: const Text('Delete my account'),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
         ),
       ),
     );

@@ -324,53 +324,53 @@ class _PaymentMethodEditorState extends ConsumerState<_PaymentMethodEditor> {
           bottom: MediaQuery.of(context).viewInsets.bottom + tokens.space4,
         ),
         child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            widget.existing == null ? 'Add payment method' : 'Edit method',
-            style: context.text.titleMedium,
-          ),
-          SizedBox(height: tokens.space4),
-          DropdownButtonFormField<PaymentMethodType>(
-            initialValue: _type,
-            decoration: const InputDecoration(labelText: 'App'),
-            items: [
-              for (final t in options)
-                DropdownMenuItem(
-                  value: t,
-                  child: Row(
-                    children: [
-                      Icon(t.icon, size: 20),
-                      SizedBox(width: tokens.space2),
-                      Text(t.label),
-                    ],
-                  ),
-                ),
-            ],
-            onChanged: (t) => setState(() {
-              _type = t ?? _type;
-              _handleError = null;
-            }),
-          ),
-          SizedBox(height: tokens.space3),
-          TextField(
-            controller: _handle,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: 'Phone, email, or username',
-              hintText: _type.handleHint,
-              errorText: _handleError,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              widget.existing == null ? 'Add payment method' : 'Edit method',
+              style: context.text.titleMedium,
             ),
-            onChanged: (_) {
-              if (_handleError != null) setState(() => _handleError = null);
-            },
-            onSubmitted: (_) => _save(),
-          ),
-          SizedBox(height: tokens.space5),
-          FilledButton(onPressed: _save, child: const Text('Save')),
-        ],
-      ),
+            SizedBox(height: tokens.space4),
+            DropdownButtonFormField<PaymentMethodType>(
+              initialValue: _type,
+              decoration: const InputDecoration(labelText: 'App'),
+              items: [
+                for (final t in options)
+                  DropdownMenuItem(
+                    value: t,
+                    child: Row(
+                      children: [
+                        Icon(t.icon, size: 20),
+                        SizedBox(width: tokens.space2),
+                        Text(t.label),
+                      ],
+                    ),
+                  ),
+              ],
+              onChanged: (t) => setState(() {
+                _type = t ?? _type;
+                _handleError = null;
+              }),
+            ),
+            SizedBox(height: tokens.space3),
+            TextField(
+              controller: _handle,
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: 'Phone, email, or username',
+                hintText: _type.handleHint,
+                errorText: _handleError,
+              ),
+              onChanged: (_) {
+                if (_handleError != null) setState(() => _handleError = null);
+              },
+              onSubmitted: (_) => _save(),
+            ),
+            SizedBox(height: tokens.space5),
+            FilledButton(onPressed: _save, child: const Text('Save')),
+          ],
+        ),
       ),
     );
   }

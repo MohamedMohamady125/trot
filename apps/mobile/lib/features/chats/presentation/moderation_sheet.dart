@@ -119,26 +119,26 @@ class _DeleteMessageDialogState extends State<DeleteMessageDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-          Text(
-            'The message is replaced by a tombstone everyone can see. '
-            'A reason is required.',
-            style: context.text.bodyMedium?.copyWith(
-              color: context.colors.onSurfaceVariant,
+            Text(
+              'The message is replaced by a tombstone everyone can see. '
+              'A reason is required.',
+              style: context.text.bodyMedium?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
-          ),
-          SizedBox(height: context.tokens.space3),
-          TextField(
-            controller: _reason,
-            autofocus: true,
-            maxLength: _kReasonMax,
-            minLines: 1,
-            maxLines: 3,
-            decoration: const InputDecoration(
-              labelText: 'Reason',
-              hintText: 'e.g. spam',
+            SizedBox(height: context.tokens.space3),
+            TextField(
+              controller: _reason,
+              autofocus: true,
+              maxLength: _kReasonMax,
+              minLines: 1,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                labelText: 'Reason',
+                hintText: 'e.g. spam',
+              ),
+              onChanged: (_) => setState(() {}),
             ),
-            onChanged: (_) => setState(() {}),
-          ),
           ],
         ),
       ),
@@ -200,27 +200,27 @@ class _MuteMemberDialogState extends State<MuteMemberDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-          Wrap(
-            spacing: tokens.space2,
-            children: [
-              for (final (label, minutes) in kMuteDurations)
-                ChoiceChip(
-                  label: Text(label),
-                  selected: _minutes == minutes,
-                  onSelected: (_) => setState(() => _minutes = minutes),
-                ),
-            ],
-          ),
-          SizedBox(height: tokens.space3),
-          TextField(
-            controller: _reason,
-            maxLength: _kReasonMax,
-            decoration: const InputDecoration(
-              labelText: 'Reason',
-              hintText: 'Why is this member being muted?',
+            Wrap(
+              spacing: tokens.space2,
+              children: [
+                for (final (label, minutes) in kMuteDurations)
+                  ChoiceChip(
+                    label: Text(label),
+                    selected: _minutes == minutes,
+                    onSelected: (_) => setState(() => _minutes = minutes),
+                  ),
+              ],
             ),
-            onChanged: (_) => setState(() {}),
-          ),
+            SizedBox(height: tokens.space3),
+            TextField(
+              controller: _reason,
+              maxLength: _kReasonMax,
+              decoration: const InputDecoration(
+                labelText: 'Reason',
+                hintText: 'Why is this member being muted?',
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
           ],
         ),
       ),
@@ -278,21 +278,21 @@ class _BanMemberDialogState extends State<BanMemberDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-          Text(
-            'They lose access to this group permanently.',
-            style: context.text.bodyMedium?.copyWith(
-              color: context.colors.onSurfaceVariant,
+            Text(
+              'They lose access to this group permanently.',
+              style: context.text.bodyMedium?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
-          ),
-          SizedBox(height: context.tokens.space3),
-          TextField(
-            controller: _reason,
-            maxLength: _kReasonMax,
-            decoration: const InputDecoration(
-              labelText: 'Reason (optional)',
+            SizedBox(height: context.tokens.space3),
+            TextField(
+              controller: _reason,
+              maxLength: _kReasonMax,
+              decoration: const InputDecoration(
+                labelText: 'Reason (optional)',
+              ),
+              onChanged: (_) => setState(() {}),
             ),
-            onChanged: (_) => setState(() {}),
-          ),
           ],
         ),
       ),

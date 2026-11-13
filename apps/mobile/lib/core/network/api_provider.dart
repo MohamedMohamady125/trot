@@ -15,9 +15,11 @@ class AuthInterceptor extends QueuedInterceptor {
   AuthInterceptor(this._storage, this._mainDio, this._refreshDio);
 
   final TokenStorage _storage;
+
   /// The main client dio — used to retry the original request after a
   /// successful token refresh.
   final Dio _mainDio;
+
   /// A bare Dio with no interceptors — used only for the refresh POST so it
   /// never re-enters the QueuedInterceptor queue and deadlocks.
   final Dio _refreshDio;

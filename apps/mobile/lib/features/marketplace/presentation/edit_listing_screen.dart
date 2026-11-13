@@ -125,103 +125,103 @@ class _EditListingScreenState extends ConsumerState<EditListingScreen> {
               behavior: HitTestBehavior.translucent,
               child: SingleChildScrollView(
                 padding: EdgeInsets.all(tokens.space4),
-              child: Form(
-                key: _formKey,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Eyebrow micro-label (Fifty Free recipe 2).
-                    Text('DETAILS', style: AppTextStyles.label),
-                    SizedBox(height: tokens.space3),
-                    TextFormField(
-                      controller: _title,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(
-                        labelText: 'Title',
+                child: Form(
+                  key: _formKey,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Eyebrow micro-label (Fifty Free recipe 2).
+                      Text('DETAILS', style: AppTextStyles.label),
+                      SizedBox(height: tokens.space3),
+                      TextFormField(
+                        controller: _title,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: const InputDecoration(
+                          labelText: 'Title',
+                        ),
+                        validator: (v) => (v == null || v.trim().length < 3)
+                            ? 'Give it a short title'
+                            : null,
                       ),
-                      validator: (v) => (v == null || v.trim().length < 3)
-                          ? 'Give it a short title'
-                          : null,
-                    ),
-                    SizedBox(height: tokens.space4),
-                    TextFormField(
-                      controller: _price,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
+                      SizedBox(height: tokens.space4),
+                      TextFormField(
+                        controller: _price,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: const InputDecoration(
+                          labelText: 'Price',
+                          prefixText: r'$ ',
+                        ),
+                        validator: (v) => _parsePriceCents(v ?? '') == null
+                            ? 'Enter a valid price'
+                            : null,
                       ),
-                      decoration: const InputDecoration(
-                        labelText: 'Price',
-                        prefixText: r'$ ',
+                      SizedBox(height: tokens.space4),
+                      DropdownButtonFormField<ListingCategory>(
+                        initialValue: _category,
+                        decoration: const InputDecoration(
+                          labelText: 'Category',
+                        ),
+                        items: [
+                          for (final e in _categoryLabels.entries)
+                            DropdownMenuItem(
+                              value: e.key,
+                              child: Text(e.value),
+                            ),
+                        ],
+                        onChanged: (v) => setState(
+                          () => _category = v ?? _category,
+                        ),
                       ),
-                      validator: (v) => _parsePriceCents(v ?? '') == null
-                          ? 'Enter a valid price'
-                          : null,
-                    ),
-                    SizedBox(height: tokens.space4),
-                    DropdownButtonFormField<ListingCategory>(
-                      initialValue: _category,
-                      decoration: const InputDecoration(
-                        labelText: 'Category',
+                      SizedBox(height: tokens.space4),
+                      DropdownButtonFormField<ListingCondition>(
+                        initialValue: _condition,
+                        decoration: const InputDecoration(
+                          labelText: 'Condition',
+                        ),
+                        items: [
+                          for (final e in _conditionLabels.entries)
+                            DropdownMenuItem(
+                              value: e.key,
+                              child: Text(e.value),
+                            ),
+                        ],
+                        onChanged: (v) => setState(
+                          () => _condition = v ?? _condition,
+                        ),
                       ),
-                      items: [
-                        for (final e in _categoryLabels.entries)
-                          DropdownMenuItem(
-                            value: e.key,
-                            child: Text(e.value),
-                          ),
-                      ],
-                      onChanged: (v) => setState(
-                        () => _category = v ?? _category,
+                      SizedBox(height: tokens.space6),
+                      Text('DESCRIPTION', style: AppTextStyles.label),
+                      SizedBox(height: tokens.space3),
+                      TextFormField(
+                        controller: _description,
+                        maxLines: 4,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: const InputDecoration(
+                          labelText: 'Description',
+                        ),
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? 'Add a short description'
+                            : null,
                       ),
-                    ),
-                    SizedBox(height: tokens.space4),
-                    DropdownButtonFormField<ListingCondition>(
-                      initialValue: _condition,
-                      decoration: const InputDecoration(
-                        labelText: 'Condition',
+                      SizedBox(height: tokens.space6),
+                      FilledButton(
+                        onPressed: _submitting ? null : _submit,
+                        child: _submitting
+                            ? const SizedBox.square(
+                                dimension: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text('Save changes'),
                       ),
-                      items: [
-                        for (final e in _conditionLabels.entries)
-                          DropdownMenuItem(
-                            value: e.key,
-                            child: Text(e.value),
-                          ),
-                      ],
-                      onChanged: (v) => setState(
-                        () => _condition = v ?? _condition,
-                      ),
-                    ),
-                    SizedBox(height: tokens.space6),
-                    Text('DESCRIPTION', style: AppTextStyles.label),
-                    SizedBox(height: tokens.space3),
-                    TextFormField(
-                      controller: _description,
-                      maxLines: 4,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(
-                        labelText: 'Description',
-                      ),
-                      validator: (v) => (v == null || v.trim().isEmpty)
-                          ? 'Add a short description'
-                          : null,
-                    ),
-                    SizedBox(height: tokens.space6),
-                    FilledButton(
-                      onPressed: _submitting ? null : _submit,
-                      child: _submitting
-                          ? const SizedBox.square(
-                              dimension: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Text('Save changes'),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
             ),
           );
         },

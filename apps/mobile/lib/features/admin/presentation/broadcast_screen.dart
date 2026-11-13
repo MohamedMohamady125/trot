@@ -98,84 +98,87 @@ class _BroadcastScreenState extends ConsumerState<BroadcastScreen> {
           onTap: () => FocusScope.of(context).unfocus(),
           behavior: HitTestBehavior.translucent,
           child: SingleChildScrollView(
-          padding: EdgeInsets.all(tokens.space4),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Delivered as a push notification and an in-app '
-                  'notification, exactly as written.',
-                  style: context.text.bodySmall?.copyWith(
-                    color: context.colors.onSurfaceVariant,
+            padding: EdgeInsets.all(tokens.space4),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Delivered as a push notification and an in-app '
+                    'notification, exactly as written.',
+                    style: context.text.bodySmall?.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
                   ),
-                ),
-                SizedBox(height: tokens.space4),
-                TextFormField(
-                  controller: _title,
-                  maxLength: 80,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'Title'),
-                  validator: (v) =>
-                      (v ?? '').trim().isEmpty ? 'Enter a title' : null,
-                ),
-                SizedBox(height: tokens.space3),
-                TextFormField(
-                  controller: _body,
-                  maxLength: 300,
-                  minLines: 3,
-                  maxLines: 6,
-                  decoration: const InputDecoration(
-                    labelText: 'Message (optional)',
-                    alignLabelWithHint: true,
+                  SizedBox(height: tokens.space4),
+                  TextFormField(
+                    controller: _title,
+                    maxLength: 80,
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(labelText: 'Title'),
+                    validator: (v) =>
+                        (v ?? '').trim().isEmpty ? 'Enter a title' : null,
                   ),
-                ),
-                SizedBox(height: tokens.space4),
-                SegmentedButton<bool>(
-                  segments: const [
-                    ButtonSegment(value: true, label: Text('Everyone')),
-                    ButtonSegment(value: false, label: Text('Specific emails')),
-                  ],
-                  selected: {_everyone},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (sel) {
-                    FocusScope.of(context).unfocus();
-                    setState(() => _everyone = sel.first);
-                  },
-                ),
-                if (!_everyone) ...[
                   SizedBox(height: tokens.space3),
                   TextFormField(
-                    controller: _emails,
-                    minLines: 2,
-                    maxLines: 5,
-                    keyboardType: TextInputType.emailAddress,
+                    controller: _body,
+                    maxLength: 300,
+                    minLines: 3,
+                    maxLines: 6,
                     decoration: const InputDecoration(
-                      labelText: 'Emails',
-                      hintText: 'one@campus.edu, two@campus.edu',
+                      labelText: 'Message (optional)',
                       alignLabelWithHint: true,
                     ),
-                    validator: (_) => _everyone || _emailList.isNotEmpty
-                        ? null
-                        : 'Add at least one email',
+                  ),
+                  SizedBox(height: tokens.space4),
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: true, label: Text('Everyone')),
+                      ButtonSegment(
+                        value: false,
+                        label: Text('Specific emails'),
+                      ),
+                    ],
+                    selected: {_everyone},
+                    showSelectedIcon: false,
+                    onSelectionChanged: (sel) {
+                      FocusScope.of(context).unfocus();
+                      setState(() => _everyone = sel.first);
+                    },
+                  ),
+                  if (!_everyone) ...[
+                    SizedBox(height: tokens.space3),
+                    TextFormField(
+                      controller: _emails,
+                      minLines: 2,
+                      maxLines: 5,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(
+                        labelText: 'Emails',
+                        hintText: 'one@campus.edu, two@campus.edu',
+                        alignLabelWithHint: true,
+                      ),
+                      validator: (_) => _everyone || _emailList.isNotEmpty
+                          ? null
+                          : 'Add at least one email',
+                    ),
+                  ],
+                  SizedBox(height: tokens.space5),
+                  FilledButton(
+                    onPressed: _sending ? null : _send,
+                    child: _sending
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text('Send announcement'),
                   ),
                 ],
-                SizedBox(height: tokens.space5),
-                FilledButton(
-                  onPressed: _sending ? null : _send,
-                  child: _sending
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Send announcement'),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
         ),
       ),
     );

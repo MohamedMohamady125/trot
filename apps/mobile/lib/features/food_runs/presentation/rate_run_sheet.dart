@@ -151,105 +151,108 @@ class _RateRunSheetState extends ConsumerState<_RateRunSheet> {
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         child: ColoredBox(
-        color: context.colors.surface,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Hero(dropoff: widget.dropoff, ratedName: widget.ratedName),
-            Padding(
-              padding: EdgeInsets.only(
-                left: tokens.space4,
-                right: tokens.space4,
-                top: tokens.space4,
-                bottom: MediaQuery.viewInsetsOf(context).bottom + tokens.space6,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _HalfStarRow(
-                    value: _stars,
-                    onChanged: (v) {
-                      FocusScope.of(context).unfocus();
-                      setState(() => _stars = v);
-                    },
-                  ),
-                  if (_stars > 0) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      _stars % 1 == 0
-                          ? '${_stars.toInt()} star${_stars == 1 ? '' : 's'}'
-                          : '$_stars stars',
-                      textAlign: TextAlign.center,
-                      style: context.text.labelMedium?.copyWith(
-                        color: tokens.ratingStar,
-                        fontWeight: FontWeight.w700,
+          color: context.colors.surface,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Hero(dropoff: widget.dropoff, ratedName: widget.ratedName),
+              Padding(
+                padding: EdgeInsets.only(
+                  left: tokens.space4,
+                  right: tokens.space4,
+                  top: tokens.space4,
+                  bottom:
+                      MediaQuery.viewInsetsOf(context).bottom + tokens.space6,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _HalfStarRow(
+                      value: _stars,
+                      onChanged: (v) {
+                        FocusScope.of(context).unfocus();
+                        setState(() => _stars = v);
+                      },
+                    ),
+                    if (_stars > 0) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        _stars % 1 == 0
+                            ? '${_stars.toInt()} star${_stars == 1 ? '' : 's'}'
+                            : '$_stars stars',
+                        textAlign: TextAlign.center,
+                        style: context.text.labelMedium?.copyWith(
+                          color: tokens.ratingStar,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                    SizedBox(height: tokens.space3),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: tokens.space2,
+                      runSpacing: tokens.space2,
+                      children: [
+                        for (final tag in _quickTags)
+                          _TagPill(
+                            label: tag,
+                            selected: _tags.contains(tag),
+                            onTap: () {
+                              FocusScope.of(context).unfocus();
+                              setState(
+                                () => _tags.contains(tag)
+                                    ? _tags.remove(tag)
+                                    : _tags.add(tag),
+                              );
+                            },
+                          ),
+                      ],
+                    ),
+                    SizedBox(height: tokens.space4),
+                    TextField(
+                      controller: _comment,
+                      focusNode: _commentFocus,
+                      maxLines: 2,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: const InputDecoration(
+                        labelText: 'Add a note (optional)',
+                        hintText: 'Fast, friendly, fries intact…',
                       ),
                     ),
-                  ],
-                  SizedBox(height: tokens.space3),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: tokens.space2,
-                    runSpacing: tokens.space2,
-                    children: [
-                      for (final tag in _quickTags)
-                        _TagPill(
-                          label: tag,
-                          selected: _tags.contains(tag),
-                          onTap: () {
-                            FocusScope.of(context).unfocus();
-                            setState(
-                              () => _tags.contains(tag)
-                                  ? _tags.remove(tag)
-                                  : _tags.add(tag),
-                            );
-                          },
-                        ),
-                    ],
-                  ),
-                  SizedBox(height: tokens.space4),
-                  TextField(
-                    controller: _comment,
-                    focusNode: _commentFocus,
-                    maxLines: 2,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(
-                      labelText: 'Add a note (optional)',
-                      hintText: 'Fast, friendly, fries intact…',
+                    SizedBox(height: tokens.space3),
+                    _ReputationPreview(
+                      ratedName: widget.ratedName,
+                      currentRating: widget.currentRating,
+                      ratingCount: widget.ratingCount,
                     ),
-                  ),
-                  SizedBox(height: tokens.space3),
-                  _ReputationPreview(
-                    ratedName: widget.ratedName,
-                    currentRating: widget.currentRating,
-                    ratingCount: widget.ratingCount,
-                  ),
-                  SizedBox(height: tokens.space4),
-                  FilledButton(
-                    onPressed: _stars == 0 || _submitting ? null : _submit,
-                    child: _submitting
-                        ? SizedBox.square(
-                            dimension: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: context.colors.onPrimary,
-                            ),
-                          )
-                        : const Text('Submit rating'),
-                  ),
-                  SizedBox(height: tokens.space1),
-                  TextButton(
-                    onPressed: _submitting ? null : _commentFocus.requestFocus,
-                    child: const Text('Something went wrong? Tell them'),
-                  ),
-                ],
+                    SizedBox(height: tokens.space4),
+                    FilledButton(
+                      onPressed: _stars == 0 || _submitting ? null : _submit,
+                      child: _submitting
+                          ? SizedBox.square(
+                              dimension: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: context.colors.onPrimary,
+                              ),
+                            )
+                          : const Text('Submit rating'),
+                    ),
+                    SizedBox(height: tokens.space1),
+                    TextButton(
+                      onPressed: _submitting
+                          ? null
+                          : _commentFocus.requestFocus,
+                      child: const Text('Something went wrong? Tell them'),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }

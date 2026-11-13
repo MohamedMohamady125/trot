@@ -308,3 +308,26 @@ credentials, production CAMPUS_EMAIL_DOMAIN, instructor GitHub invite.
   and opens the room; room mirrors thread controller (poll + optimistic post).
 - 23 widget tests green across all journeys; analyze 0 issues.
 - Tagged m5-messaging-flutter, m6-tutoring-flutter, m7-chats-flutter.
+
+### 2026-11-13 — Two-user QA fix batch (all 19 findings from the 2026-11-12 QA run)
+Backend (67189c1, 866704b, d1e30ee, e56f5f4, 274a88d):
+- Login limiter counts only FAILED attempts, keyed IP+account (5/15min) with a
+  20/15min per-account backstop — successful logins can never lock anyone out.
+- Run escape hatches: accepted orders withdrawable (requester) / droppable
+  (runner) while open/locked and unpaid; runs cancellable from at_store
+  (store closed), never from delivering; paid orders stay protected.
+- Chat messages carry sender_name/avatar; authors may tombstone their own
+  message; listing/tutoring conversation context_id now validated.
+- NEW GET /tutoring/offerings/mine. OpenAPI re-exported, dart client regen
+  (7.25.0) — also caught up admin-stats/half-star drift.
+Mobile (7362e1a, 49776e7, 80c7654, 18a146f):
+- Report sheets actually POST /reports; no-show orders ratable once run done;
+  'run cancelled' never shown as 'you withdrew'; feed poll merges instead of
+  truncating pagination; EMAIL_NOT_VERIFIED login routes to verify+resend;
+  no-show countdown uses server no_show_eligible_at; money strip includes
+  delivered; stale-connection banner on run detail; 'Close requests' (locked);
+  chat sender names, self-delete, leave group, create group, become-a-tutor
+  screen; send failures show the server's reason; a11y dismiss targets fixed.
+Verification: pytest full suite green; flutter analyze 0 issues; 78 widget
+tests green; live two-user suite 104/104 PASS against local stack (3 users,
+runs/marketplace/tutoring/chats/notifications/admin walls); flutter build web.

@@ -16,7 +16,7 @@ class _$RatingCreateRequest extends RatingCreateRequest {
   @override
   final String ratedUserId;
   @override
-  final double stars;
+  final num stars;
 
   factory _$RatingCreateRequest(
           [void Function(RatingCreateRequestBuilder)? updates]) =>
@@ -94,9 +94,9 @@ class RatingCreateRequestBuilder
   String? get ratedUserId => _$this._ratedUserId;
   set ratedUserId(String? ratedUserId) => _$this._ratedUserId = ratedUserId;
 
-  double? _stars;
-  double? get stars => _$this._stars;
-  set stars(double? stars) => _$this._stars = stars;
+  num? _stars;
+  num? get stars => _$this._stars;
+  set stars(num? stars) => _$this._stars = stars;
 
   RatingCreateRequestBuilder() {
     RatingCreateRequest._defaults(this);

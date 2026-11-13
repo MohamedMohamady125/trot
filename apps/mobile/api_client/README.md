@@ -66,7 +66,23 @@ All URIs are relative to *http://localhost*
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 [*AdminApi*](doc/AdminApi.md) | [**adminMetricsApiV1AdminMetricsGet**](doc/AdminApi.md#adminmetricsapiv1adminmetricsget) | **GET** /api/v1/admin/metrics | Admin Metrics
+[*AdminApi*](doc/AdminApi.md) | [**getUserApiV1AdminUsersUserIdGet**](doc/AdminApi.md#getuserapiv1adminusersuseridget) | **GET** /api/v1/admin/users/{user_id} | Get User
+[*AdminApi*](doc/AdminApi.md) | [**listUsersApiV1AdminUsersGet**](doc/AdminApi.md#listusersapiv1adminusersget) | **GET** /api/v1/admin/users | List Users
 [*AdminApi*](doc/AdminApi.md) | [**sendBroadcastApiV1AdminNotificationsPost**](doc/AdminApi.md#sendbroadcastapiv1adminnotificationspost) | **POST** /api/v1/admin/notifications | Send Broadcast
+[*AdminApi*](doc/AdminApi.md) | [**setUserStatusApiV1AdminUsersUserIdStatusPatch**](doc/AdminApi.md#setuserstatusapiv1adminusersuseridstatuspatch) | **PATCH** /api/v1/admin/users/{user_id}/status | Set User Status
+[*AdminApi*](doc/AdminApi.md) | [**statsEmailApiV1AdminStatsEmailGet**](doc/AdminApi.md#statsemailapiv1adminstatsemailget) | **GET** /api/v1/admin/stats/email | Stats Email
+[*AdminApi*](doc/AdminApi.md) | [**statsHeatmapApiV1AdminStatsHeatmapGet**](doc/AdminApi.md#statsheatmapapiv1adminstatsheatmapget) | **GET** /api/v1/admin/stats/heatmap | Stats Heatmap
+[*AdminApi*](doc/AdminApi.md) | [**statsKpisApiV1AdminStatsKpisGet**](doc/AdminApi.md#statskpisapiv1adminstatskpisget) | **GET** /api/v1/admin/stats/kpis | Stats Kpis
+[*AdminApi*](doc/AdminApi.md) | [**statsOrderStatusApiV1AdminStatsOrderStatusGet**](doc/AdminApi.md#statsorderstatusapiv1adminstatsorderstatusget) | **GET** /api/v1/admin/stats/order-status | Stats Order Status
+[*AdminApi*](doc/AdminApi.md) | [**statsOrdersSeriesApiV1AdminStatsOrdersSeriesGet**](doc/AdminApi.md#statsordersseriesapiv1adminstatsordersseriesget) | **GET** /api/v1/admin/stats/orders-series | Stats Orders Series
+[*AdminApi*](doc/AdminApi.md) | [**statsPaymentMethodsApiV1AdminStatsPaymentMethodsGet**](doc/AdminApi.md#statspaymentmethodsapiv1adminstatspaymentmethodsget) | **GET** /api/v1/admin/stats/payment-methods | Stats Payment Methods
+[*AdminApi*](doc/AdminApi.md) | [**statsRatingDistApiV1AdminStatsRatingDistGet**](doc/AdminApi.md#statsratingdistapiv1adminstatsratingdistget) | **GET** /api/v1/admin/stats/rating-dist | Stats Rating Dist
+[*AdminApi*](doc/AdminApi.md) | [**statsRecentRunsApiV1AdminStatsRecentRunsGet**](doc/AdminApi.md#statsrecentrunsapiv1adminstatsrecentrunsget) | **GET** /api/v1/admin/stats/recent-runs | Stats Recent Runs
+[*AdminApi*](doc/AdminApi.md) | [**statsRunStatusApiV1AdminStatsRunStatusGet**](doc/AdminApi.md#statsrunstatusapiv1adminstatsrunstatusget) | **GET** /api/v1/admin/stats/run-status | Stats Run Status
+[*AdminApi*](doc/AdminApi.md) | [**statsRunsSeriesApiV1AdminStatsRunsSeriesGet**](doc/AdminApi.md#statsrunsseriesapiv1adminstatsrunsseriesget) | **GET** /api/v1/admin/stats/runs-series | Stats Runs Series
+[*AdminApi*](doc/AdminApi.md) | [**statsSpotsTopApiV1AdminStatsSpotsTopGet**](doc/AdminApi.md#statsspotstopapiv1adminstatsspotstopget) | **GET** /api/v1/admin/stats/spots-top | Stats Spots Top
+[*AdminApi*](doc/AdminApi.md) | [**statsTopRunnersApiV1AdminStatsTopRunnersGet**](doc/AdminApi.md#statstoprunnersapiv1adminstatstoprunnersget) | **GET** /api/v1/admin/stats/top-runners | Stats Top Runners
+[*AdminApi*](doc/AdminApi.md) | [**statsUserGrowthApiV1AdminStatsUserGrowthGet**](doc/AdminApi.md#statsusergrowthapiv1adminstatsusergrowthget) | **GET** /api/v1/admin/stats/user-growth | Stats User Growth
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**adminBehaviorApiV1AdminBehaviorGet**](doc/AnalyticsApi.md#adminbehaviorapiv1adminbehaviorget) | **GET** /api/v1/admin/behavior | Admin Behavior
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**ingestEventsApiV1AnalyticsEventsPost**](doc/AnalyticsApi.md#ingesteventsapiv1analyticseventspost) | **POST** /api/v1/analytics/events | Ingest Events
 [*AuthApi*](doc/AuthApi.md) | [**changeEmailApiV1AuthChangeEmailPost**](doc/AuthApi.md#changeemailapiv1authchangeemailpost) | **POST** /api/v1/auth/change-email | Change Email
@@ -112,6 +128,7 @@ Class | Method | HTTP request | Description
 [*MetaApi*](doc/MetaApi.md) | [**getFlagsApiV1FlagsGet**](doc/MetaApi.md#getflagsapiv1flagsget) | **GET** /api/v1/flags | Get Flags
 [*MetaApi*](doc/MetaApi.md) | [**healthApiV1HealthGet**](doc/MetaApi.md#healthapiv1healthget) | **GET** /api/v1/health | Health
 [*MetaApi*](doc/MetaApi.md) | [**readyApiV1HealthReadyGet**](doc/MetaApi.md#readyapiv1healthreadyget) | **GET** /api/v1/health/ready | Ready
+[*MetaApi*](doc/MetaApi.md) | [**updateFlagApiV1AdminFlagsKeyPatch**](doc/MetaApi.md#updateflagapiv1adminflagskeypatch) | **PATCH** /api/v1/admin/flags/{key} | Update Flag
 [*NotificationsApi*](doc/NotificationsApi.md) | [**listNotificationsApiV1NotificationsGet**](doc/NotificationsApi.md#listnotificationsapiv1notificationsget) | **GET** /api/v1/notifications | List Notifications
 [*NotificationsApi*](doc/NotificationsApi.md) | [**markNotificationsReadApiV1NotificationsReadPost**](doc/NotificationsApi.md#marknotificationsreadapiv1notificationsreadpost) | **POST** /api/v1/notifications/read | Mark Notifications Read
 [*NotificationsApi*](doc/NotificationsApi.md) | [**registerDeviceApiV1NotificationsDevicesPost**](doc/NotificationsApi.md#registerdeviceapiv1notificationsdevicespost) | **POST** /api/v1/notifications/devices | Register Device
@@ -163,6 +180,9 @@ Class | Method | HTTP request | Description
  - [ActualPriceSubmitRequest](doc/ActualPriceSubmitRequest.md)
  - [AdminBroadcastRequest](doc/AdminBroadcastRequest.md)
  - [AdminBroadcastResponse](doc/AdminBroadcastResponse.md)
+ - [AdminUserDetail](doc/AdminUserDetail.md)
+ - [AdminUserItem](doc/AdminUserItem.md)
+ - [AdminUserPage](doc/AdminUserPage.md)
  - [AppSchemasAuthMessageResponse](doc/AppSchemasAuthMessageResponse.md)
  - [AppSchemasConversationMessageResponse](doc/AppSchemasConversationMessageResponse.md)
  - [AvatarUploadUrlRequest](doc/AvatarUploadUrlRequest.md)
@@ -170,6 +190,7 @@ Class | Method | HTTP request | Description
  - [BanRequest](doc/BanRequest.md)
  - [BehaviorDay](doc/BehaviorDay.md)
  - [BehaviorResponse](doc/BehaviorResponse.md)
+ - [ByKindInnerValue](doc/ByKindInnerValue.md)
  - [ChangeEmailRequest](doc/ChangeEmailRequest.md)
  - [ChangePasswordRequest](doc/ChangePasswordRequest.md)
  - [ChatCreateRequest](doc/ChatCreateRequest.md)
@@ -198,18 +219,22 @@ Class | Method | HTTP request | Description
  - [DeviceUnregisterRequest](doc/DeviceUnregisterRequest.md)
  - [DropoffLocationCreateRequest](doc/DropoffLocationCreateRequest.md)
  - [DropoffLocationResponse](doc/DropoffLocationResponse.md)
+ - [EmailStats](doc/EmailStats.md)
  - [EventStat](doc/EventStat.md)
- - [FlagItem](doc/FlagItem.md)
+ - [FlagResponse](doc/FlagResponse.md)
+ - [FlagUpdateRequest](doc/FlagUpdateRequest.md)
  - [FoodSpotCategory](doc/FoodSpotCategory.md)
  - [FoodSpotCreateRequest](doc/FoodSpotCreateRequest.md)
  - [FoodSpotResponse](doc/FoodSpotResponse.md)
  - [ForgotPasswordRequest](doc/ForgotPasswordRequest.md)
  - [HTTPValidationError](doc/HTTPValidationError.md)
  - [HealthResponse](doc/HealthResponse.md)
+ - [HeatmapCell](doc/HeatmapCell.md)
  - [ImageUploadRequest](doc/ImageUploadRequest.md)
  - [ImageUploadResponse](doc/ImageUploadResponse.md)
  - [ImageUploadUrlRequest](doc/ImageUploadUrlRequest.md)
  - [ImageUploadUrlResponse](doc/ImageUploadUrlResponse.md)
+ - [KPIs](doc/KPIs.md)
  - [ListingCategory](doc/ListingCategory.md)
  - [ListingCondition](doc/ListingCondition.md)
  - [ListingCreateRequest](doc/ListingCreateRequest.md)
@@ -218,7 +243,6 @@ Class | Method | HTTP request | Description
  - [ListingResponse](doc/ListingResponse.md)
  - [ListingStatus](doc/ListingStatus.md)
  - [ListingUpdateRequest](doc/ListingUpdateRequest.md)
- - [LocationInner](doc/LocationInner.md)
  - [LoginRequest](doc/LoginRequest.md)
  - [LogoutRequest](doc/LogoutRequest.md)
  - [MessageCreateRequest](doc/MessageCreateRequest.md)
@@ -234,17 +258,20 @@ Class | Method | HTTP request | Description
  - [OfferingCreateRequest](doc/OfferingCreateRequest.md)
  - [OfferingResponse](doc/OfferingResponse.md)
  - [PaymentMethod](doc/PaymentMethod.md)
+ - [PaymentMethodSplit](doc/PaymentMethodSplit.md)
  - [PaymentMethodType](doc/PaymentMethodType.md)
  - [PaymentProofSubmitRequest](doc/PaymentProofSubmitRequest.md)
  - [PaymentQrUploadUrlRequest](doc/PaymentQrUploadUrlRequest.md)
  - [PaymentQrUploadUrlResponse](doc/PaymentQrUploadUrlResponse.md)
  - [PropertiesValue](doc/PropertiesValue.md)
  - [RankedTutorResponse](doc/RankedTutorResponse.md)
+ - [RatingBucket](doc/RatingBucket.md)
  - [RatingContext](doc/RatingContext.md)
  - [RatingCreateRequest](doc/RatingCreateRequest.md)
  - [RatingPageResponse](doc/RatingPageResponse.md)
  - [RatingResponse](doc/RatingResponse.md)
  - [ReadyResponse](doc/ReadyResponse.md)
+ - [RecentRun](doc/RecentRun.md)
  - [RefreshRequest](doc/RefreshRequest.md)
  - [RegisterRequest](doc/RegisterRequest.md)
  - [RegisterResponse](doc/RegisterResponse.md)
@@ -268,13 +295,19 @@ Class | Method | HTTP request | Description
  - [RunStatus](doc/RunStatus.md)
  - [RunStatusUpdateRequest](doc/RunStatusUpdateRequest.md)
  - [RunUserSummary](doc/RunUserSummary.md)
+ - [RunnerStat](doc/RunnerStat.md)
  - [ScreenStat](doc/ScreenStat.md)
+ - [SpotStat](doc/SpotStat.md)
+ - [StatusCount](doc/StatusCount.md)
  - [SubscriptionResponse](doc/SubscriptionResponse.md)
+ - [TimeSeriesPoint](doc/TimeSeriesPoint.md)
  - [TokenResponse](doc/TokenResponse.md)
  - [TutorSearchResponse](doc/TutorSearchResponse.md)
  - [UserMeResponse](doc/UserMeResponse.md)
  - [UserPublicResponse](doc/UserPublicResponse.md)
  - [UserRole](doc/UserRole.md)
+ - [UserStatus](doc/UserStatus.md)
+ - [UserStatusUpdateRequest](doc/UserStatusUpdateRequest.md)
  - [UserUpdateRequest](doc/UserUpdateRequest.md)
  - [ValidationError](doc/ValidationError.md)
  - [VerifyRequest](doc/VerifyRequest.md)

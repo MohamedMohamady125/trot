@@ -22,7 +22,11 @@ class _$ChatMessageResponse extends ChatMessageResponse {
   @override
   final String id;
   @override
+  final String? senderAvatarUrl;
+  @override
   final String senderId;
+  @override
+  final String senderName;
 
   factory _$ChatMessageResponse(
           [void Function(ChatMessageResponseBuilder)? updates]) =>
@@ -36,7 +40,9 @@ class _$ChatMessageResponse extends ChatMessageResponse {
       this.deletedByName,
       this.deletedReason,
       required this.id,
-      required this.senderId})
+      this.senderAvatarUrl,
+      required this.senderId,
+      required this.senderName})
       : super._();
   @override
   ChatMessageResponse rebuild(
@@ -58,7 +64,9 @@ class _$ChatMessageResponse extends ChatMessageResponse {
         deletedByName == other.deletedByName &&
         deletedReason == other.deletedReason &&
         id == other.id &&
-        senderId == other.senderId;
+        senderAvatarUrl == other.senderAvatarUrl &&
+        senderId == other.senderId &&
+        senderName == other.senderName;
   }
 
   @override
@@ -71,7 +79,9 @@ class _$ChatMessageResponse extends ChatMessageResponse {
     _$hash = $jc(_$hash, deletedByName.hashCode);
     _$hash = $jc(_$hash, deletedReason.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
+    _$hash = $jc(_$hash, senderAvatarUrl.hashCode);
     _$hash = $jc(_$hash, senderId.hashCode);
+    _$hash = $jc(_$hash, senderName.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -86,7 +96,9 @@ class _$ChatMessageResponse extends ChatMessageResponse {
           ..add('deletedByName', deletedByName)
           ..add('deletedReason', deletedReason)
           ..add('id', id)
-          ..add('senderId', senderId))
+          ..add('senderAvatarUrl', senderAvatarUrl)
+          ..add('senderId', senderId)
+          ..add('senderName', senderName))
         .toString();
   }
 }
@@ -125,9 +137,18 @@ class ChatMessageResponseBuilder
   String? get id => _$this._id;
   set id(String? id) => _$this._id = id;
 
+  String? _senderAvatarUrl;
+  String? get senderAvatarUrl => _$this._senderAvatarUrl;
+  set senderAvatarUrl(String? senderAvatarUrl) =>
+      _$this._senderAvatarUrl = senderAvatarUrl;
+
   String? _senderId;
   String? get senderId => _$this._senderId;
   set senderId(String? senderId) => _$this._senderId = senderId;
+
+  String? _senderName;
+  String? get senderName => _$this._senderName;
+  set senderName(String? senderName) => _$this._senderName = senderName;
 
   ChatMessageResponseBuilder() {
     ChatMessageResponse._defaults(this);
@@ -143,7 +164,9 @@ class ChatMessageResponseBuilder
       _deletedByName = $v.deletedByName;
       _deletedReason = $v.deletedReason;
       _id = $v.id;
+      _senderAvatarUrl = $v.senderAvatarUrl;
       _senderId = $v.senderId;
+      _senderName = $v.senderName;
       _$v = null;
     }
     return this;
@@ -176,8 +199,11 @@ class ChatMessageResponseBuilder
           deletedReason: deletedReason,
           id: BuiltValueNullFieldError.checkNotNull(
               id, r'ChatMessageResponse', 'id'),
+          senderAvatarUrl: senderAvatarUrl,
           senderId: BuiltValueNullFieldError.checkNotNull(
               senderId, r'ChatMessageResponse', 'senderId'),
+          senderName: BuiltValueNullFieldError.checkNotNull(
+              senderName, r'ChatMessageResponse', 'senderName'),
         );
     replace(_$result);
     return _$result;

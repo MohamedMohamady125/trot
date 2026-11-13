@@ -33,7 +33,7 @@ abstract class RatingCreateRequest implements Built<RatingCreateRequest, RatingC
   String get ratedUserId;
 
   @BuiltValueField(wireName: r'stars')
-  double get stars;
+  num get stars;
 
   RatingCreateRequest._();
 
@@ -83,7 +83,7 @@ class _$RatingCreateRequestSerializer implements PrimitiveSerializer<RatingCreat
     yield r'stars';
     yield serializers.serialize(
       object.stars,
-      specifiedType: const FullType(double),
+      specifiedType: const FullType(num),
     );
   }
 
@@ -140,8 +140,8 @@ class _$RatingCreateRequestSerializer implements PrimitiveSerializer<RatingCreat
         case r'stars':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(double),
-          ) as double;
+            specifiedType: const FullType(num),
+          ) as num;
           result.stars = valueDes;
           break;
         default:

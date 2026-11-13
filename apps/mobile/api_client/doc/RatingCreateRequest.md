@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 **contextId** | **String** |  | 
 **contextType** | [**RatingContext**](RatingContext.md) |  | 
 **ratedUserId** | **String** |  | 
-**stars** | **int** |  | 
+**stars** | **num** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

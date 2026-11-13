@@ -22,7 +22,7 @@ class _$RatingResponse extends RatingResponse {
   @override
   final String raterId;
   @override
-  final int stars;
+  final num stars;
 
   factory _$RatingResponse([void Function(RatingResponseBuilder)? updates]) =>
       (RatingResponseBuilder()..update(updates))._build();
@@ -121,9 +121,9 @@ class RatingResponseBuilder
   String? get raterId => _$this._raterId;
   set raterId(String? raterId) => _$this._raterId = raterId;
 
-  int? _stars;
-  int? get stars => _$this._stars;
-  set stars(int? stars) => _$this._stars = stars;
+  num? _stars;
+  num? get stars => _$this._stars;
+  set stars(num? stars) => _$this._stars = stars;
 
   RatingResponseBuilder() {
     RatingResponse._defaults(this);

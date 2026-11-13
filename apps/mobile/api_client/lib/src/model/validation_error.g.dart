@@ -12,7 +12,7 @@ class _$ValidationError extends ValidationError {
   @override
   final JsonObject? input;
   @override
-  final BuiltList<LocationInner> loc;
+  final BuiltList<ByKindInnerValue> loc;
   @override
   final String msg;
   @override
@@ -82,10 +82,10 @@ class ValidationErrorBuilder
   JsonObject? get input => _$this._input;
   set input(JsonObject? input) => _$this._input = input;
 
-  ListBuilder<LocationInner>? _loc;
-  ListBuilder<LocationInner> get loc =>
-      _$this._loc ??= ListBuilder<LocationInner>();
-  set loc(ListBuilder<LocationInner>? loc) => _$this._loc = loc;
+  ListBuilder<ByKindInnerValue>? _loc;
+  ListBuilder<ByKindInnerValue> get loc =>
+      _$this._loc ??= ListBuilder<ByKindInnerValue>();
+  set loc(ListBuilder<ByKindInnerValue>? loc) => _$this._loc = loc;
 
   String? _msg;
   String? get msg => _$this._msg;

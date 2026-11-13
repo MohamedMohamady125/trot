@@ -3,7 +3,7 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:campus_api/src/model/location_inner.dart';
+import 'package:campus_api/src/model/by_kind_inner_value.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:built_value/json_object.dart';
 import 'package:built_value/built_value.dart';
@@ -28,7 +28,7 @@ abstract class ValidationError implements Built<ValidationError, ValidationError
   JsonObject? get input;
 
   @BuiltValueField(wireName: r'loc')
-  BuiltList<LocationInner> get loc;
+  BuiltList<ByKindInnerValue> get loc;
 
   @BuiltValueField(wireName: r'msg')
   String get msg;
@@ -76,7 +76,7 @@ class _$ValidationErrorSerializer implements PrimitiveSerializer<ValidationError
     yield r'loc';
     yield serializers.serialize(
       object.loc,
-      specifiedType: const FullType(BuiltList, [FullType(LocationInner)]),
+      specifiedType: const FullType(BuiltList, [FullType(ByKindInnerValue)]),
     );
     yield r'msg';
     yield serializers.serialize(
@@ -130,8 +130,8 @@ class _$ValidationErrorSerializer implements PrimitiveSerializer<ValidationError
         case r'loc':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(BuiltList, [FullType(LocationInner)]),
-          ) as BuiltList<LocationInner>;
+            specifiedType: const FullType(BuiltList, [FullType(ByKindInnerValue)]),
+          ) as BuiltList<ByKindInnerValue>;
           result.loc.replace(valueDes);
           break;
         case r'msg':

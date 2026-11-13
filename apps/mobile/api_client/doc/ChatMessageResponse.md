@@ -15,7 +15,9 @@ Name | Type | Description | Notes
 **deletedByName** | **String** |  | [optional] 
 **deletedReason** | **String** |  | [optional] 
 **id** | **String** |  | 
+**senderAvatarUrl** | **String** |  | [optional] 
 **senderId** | **String** |  | 
+**senderName** | **String** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

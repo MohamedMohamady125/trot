@@ -18,7 +18,9 @@ part 'chat_message_response.g.dart';
 /// * [deletedByName] 
 /// * [deletedReason] 
 /// * [id] 
+/// * [senderAvatarUrl] 
 /// * [senderId] 
+/// * [senderName] 
 @BuiltValue()
 abstract class ChatMessageResponse implements Built<ChatMessageResponse, ChatMessageResponseBuilder> {
   @BuiltValueField(wireName: r'body')
@@ -42,8 +44,14 @@ abstract class ChatMessageResponse implements Built<ChatMessageResponse, ChatMes
   @BuiltValueField(wireName: r'id')
   String get id;
 
+  @BuiltValueField(wireName: r'sender_avatar_url')
+  String? get senderAvatarUrl;
+
   @BuiltValueField(wireName: r'sender_id')
   String get senderId;
+
+  @BuiltValueField(wireName: r'sender_name')
+  String get senderName;
 
   ChatMessageResponse._();
 
@@ -109,9 +117,21 @@ class _$ChatMessageResponseSerializer implements PrimitiveSerializer<ChatMessage
       object.id,
       specifiedType: const FullType(String),
     );
+    if (object.senderAvatarUrl != null) {
+      yield r'sender_avatar_url';
+      yield serializers.serialize(
+        object.senderAvatarUrl,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'sender_id';
     yield serializers.serialize(
       object.senderId,
+      specifiedType: const FullType(String),
+    );
+    yield r'sender_name';
+    yield serializers.serialize(
+      object.senderName,
       specifiedType: const FullType(String),
     );
   }
@@ -189,12 +209,27 @@ class _$ChatMessageResponseSerializer implements PrimitiveSerializer<ChatMessage
           ) as String;
           result.id = valueDes;
           break;
+        case r'sender_avatar_url':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.senderAvatarUrl = valueDes;
+          break;
         case r'sender_id':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType(String),
           ) as String;
           result.senderId = valueDes;
+          break;
+        case r'sender_name':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.senderName = valueDes;
           break;
         default:
           unhandled.add(key);

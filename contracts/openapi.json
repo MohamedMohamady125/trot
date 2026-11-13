@@ -683,9 +683,24 @@
             "title": "Id",
             "type": "string"
           },
+          "sender_avatar_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sender Avatar Url"
+          },
           "sender_id": {
             "format": "uuid",
             "title": "Sender Id",
+            "type": "string"
+          },
+          "sender_name": {
+            "title": "Sender Name",
             "type": "string"
           }
         },
@@ -693,6 +708,7 @@
           "id",
           "chat_id",
           "sender_id",
+          "sender_name",
           "body",
           "created_at"
         ],

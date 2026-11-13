@@ -6,6 +6,7 @@ analyzer:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - "lib/api/**" # generated OpenAPI client
+    - "api_client/**" # generated OpenAPI client package (openapi-generator output)
 
 linter:
   rules:

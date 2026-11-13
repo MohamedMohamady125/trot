@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **ctx** | [**JsonObject**](.md) |  | [optional] 
 **input** | [**JsonObject**](.md) |  | [optional] 
-**loc** | [**BuiltList&lt;LocationInner&gt;**](LocationInner.md) |  | 
+**loc** | [**BuiltList&lt;ByKindInnerValue&gt;**](ByKindInnerValue.md) |  | 
 **msg** | **String** |  | 
 **type** | **String** |  | 
 

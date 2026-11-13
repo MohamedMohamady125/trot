@@ -45,7 +45,7 @@ abstract class RatingResponse implements Built<RatingResponse, RatingResponseBui
   String get raterId;
 
   @BuiltValueField(wireName: r'stars')
-  int get stars;
+  num get stars;
 
   RatingResponse._();
 
@@ -108,7 +108,7 @@ class _$RatingResponseSerializer implements PrimitiveSerializer<RatingResponse> 
     yield r'stars';
     yield serializers.serialize(
       object.stars,
-      specifiedType: const FullType(int),
+      specifiedType: const FullType(num),
     );
   }
 
@@ -186,8 +186,8 @@ class _$RatingResponseSerializer implements PrimitiveSerializer<RatingResponse> 
         case r'stars':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(int),
-          ) as int;
+            specifiedType: const FullType(num),
+          ) as num;
           result.stars = valueDes;
           break;
         default:

@@ -62,10 +62,12 @@ async def test_tombstone_delete_with_reason(client: httpx.AsyncClient) -> None:
     )
     assert resp.status_code in (400, 422)
 
-    # Non-mods cannot delete even with a reason.
+    # Non-mods cannot delete SOMEONE ELSE's message even with a reason
+    # (their own is self-deletable — QA #19, covered in test_chats).
+    owner_message = await _post(client, chat["id"], owner, "owner message")
     resp = await client.post(
-        f"/api/v1/chats/{chat['id']}/messages/{message['id']}/delete",
-        json={"reason": "self delete"},
+        f"/api/v1/chats/{chat['id']}/messages/{owner_message['id']}/delete",
+        json={"reason": "not a mod"},
         headers=member,
     )
     assert resp.status_code == 403
@@ -80,9 +82,8 @@ async def test_tombstone_delete_with_reason(client: httpx.AsyncClient) -> None:
     # The message stays in the feed as a tombstone: blank body, reason, deleter name.
     resp = await client.get(f"/api/v1/chats/{chat['id']}/messages", headers=member)
     items = resp.json()["items"]
-    assert len(items) == 1
-    tombstone = items[0]
-    assert tombstone["id"] == message["id"]
+    assert len(items) == 2  # the owner's live message + the tombstone
+    tombstone = next(i for i in items if i["id"] == message["id"])
     assert tombstone["body"] == ""
     assert tombstone["deleted_at"] is not None
     assert tombstone["deleted_reason"] == "harassment"

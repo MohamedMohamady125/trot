@@ -331,3 +331,13 @@ Mobile (7362e1a, 49776e7, 80c7654, 18a146f):
 Verification: pytest full suite green; flutter analyze 0 issues; 78 widget
 tests green; live two-user suite 104/104 PASS against local stack (3 users,
 runs/marketplace/tutoring/chats/notifications/admin walls); flutter build web.
+
+### 2026-11-13 — Live two-user eyeball pass (Flutter web x Playwright, 2 origins)
+Ben (runner) and Ava (requester) in side-by-side browser tabs against the
+local API: post run → feed card → request (order+dropoff) → accept →
+Close requests (locked) → at store → receipt $12.87 → delivering →
+I'm here (server countdown on Ava's banner) → delivered (money strip holds
+FRONTING/COMING BACK) → slide-to-receive → wrap up → two-way 5★ ratings
+(counts tick, CTAs flip to Rated) → report filed from the sheet and
+verified in the reports table. FOUND+FIXED: feed hid 'leaving now' runs
+(leaving_at > now filter) — now visible until hard expiry (e6-ish commit).

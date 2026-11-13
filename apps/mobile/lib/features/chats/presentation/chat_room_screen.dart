@@ -288,7 +288,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
       body: SafeArea(
         // Tap anywhere outside the composer to drop the keyboard.
         child: GestureDetector(
-          // Keyboard dismissal is a convenience, not a control (a11y: no label).
+          // Keyboard dismissal is a convenience, not a control (no label).
           excludeFromSemantics: true,
           onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
           child: Column(

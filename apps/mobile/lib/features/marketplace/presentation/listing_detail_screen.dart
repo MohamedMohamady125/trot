@@ -15,6 +15,7 @@ import 'package:campusconnect/features/marketplace/data/listings_repository.dart
 import 'package:campusconnect/features/marketplace/presentation/browse_controller.dart';
 import 'package:campusconnect/features/marketplace/presentation/browse_screen.dart';
 import 'package:campusconnect/features/messaging/data/conversations_repository.dart';
+import 'package:campusconnect/features/reports/data/reports_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -124,14 +125,20 @@ class ListingDetailScreen extends ConsumerWidget {
     }
   }
 
-  void _report(BuildContext context, ListingResponse listing) {
+  void _report(BuildContext context, WidgetRef ref, ListingResponse listing) {
     showReportSheet(
       context,
       targetName: listing.seller.displayName,
-      onSubmit: (reason, details) async {
-        // Report API wiring lands with the moderation milestone; the
-        // sheet's confirmation copy handles user expectations (spec §14).
-      },
+      // QA #1: actually file the report — the sheet shows success only
+      // after the API accepts it.
+      onSubmit: (reason, details) => ref
+          .read(reportsRepositoryProvider)
+          .submit(
+            targetType: ReportTargetType.listing,
+            targetId: listing.id,
+            reason: reason,
+            detail: details,
+          ),
     ).ignore();
   }
 
@@ -173,7 +180,7 @@ class ListingDetailScreen extends ConsumerWidget {
             IconButton(
               tooltip: 'Report',
               icon: const Icon(Icons.flag_outlined),
-              onPressed: () => _report(context, loaded),
+              onPressed: () => _report(context, ref, loaded),
             ),
         ],
       ),

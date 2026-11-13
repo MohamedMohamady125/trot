@@ -139,313 +139,316 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
     return Scaffold(
       body: SafeArea(
         child: GestureDetector(
-          // Keyboard dismissal is a convenience, not a control (a11y: no label).
+          // Keyboard dismissal is a convenience, not a control (no label).
           excludeFromSemantics: true,
           onTap: () => FocusScope.of(context).unfocus(),
           behavior: HitTestBehavior.translucent,
           child: Center(
             child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: tokens.space6,
-              vertical: tokens.space8,
-            ),
-            child: FadeTransition(
-              opacity: _fadeAnim,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 400),
-                child: Form(
-                  key: _formKey,
-                  autovalidateMode: _triedSubmit
-                      ? AutovalidateMode.onUserInteraction
-                      : AutovalidateMode.disabled,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(height: tokens.space4),
-                      // --- Brand mark (Trot "t" + Drop-off dot, UX #9) ---
-                      const Center(child: TrotMark(size: 56)),
-                      SizedBox(height: tokens.space6),
-                      // --- Title ---
-                      Text(
-                        'Create your account',
-                        style: AppTextStyles.heading,
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: tokens.space2),
-                      Text(
-                        'Join your campus community',
-                        style: text.bodyMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
+              padding: EdgeInsets.symmetric(
+                horizontal: tokens.space6,
+                vertical: tokens.space8,
+              ),
+              child: FadeTransition(
+                opacity: _fadeAnim,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 400),
+                  child: Form(
+                    key: _formKey,
+                    autovalidateMode: _triedSubmit
+                        ? AutovalidateMode.onUserInteraction
+                        : AutovalidateMode.disabled,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(height: tokens.space4),
+                        // --- Brand mark (Trot "t" + Drop-off dot, UX #9) ---
+                        const Center(child: TrotMark(size: 56)),
+                        SizedBox(height: tokens.space6),
+                        // --- Title ---
+                        Text(
+                          'Create your account',
+                          style: AppTextStyles.heading,
+                          textAlign: TextAlign.center,
                         ),
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: tokens.space12),
-                      // --- First name + Last name (side by side) ---
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: TextFormField(
-                              controller: _firstName,
-                              textCapitalization: TextCapitalization.words,
-                              textInputAction: TextInputAction.next,
-                              decoration: InputDecoration(
-                                labelText: 'First name',
-                                prefixIcon: Icon(
-                                  Icons.person_outline_rounded,
-                                  color: colors.onSurfaceVariant,
-                                  size: 20,
-                                ),
-                              ),
-                              validator: (v) => (v == null || v.trim().isEmpty)
-                                  ? 'Required'
-                                  : null,
-                            ),
-                          ),
-                          SizedBox(width: tokens.space3),
-                          Expanded(
-                            child: TextFormField(
-                              controller: _lastName,
-                              textCapitalization: TextCapitalization.words,
-                              textInputAction: TextInputAction.next,
-                              decoration: const InputDecoration(
-                                labelText: 'Last name',
-                              ),
-                              validator: (v) => (v == null || v.trim().isEmpty)
-                                  ? 'Required'
-                                  : null,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: tokens.space4),
-                      // --- Email ---
-                      TextFormField(
-                        controller: _email,
-                        focusNode: _emailFocus,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.email],
-                        onChanged: (_) {
-                          if (_emailTaken != null) {
-                            setState(() => _emailTaken = null);
-                          }
-                        },
-                        decoration: InputDecoration(
-                          labelText: 'Campus email (.edu)',
-                          hintText: 'you@campus.edu',
-                          prefixIcon: Icon(
-                            Icons.email_outlined,
-                            color: colors.onSurfaceVariant,
-                            size: 20,
-                          ),
-                          helperText: (_emailTaken ?? false)
-                              ? 'This email already has an account. Sign in '
-                                    'instead.'
-                              : null,
-                          helperStyle: (_emailTaken ?? false)
-                              ? text.bodySmall?.copyWith(color: colors.error)
-                              : null,
-                        ),
-                        validator: (v) {
-                          final value = v?.trim() ?? '';
-                          if (value.isEmpty) {
-                            return 'Enter your campus email';
-                          }
-                          // QA M-01: "sharif@.edu" must fail here — a bare
-                          // `.edu` suffix check let it through to the server.
-                          if (!kEmailPattern.hasMatch(value)) {
-                            return 'That does not look like an email';
-                          }
-                          if (!value.endsWith('.edu')) {
-                            return 'Use your .edu campus email';
-                          }
-                          return null;
-                        },
-                      ),
-                      SizedBox(height: tokens.space4),
-                      // --- Password ---
-                      TextFormField(
-                        controller: _password,
-                        obscureText: _obscurePassword,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.newPassword],
-                        onChanged: (v) => setState(() => _passwordValue = v),
-                        decoration: InputDecoration(
-                          labelText: 'Password',
-                          prefixIcon: Icon(
-                            Icons.lock_outline_rounded,
-                            color: colors.onSurfaceVariant,
-                            size: 20,
-                          ),
-                          suffixIcon: IconButton(
-                            tooltip: _obscurePassword
-                                ? 'Show password'
-                                : 'Hide password',
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                              color: colors.onSurfaceVariant,
-                              size: 20,
-                            ),
-                            onPressed: () => setState(
-                              () => _obscurePassword = !_obscurePassword,
-                            ),
-                          ),
-                        ),
-                        // Mirrors the API rules (schemas/auth.py
-                        // _check_password_complexity) so failures surface
-                        // inline, not as a server round-trip.
-                        validator: (v) {
-                          final value = v ?? '';
-                          if (value.length < 8) {
-                            return 'Use at least 8 characters';
-                          }
-                          if (!value.contains(RegExp('[A-Z]'))) {
-                            return 'Add an uppercase letter';
-                          }
-                          if (!value.contains(RegExp('[a-z]'))) {
-                            return 'Add a lowercase letter';
-                          }
-                          if (!value.contains(RegExp('[0-9]'))) {
-                            return 'Add a number';
-                          }
-                          return null;
-                        },
-                      ),
-                      SizedBox(height: tokens.space3),
-                      // --- Live password requirements checklist ---
-                      _PasswordRequirements(password: _passwordValue),
-                      SizedBox(height: tokens.space4),
-                      // --- Confirm password ---
-                      TextFormField(
-                        controller: _confirmPassword,
-                        obscureText: _obscureConfirm,
-                        textInputAction: TextInputAction.done,
-                        decoration: InputDecoration(
-                          labelText: 'Confirm password',
-                          prefixIcon: Icon(
-                            Icons.lock_outline_rounded,
-                            color: colors.onSurfaceVariant,
-                            size: 20,
-                          ),
-                          suffixIcon: IconButton(
-                            tooltip: _obscureConfirm
-                                ? 'Show password'
-                                : 'Hide password',
-                            icon: Icon(
-                              _obscureConfirm
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                              color: colors.onSurfaceVariant,
-                              size: 20,
-                            ),
-                            onPressed: () => setState(
-                              () => _obscureConfirm = !_obscureConfirm,
-                            ),
-                          ),
-                        ),
-                        onChanged: (v) => setState(() => _confirmValue = v),
-                        validator: (v) {
-                          if (v == null || v.isEmpty) {
-                            return 'Please confirm your password';
-                          }
-                          if (v != _password.text) {
-                            return "Passwords don't match";
-                          }
-                          return null;
-                        },
-                        onFieldSubmitted: (_) => _submitting ? null : _submit(),
-                      ),
-                      // Live match indicator — only appears once the user
-                      // has typed something in the confirm field.
-                      if (_confirmValue.isNotEmpty) ...[
                         SizedBox(height: tokens.space2),
-                        _MatchIndicator(
-                          matches: _confirmValue == _passwordValue,
-                        ),
-                      ],
-                      SizedBox(height: tokens.space6),
-                      // --- Terms notice ---
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: tokens.space2,
-                        ),
-                        // QA M-10: the legal names must actually open the
-                        // hosted pages, not sit there as dead text.
-                        child: Text.rich(
-                          TextSpan(
-                            text: 'By creating an account, you agree to our ',
-                            children: [
-                              _legalLink(
-                                context,
-                                'Terms of Service',
-                                kTermsUrl,
-                              ),
-                              const TextSpan(text: ' and '),
-                              _legalLink(
-                                context,
-                                'Privacy Policy',
-                                kPrivacyUrl,
-                              ),
-                              const TextSpan(text: '.'),
-                            ],
-                          ),
-                          style: text.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant.withValues(
-                              alpha: 0.7,
-                            ),
-                            height: 1.4,
+                        Text(
+                          'Join your campus community',
+                          style: text.bodyMedium?.copyWith(
+                            color: colors.onSurfaceVariant,
                           ),
                           textAlign: TextAlign.center,
                         ),
-                      ),
-                      SizedBox(height: tokens.space4),
-                      // --- Submit button (theme = blue pill, 52dp) ---
-                      FilledButton(
-                        onPressed: _submitting ? null : _submit,
-                        child: _submitting
-                            ? SizedBox.square(
-                                dimension: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: colors.onPrimary,
+                        SizedBox(height: tokens.space12),
+                        // --- First name + Last name (side by side) ---
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: TextFormField(
+                                controller: _firstName,
+                                textCapitalization: TextCapitalization.words,
+                                textInputAction: TextInputAction.next,
+                                decoration: InputDecoration(
+                                  labelText: 'First name',
+                                  prefixIcon: Icon(
+                                    Icons.person_outline_rounded,
+                                    color: colors.onSurfaceVariant,
+                                    size: 20,
+                                  ),
                                 ),
-                              )
-                            : const Text('Create account'),
-                      ),
-                      SizedBox(height: tokens.space8),
-                      // --- Sign in link ---
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              'Already have an account? ',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.bodyMedium?.copyWith(
+                                validator: (v) =>
+                                    (v == null || v.trim().isEmpty)
+                                    ? 'Required'
+                                    : null,
+                              ),
+                            ),
+                            SizedBox(width: tokens.space3),
+                            Expanded(
+                              child: TextFormField(
+                                controller: _lastName,
+                                textCapitalization: TextCapitalization.words,
+                                textInputAction: TextInputAction.next,
+                                decoration: const InputDecoration(
+                                  labelText: 'Last name',
+                                ),
+                                validator: (v) =>
+                                    (v == null || v.trim().isEmpty)
+                                    ? 'Required'
+                                    : null,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: tokens.space4),
+                        // --- Email ---
+                        TextFormField(
+                          controller: _email,
+                          focusNode: _emailFocus,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.email],
+                          onChanged: (_) {
+                            if (_emailTaken != null) {
+                              setState(() => _emailTaken = null);
+                            }
+                          },
+                          decoration: InputDecoration(
+                            labelText: 'Campus email (.edu)',
+                            hintText: 'you@campus.edu',
+                            prefixIcon: Icon(
+                              Icons.email_outlined,
+                              color: colors.onSurfaceVariant,
+                              size: 20,
+                            ),
+                            helperText: (_emailTaken ?? false)
+                                ? 'This email already has an account. Sign in '
+                                      'instead.'
+                                : null,
+                            helperStyle: (_emailTaken ?? false)
+                                ? text.bodySmall?.copyWith(color: colors.error)
+                                : null,
+                          ),
+                          validator: (v) {
+                            final value = v?.trim() ?? '';
+                            if (value.isEmpty) {
+                              return 'Enter your campus email';
+                            }
+                            // QA M-01: "sharif@.edu" must fail here — a bare
+                            // `.edu` suffix check let it through to the server.
+                            if (!kEmailPattern.hasMatch(value)) {
+                              return 'That does not look like an email';
+                            }
+                            if (!value.endsWith('.edu')) {
+                              return 'Use your .edu campus email';
+                            }
+                            return null;
+                          },
+                        ),
+                        SizedBox(height: tokens.space4),
+                        // --- Password ---
+                        TextFormField(
+                          controller: _password,
+                          obscureText: _obscurePassword,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.newPassword],
+                          onChanged: (v) => setState(() => _passwordValue = v),
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            prefixIcon: Icon(
+                              Icons.lock_outline_rounded,
+                              color: colors.onSurfaceVariant,
+                              size: 20,
+                            ),
+                            suffixIcon: IconButton(
+                              tooltip: _obscurePassword
+                                  ? 'Show password'
+                                  : 'Hide password',
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
                                 color: colors.onSurfaceVariant,
+                                size: 20,
+                              ),
+                              onPressed: () => setState(
+                                () => _obscurePassword = !_obscurePassword,
                               ),
                             ),
                           ),
-                          TextButton(
-                            onPressed: _submitting
-                                ? null
-                                : () => context.go('/login'),
-                            child: const Text('Sign in'),
+                          // Mirrors the API rules (schemas/auth.py
+                          // _check_password_complexity) so failures surface
+                          // inline, not as a server round-trip.
+                          validator: (v) {
+                            final value = v ?? '';
+                            if (value.length < 8) {
+                              return 'Use at least 8 characters';
+                            }
+                            if (!value.contains(RegExp('[A-Z]'))) {
+                              return 'Add an uppercase letter';
+                            }
+                            if (!value.contains(RegExp('[a-z]'))) {
+                              return 'Add a lowercase letter';
+                            }
+                            if (!value.contains(RegExp('[0-9]'))) {
+                              return 'Add a number';
+                            }
+                            return null;
+                          },
+                        ),
+                        SizedBox(height: tokens.space3),
+                        // --- Live password requirements checklist ---
+                        _PasswordRequirements(password: _passwordValue),
+                        SizedBox(height: tokens.space4),
+                        // --- Confirm password ---
+                        TextFormField(
+                          controller: _confirmPassword,
+                          obscureText: _obscureConfirm,
+                          textInputAction: TextInputAction.done,
+                          decoration: InputDecoration(
+                            labelText: 'Confirm password',
+                            prefixIcon: Icon(
+                              Icons.lock_outline_rounded,
+                              color: colors.onSurfaceVariant,
+                              size: 20,
+                            ),
+                            suffixIcon: IconButton(
+                              tooltip: _obscureConfirm
+                                  ? 'Show password'
+                                  : 'Hide password',
+                              icon: Icon(
+                                _obscureConfirm
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                                color: colors.onSurfaceVariant,
+                                size: 20,
+                              ),
+                              onPressed: () => setState(
+                                () => _obscureConfirm = !_obscureConfirm,
+                              ),
+                            ),
+                          ),
+                          onChanged: (v) => setState(() => _confirmValue = v),
+                          validator: (v) {
+                            if (v == null || v.isEmpty) {
+                              return 'Please confirm your password';
+                            }
+                            if (v != _password.text) {
+                              return "Passwords don't match";
+                            }
+                            return null;
+                          },
+                          onFieldSubmitted: (_) =>
+                              _submitting ? null : _submit(),
+                        ),
+                        // Live match indicator — only appears once the user
+                        // has typed something in the confirm field.
+                        if (_confirmValue.isNotEmpty) ...[
+                          SizedBox(height: tokens.space2),
+                          _MatchIndicator(
+                            matches: _confirmValue == _passwordValue,
                           ),
                         ],
-                      ),
-                      SizedBox(height: tokens.space6),
-                    ],
+                        SizedBox(height: tokens.space6),
+                        // --- Terms notice ---
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: tokens.space2,
+                          ),
+                          // QA M-10: the legal names must actually open the
+                          // hosted pages, not sit there as dead text.
+                          child: Text.rich(
+                            TextSpan(
+                              text: 'By creating an account, you agree to our ',
+                              children: [
+                                _legalLink(
+                                  context,
+                                  'Terms of Service',
+                                  kTermsUrl,
+                                ),
+                                const TextSpan(text: ' and '),
+                                _legalLink(
+                                  context,
+                                  'Privacy Policy',
+                                  kPrivacyUrl,
+                                ),
+                                const TextSpan(text: '.'),
+                              ],
+                            ),
+                            style: text.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant.withValues(
+                                alpha: 0.7,
+                              ),
+                              height: 1.4,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                        SizedBox(height: tokens.space4),
+                        // --- Submit button (theme = blue pill, 52dp) ---
+                        FilledButton(
+                          onPressed: _submitting ? null : _submit,
+                          child: _submitting
+                              ? SizedBox.square(
+                                  dimension: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    color: colors.onPrimary,
+                                  ),
+                                )
+                              : const Text('Create account'),
+                        ),
+                        SizedBox(height: tokens.space8),
+                        // --- Sign in link ---
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'Already have an account? ',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: text.bodyMedium?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: _submitting
+                                  ? null
+                                  : () => context.go('/login'),
+                              child: const Text('Sign in'),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: tokens.space6),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
         ),
       ),
     );

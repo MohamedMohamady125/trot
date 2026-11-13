@@ -57,6 +57,11 @@ class RunsFeedState {
 class RunsFeedController extends Notifier<RunsFeedState> {
   Timer? _poll;
 
+  /// True once the user has infinite-scrolled past page 1 — the silent poll
+  /// then merges instead of replacing (QA #6: the 10s poll used to truncate
+  /// the list back to page 1 mid-scroll).
+  bool _paginated = false;
+
   @override
   RunsFeedState build() {
     ref
@@ -92,12 +97,30 @@ class RunsFeedController extends Notifier<RunsFeedState> {
         _repo.fetchFeed(),
         _repo.fetchMyRuns(),
       ).wait;
-      state = state._copyWith(
-        items: page.items,
-        myRuns: mine,
-        nextCursor: () => page.nextCursor,
-        error: () => null,
-      );
+      if (!_paginated) {
+        // Still on page 1: replace it wholesale — that's also how departed
+        // runs leave the list.
+        state = state._copyWith(
+          items: page.items,
+          myRuns: mine,
+          nextCursor: () => page.nextCursor,
+          error: () => null,
+        );
+      } else {
+        // The user scrolled deeper: update known runs in place, surface
+        // genuinely new ones at the top, keep the tail and its cursor so
+        // their scroll position and "load more" keep working (QA #6).
+        final fresh = {for (final r in page.items) r.id: r};
+        final knownIds = state.items.map((r) => r.id).toSet();
+        state = state._copyWith(
+          items: [
+            ...page.items.where((r) => !knownIds.contains(r.id)),
+            ...state.items.map((r) => fresh[r.id] ?? r),
+          ],
+          myRuns: mine,
+          error: () => null,
+        );
+      }
     } on Object catch (e) {
       debugPrint('RunsFeedController.poll ERROR: $e');
     }
@@ -111,6 +134,7 @@ class RunsFeedController extends Notifier<RunsFeedState> {
     state = state._copyWith(loading: state.items.isEmpty, error: () => null);
     try {
       final page = await _repo.fetchFeed();
+      _paginated = false; // full reload — back to one clean page
       state = state._copyWith(
         loading: false,
         items: page.items,
@@ -128,6 +152,7 @@ class RunsFeedController extends Notifier<RunsFeedState> {
     state = state._copyWith(loadingMore: true);
     try {
       final page = await _repo.fetchFeed(cursor: cursor);
+      _paginated = true;
       state = state._copyWith(
         loadingMore: false,
         items: [...state.items, ...page.items],

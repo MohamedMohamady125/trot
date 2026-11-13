@@ -1,3 +1,4 @@
+import 'package:campusconnect/core/error/api_error.dart';
 import 'package:campusconnect/design_system/material.dart';
 import 'package:campusconnect/design_system/theme/app_tokens.dart';
 
@@ -51,6 +52,14 @@ class _ReportSheetState extends State<_ReportSheet> {
     try {
       await widget.onSubmit(_reason!, _detail.text.trim());
       if (mounted) setState(() => _step = 2);
+    } on Object catch (e) {
+      // Submission failed — keep the sheet open so the user can retry, and
+      // never show the success step for a report that was not stored (QA #1).
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e))));
+      }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }

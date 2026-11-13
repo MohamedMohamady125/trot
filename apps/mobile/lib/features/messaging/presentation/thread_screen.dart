@@ -99,7 +99,7 @@ class _ThreadScreenState extends ConsumerState<ThreadScreen> {
       body: SafeArea(
         child: GestureDetector(
           // Tap anywhere outside the composer to drop the keyboard.
-          // Keyboard dismissal is a convenience, not a control (a11y: no label).
+          // Keyboard dismissal is a convenience, not a control (no label).
           excludeFromSemantics: true,
           onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
           child: Column(

@@ -25,3 +25,20 @@ String apiErrorMessage(
   }
   return fallback;
 }
+
+/// The stable machine `code` from the API error envelope (spec §4.2), or
+/// null. Flows branch on this (e.g. EMAIL_NOT_VERIFIED → verify screen),
+/// never on message text.
+String? apiErrorCode(Object error) {
+  if (error is DioException) {
+    final data = error.response?.data;
+    if (data is Map<String, dynamic>) {
+      final envelope = data['error'];
+      if (envelope is Map<String, dynamic>) {
+        final code = envelope['code'];
+        if (code is String && code.isNotEmpty) return code;
+      }
+    }
+  }
+  return null;
+}

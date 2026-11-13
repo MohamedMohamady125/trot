@@ -170,7 +170,10 @@ void main() {
 
     // The snackbar now carries the error explanation (QA #12) — for a plain
     // network exception that's the generic fallback copy.
-    expect(find.text('Something went wrong. Please try again.'), findsOneWidget);
+    expect(
+      find.text('Something went wrong. Please try again.'),
+      findsOneWidget,
+    );
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.controller!.text, 'Anyone here?');
     expect(chats.messages, isEmpty);

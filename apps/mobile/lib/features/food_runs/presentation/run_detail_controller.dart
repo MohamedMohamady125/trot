@@ -25,14 +25,34 @@ const Set<RunStatus> _activeStatuses = {
   RunStatus.delivering,
 };
 
+/// How long after the last successful sync an active run counts as stale
+/// (QA #15): three missed 5s polls — transient blips stay invisible.
+const kRunDetailStaleAfter = Duration(seconds: 15);
+
 /// One run's detail state.
 @immutable
 class RunDetailState {
-  const RunDetailState({this.run, this.loading = true, this.error});
+  const RunDetailState({
+    this.run,
+    this.loading = true,
+    this.error,
+    this.lastSyncedAt,
+  });
 
   final RunResponse? run;
   final bool loading;
   final String? error;
+
+  /// When the run was last fetched successfully — null until the first load.
+  final DateTime? lastSyncedAt;
+
+  /// True when the screen is showing data the server hasn't confirmed
+  /// recently (poll failures on a live run) — drives the offline chip.
+  bool get stale =>
+      run != null &&
+      lastSyncedAt != null &&
+      _activeStatuses.contains(run!.status) &&
+      DateTime.now().toUtc().difference(lastSyncedAt!) > kRunDetailStaleAfter;
 }
 
 /// Run detail controller: 5s poll while the run is active, plus every
@@ -60,23 +80,34 @@ class RunDetailController
   Future<void> refresh() async {
     try {
       final run = await _repo.fetchRun(arg);
-      state = RunDetailState(run: run, loading: false);
+      state = RunDetailState(
+        run: run,
+        loading: false,
+        lastSyncedAt: DateTime.now().toUtc(),
+      );
       // Keep the lock-screen/Dynamic Island tracker in step (iOS no-op
       // elsewhere) — requesters watch the run without opening the app.
       unawaited(ref.read(runLiveActivityProvider).sync(run));
     } on Object catch (e) {
       debugPrint('RunDetailController.refresh ERROR: $e');
+      // Keep showing the last data, but keep its lastSyncedAt so the screen
+      // can flag it as stale instead of pretending it's live (QA #15).
       state = RunDetailState(
         run: state.run,
         loading: false,
         error: state.run == null ? e.toString() : null,
+        lastSyncedAt: state.lastSyncedAt,
       );
     }
   }
 
   Future<void> _mutate(Future<RunResponse> Function() action) async {
     final run = await action();
-    state = RunDetailState(run: run, loading: false);
+    state = RunDetailState(
+      run: run,
+      loading: false,
+      lastSyncedAt: DateTime.now().toUtc(),
+    );
     unawaited(ref.read(runLiveActivityProvider).sync(run));
     // Every mutation ripples to the feed instantly — no manual refresh.
     ref.read(runsFeedControllerProvider.notifier).pokeAfterMutation();

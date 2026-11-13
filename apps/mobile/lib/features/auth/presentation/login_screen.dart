@@ -1,5 +1,4 @@
 import 'dart:async' show unawaited;
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:campusconnect/core/error/api_error.dart';
 import 'package:campusconnect/core/validation.dart';
 import 'package:campusconnect/design_system/components/trot_mark.dart';
@@ -8,6 +7,7 @@ import 'package:campusconnect/design_system/theme/app_text_styles.dart';
 import 'package:campusconnect/design_system/theme/app_tokens.dart';
 import 'package:campusconnect/features/auth/data/auth_repository.dart';
 import 'package:campusconnect/features/auth/presentation/auth_controller.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -87,6 +87,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       // Router guard redirects on auth state change.
     } on Object catch (e) {
       if (!mounted) return;
+      // QA #8: an unverified account is not a dead end — send a fresh code
+      // and land on the verify screen instead of a snackbar they can't act on.
+      if (apiErrorCode(e) == 'EMAIL_NOT_VERIFIED') {
+        final email = _email.text.trim();
+        unawaited(ref.read(authRepositoryProvider).resendCode(email: email));
+        context.go('/verify', extra: (email, _password.text));
+        return;
+      }
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e))));
@@ -104,212 +112,213 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     return Scaffold(
       body: SafeArea(
         child: GestureDetector(
-          // Keyboard dismissal is a convenience, not a control (a11y: no label).
+          // Keyboard dismissal is a convenience, not a control (no label).
           excludeFromSemantics: true,
           onTap: () => FocusScope.of(context).unfocus(),
           behavior: HitTestBehavior.translucent,
           child: Center(
             child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: tokens.space6,
-              vertical: tokens.space8,
-            ),
-            child: FadeTransition(
-              opacity: _fadeAnim,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 400),
-                child: Form(
-                  key: _formKey,
-                  // Validate only on submit — never flash "empty" errors
-                  // while the user is still typing the first field.
-                  autovalidateMode: _triedSubmit
-                      ? AutovalidateMode.onUserInteraction
-                      : AutovalidateMode.disabled,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(height: tokens.space6),
-                      // --- Brand mark (Trot "t" + Drop-off dot, UX #9) ---
-                      const Center(child: TrotMark(size: 56)),
-                      SizedBox(height: tokens.space6),
-                      // --- Title ---
-                      Text(
-                        'Trot',
-                        style: AppTextStyles.displayMedium,
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: tokens.space2),
-                      Text(
-                        'Sign in with your campus email',
-                        style: text.bodyMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
+              padding: EdgeInsets.symmetric(
+                horizontal: tokens.space6,
+                vertical: tokens.space8,
+              ),
+              child: FadeTransition(
+                opacity: _fadeAnim,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 400),
+                  child: Form(
+                    key: _formKey,
+                    // Validate only on submit — never flash "empty" errors
+                    // while the user is still typing the first field.
+                    autovalidateMode: _triedSubmit
+                        ? AutovalidateMode.onUserInteraction
+                        : AutovalidateMode.disabled,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(height: tokens.space6),
+                        // --- Brand mark (Trot "t" + Drop-off dot, UX #9) ---
+                        const Center(child: TrotMark(size: 56)),
+                        SizedBox(height: tokens.space6),
+                        // --- Title ---
+                        Text(
+                          'Trot',
+                          style: AppTextStyles.displayMedium,
+                          textAlign: TextAlign.center,
                         ),
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: tokens.space12),
-                      // --- Email field ---
-                      TextFormField(
-                        controller: _email,
-                        focusNode: _emailFocus,
-                        keyboardType: TextInputType.emailAddress,
-                        autofillHints: const [AutofillHints.email],
-                        textInputAction: TextInputAction.next,
-                        onChanged: (_) {
-                          if (_emailKnown != null) {
-                            setState(() => _emailKnown = null);
-                          }
-                        },
-                        onEditingComplete: () {
-                          FocusScope.of(context).nextFocus();
-                        },
-                        decoration: InputDecoration(
-                          labelText: 'Campus email',
-                          hintText: 'you@campus.edu',
-                          prefixIcon: Icon(
-                            Icons.email_outlined,
+                        SizedBox(height: tokens.space2),
+                        Text(
+                          'Sign in with your campus email',
+                          style: text.bodyMedium?.copyWith(
                             color: colors.onSurfaceVariant,
-                            size: 20,
                           ),
-                          suffixIcon: (_emailKnown ?? false)
-                              ? Icon(
-                                  Icons.check_circle_outline,
-                                  color: colors.onPrimaryContainer,
-                                  size: 20,
-                                )
-                              : null,
-                          helperText: _emailKnown == false
-                              ? 'No account found for this email.'
-                              : null,
-                          helperStyle: _emailKnown == false
-                              ? text.bodySmall?.copyWith(
-                                  color: colors.error,
-                                )
-                              : null,
+                          textAlign: TextAlign.center,
                         ),
-                        validator: (v) {
-                          final value = v?.trim() ?? '';
-                          if (value.isEmpty) {
-                            return 'Enter your email';
-                          }
-                          // QA M-01: "ben1@" must fail client-side, not
-                          // round-trip to the server.
-                          if (!kEmailPattern.hasMatch(value)) {
-                            return 'That does not look like an email';
-                          }
-                          return null;
-                        },
-                      ),
-                      SizedBox(height: tokens.space4),
-                      // --- Password field ---
-                      TextFormField(
-                        controller: _password,
-                        obscureText: _obscurePassword,
-                        autofillHints: const [AutofillHints.password],
-                        textInputAction: TextInputAction.done,
-                        decoration: InputDecoration(
-                          labelText: 'Password',
-                          prefixIcon: Icon(
-                            Icons.lock_outline_rounded,
-                            color: colors.onSurfaceVariant,
-                            size: 20,
-                          ),
-                          suffixIcon: IconButton(
-                            tooltip: _obscurePassword
-                                ? 'Show password'
-                                : 'Hide password',
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
+                        SizedBox(height: tokens.space12),
+                        // --- Email field ---
+                        TextFormField(
+                          controller: _email,
+                          focusNode: _emailFocus,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
+                          textInputAction: TextInputAction.next,
+                          onChanged: (_) {
+                            if (_emailKnown != null) {
+                              setState(() => _emailKnown = null);
+                            }
+                          },
+                          onEditingComplete: () {
+                            FocusScope.of(context).nextFocus();
+                          },
+                          decoration: InputDecoration(
+                            labelText: 'Campus email',
+                            hintText: 'you@campus.edu',
+                            prefixIcon: Icon(
+                              Icons.email_outlined,
                               color: colors.onSurfaceVariant,
                               size: 20,
                             ),
-                            onPressed: () => setState(
-                              () => _obscurePassword = !_obscurePassword,
+                            suffixIcon: (_emailKnown ?? false)
+                                ? Icon(
+                                    Icons.check_circle_outline,
+                                    color: colors.onPrimaryContainer,
+                                    size: 20,
+                                  )
+                                : null,
+                            helperText: _emailKnown == false
+                                ? 'No account found for this email.'
+                                : null,
+                            helperStyle: _emailKnown == false
+                                ? text.bodySmall?.copyWith(
+                                    color: colors.error,
+                                  )
+                                : null,
+                          ),
+                          validator: (v) {
+                            final value = v?.trim() ?? '';
+                            if (value.isEmpty) {
+                              return 'Enter your email';
+                            }
+                            // QA M-01: "ben1@" must fail client-side, not
+                            // round-trip to the server.
+                            if (!kEmailPattern.hasMatch(value)) {
+                              return 'That does not look like an email';
+                            }
+                            return null;
+                          },
+                        ),
+                        SizedBox(height: tokens.space4),
+                        // --- Password field ---
+                        TextFormField(
+                          controller: _password,
+                          obscureText: _obscurePassword,
+                          autofillHints: const [AutofillHints.password],
+                          textInputAction: TextInputAction.done,
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            prefixIcon: Icon(
+                              Icons.lock_outline_rounded,
+                              color: colors.onSurfaceVariant,
+                              size: 20,
                             ),
-                          ),
-                        ),
-                        validator: (v) => (v == null || v.isEmpty)
-                            ? 'Enter your password'
-                            : null,
-                        onFieldSubmitted: (_) => _submitting ? null : _submit(),
-                      ),
-                      // --- Forgot password (link — Law 3 allows primary) ---
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Padding(
-                          padding: EdgeInsets.only(top: tokens.space2),
-                          child: TextButton(
-                            onPressed: _submitting
-                                ? null
-                                : () {
-                                    FocusScope.of(context).unfocus();
-                                    context.go('/forgot-password');
-                                  },
-                            child: const Text('Forgot password?'),
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: tokens.space6),
-                      // --- Submit button (theme = blue pill, 52dp) ---
-                      FilledButton(
-                        onPressed: _submitting ? null : _submit,
-                        child: _submitting
-                            ? SizedBox.square(
-                                dimension: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: colors.onPrimary,
-                                ),
-                              )
-                            : const Text('Sign in'),
-                      ),
-                      SizedBox(height: tokens.space8),
-                      // --- Register link ---
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              'New here? ',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.bodyMedium?.copyWith(
+                            suffixIcon: IconButton(
+                              tooltip: _obscurePassword
+                                  ? 'Show password'
+                                  : 'Hide password',
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
                                 color: colors.onSurfaceVariant,
+                                size: 20,
+                              ),
+                              onPressed: () => setState(
+                                () => _obscurePassword = !_obscurePassword,
                               ),
                             ),
                           ),
+                          validator: (v) => (v == null || v.isEmpty)
+                              ? 'Enter your password'
+                              : null,
+                          onFieldSubmitted: (_) =>
+                              _submitting ? null : _submit(),
+                        ),
+                        // --- Forgot password (link — Law 3 allows primary) ---
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Padding(
+                            padding: EdgeInsets.only(top: tokens.space2),
+                            child: TextButton(
+                              onPressed: _submitting
+                                  ? null
+                                  : () {
+                                      FocusScope.of(context).unfocus();
+                                      context.go('/forgot-password');
+                                    },
+                              child: const Text('Forgot password?'),
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: tokens.space6),
+                        // --- Submit button (theme = blue pill, 52dp) ---
+                        FilledButton(
+                          onPressed: _submitting ? null : _submit,
+                          child: _submitting
+                              ? SizedBox.square(
+                                  dimension: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    color: colors.onPrimary,
+                                  ),
+                                )
+                              : const Text('Sign in'),
+                        ),
+                        SizedBox(height: tokens.space8),
+                        // --- Register link ---
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'New here? ',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: text.bodyMedium?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: _submitting
+                                  ? null
+                                  : () => context.go('/register'),
+                              child: const Text('Create an account'),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: tokens.space6),
+                        // --- Debug-only demo login (screenshot automation) ---
+                        if (kDebugMode)
                           TextButton(
                             onPressed: _submitting
                                 ? null
-                                : () => context.go('/register'),
-                            child: const Text('Create an account'),
+                                : () async {
+                                    _email.text = 'ben1@campus.edu';
+                                    _password.text = 'Password123!';
+                                    await _submit();
+                                  },
+                            child: const Text(
+                              'Demo login',
+                              style: TextStyle(fontSize: 11),
+                            ),
                           ),
-                        ],
-                      ),
-                      SizedBox(height: tokens.space6),
-                      // --- Debug-only demo login (screenshot automation) ---
-                      if (kDebugMode)
-                        TextButton(
-                          onPressed: _submitting
-                              ? null
-                              : () async {
-                                  _email.text = 'ben1@campus.edu';
-                                  _password.text = 'Password123!';
-                                  await _submit();
-                                },
-                          child: const Text(
-                            'Demo login',
-                            style: TextStyle(fontSize: 11),
-                          ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
         ),
       ),
     );

@@ -106,174 +106,178 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       ),
       body: SafeArea(
         child: GestureDetector(
-          // Keyboard dismissal is a convenience, not a control (a11y: no label).
+          // Keyboard dismissal is a convenience, not a control (no label).
           excludeFromSemantics: true,
           onTap: () => FocusScope.of(context).unfocus(),
           behavior: HitTestBehavior.translucent,
           child: Center(
             child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: tokens.space6,
-              vertical: tokens.space8,
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
-              child: Form(
-                key: _formKey,
-                autovalidateMode: _triedSubmit
-                    ? AutovalidateMode.onUserInteraction
-                    : AutovalidateMode.disabled,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'Reset your password',
-                      style: AppTextStyles.heading,
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: tokens.space2),
-                    Text(
-                      _codeSent
-                          ? 'Enter the 6-digit code we sent to '
-                                '${_email.text.trim()} and pick a new '
-                                'password.'
-                          : "Enter your campus email and we'll send you a "
-                                'reset code.',
-                      style: text.bodyMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
+              padding: EdgeInsets.symmetric(
+                horizontal: tokens.space6,
+                vertical: tokens.space8,
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 400),
+                child: Form(
+                  key: _formKey,
+                  autovalidateMode: _triedSubmit
+                      ? AutovalidateMode.onUserInteraction
+                      : AutovalidateMode.disabled,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Reset your password',
+                        style: AppTextStyles.heading,
+                        textAlign: TextAlign.center,
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: tokens.space8),
-                    TextFormField(
-                      controller: _email,
-                      enabled: !_codeSent,
-                      keyboardType: TextInputType.emailAddress,
-                      autofillHints: const [AutofillHints.email],
-                      textInputAction: TextInputAction.done,
-                      decoration: InputDecoration(
-                        labelText: 'Campus email',
-                        hintText: 'you@campus.edu',
-                        prefixIcon: Icon(
-                          Icons.email_outlined,
+                      SizedBox(height: tokens.space2),
+                      Text(
+                        _codeSent
+                            ? 'Enter the 6-digit code we sent to '
+                                  '${_email.text.trim()} and pick a new '
+                                  'password.'
+                            : "Enter your campus email and we'll send you a "
+                                  'reset code.',
+                        style: text.bodyMedium?.copyWith(
                           color: colors.onSurfaceVariant,
-                          size: 20,
                         ),
+                        textAlign: TextAlign.center,
                       ),
-                      validator: (v) {
-                        final value = v?.trim() ?? '';
-                        if (value.isEmpty) return 'Enter your email';
-                        if (!kEmailPattern.hasMatch(value)) {
-                          return 'That does not look like an email';
-                        }
-                        return null;
-                      },
-                      onFieldSubmitted: (_) {
-                        if (!_codeSent && !_submitting) unawaited(_sendCode());
-                      },
-                    ),
-                    if (_codeSent) ...[
-                      SizedBox(height: tokens.space4),
+                      SizedBox(height: tokens.space8),
                       TextFormField(
-                        controller: _code,
-                        keyboardType: TextInputType.number,
-                        maxLength: 6,
-                        textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(
-                          labelText: 'Reset code',
-                          hintText: '6-digit code',
-                          counterText: '',
-                          prefixIcon: Icon(
-                            Icons.pin_outlined,
-                            color: colors.onSurfaceVariant,
-                            size: 20,
-                          ),
-                        ),
-                        validator: (v) => ((v ?? '').trim().length == 6)
-                            ? null
-                            : 'Enter the 6-digit code',
-                      ),
-                      SizedBox(height: tokens.space4),
-                      TextFormField(
-                        controller: _password,
-                        obscureText: _obscurePassword,
-                        autofillHints: const [AutofillHints.newPassword],
+                        controller: _email,
+                        enabled: !_codeSent,
+                        keyboardType: TextInputType.emailAddress,
+                        autofillHints: const [AutofillHints.email],
                         textInputAction: TextInputAction.done,
                         decoration: InputDecoration(
-                          labelText: 'New password',
+                          labelText: 'Campus email',
+                          hintText: 'you@campus.edu',
                           prefixIcon: Icon(
-                            Icons.lock_outline_rounded,
+                            Icons.email_outlined,
                             color: colors.onSurfaceVariant,
                             size: 20,
                           ),
-                          suffixIcon: IconButton(
-                            tooltip: _obscurePassword
-                                ? 'Show password'
-                                : 'Hide password',
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                              color: colors.onSurfaceVariant,
-                              size: 20,
-                            ),
-                            onPressed: () => setState(
-                              () => _obscurePassword = !_obscurePassword,
-                            ),
-                          ),
                         ),
-                        // Mirrors the API password rules (schemas/auth.py).
                         validator: (v) {
-                          final value = v ?? '';
-                          if (value.length < 8) {
-                            return 'Use at least 8 characters';
-                          }
-                          if (!value.contains(RegExp('[A-Z]'))) {
-                            return 'Add an uppercase letter';
-                          }
-                          if (!value.contains(RegExp('[a-z]'))) {
-                            return 'Add a lowercase letter';
-                          }
-                          if (!value.contains(RegExp('[0-9]'))) {
-                            return 'Add a number';
+                          final value = v?.trim() ?? '';
+                          if (value.isEmpty) return 'Enter your email';
+                          if (!kEmailPattern.hasMatch(value)) {
+                            return 'That does not look like an email';
                           }
                           return null;
                         },
                         onFieldSubmitted: (_) {
-                          if (!_submitting) unawaited(_resetPassword());
+                          if (!_codeSent && !_submitting) {
+                            unawaited(_sendCode());
+                          }
                         },
                       ),
-                    ],
-                    SizedBox(height: tokens.space6),
-                    FilledButton(
-                      onPressed: _submitting
-                          ? null
-                          : (_codeSent ? _resetPassword : _sendCode),
-                      child: _submitting
-                          ? SizedBox.square(
-                              dimension: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                color: colors.onPrimary,
-                              ),
-                            )
-                          : Text(
-                              _codeSent ? 'Reset password' : 'Send reset code',
+                      if (_codeSent) ...[
+                        SizedBox(height: tokens.space4),
+                        TextFormField(
+                          controller: _code,
+                          keyboardType: TextInputType.number,
+                          maxLength: 6,
+                          textInputAction: TextInputAction.next,
+                          decoration: InputDecoration(
+                            labelText: 'Reset code',
+                            hintText: '6-digit code',
+                            counterText: '',
+                            prefixIcon: Icon(
+                              Icons.pin_outlined,
+                              color: colors.onSurfaceVariant,
+                              size: 20,
                             ),
-                    ),
-                    if (_codeSent) ...[
-                      SizedBox(height: tokens.space2),
-                      TextButton(
-                        onPressed: _submitting ? null : _sendCode,
-                        child: const Text('Resend code'),
+                          ),
+                          validator: (v) => ((v ?? '').trim().length == 6)
+                              ? null
+                              : 'Enter the 6-digit code',
+                        ),
+                        SizedBox(height: tokens.space4),
+                        TextFormField(
+                          controller: _password,
+                          obscureText: _obscurePassword,
+                          autofillHints: const [AutofillHints.newPassword],
+                          textInputAction: TextInputAction.done,
+                          decoration: InputDecoration(
+                            labelText: 'New password',
+                            prefixIcon: Icon(
+                              Icons.lock_outline_rounded,
+                              color: colors.onSurfaceVariant,
+                              size: 20,
+                            ),
+                            suffixIcon: IconButton(
+                              tooltip: _obscurePassword
+                                  ? 'Show password'
+                                  : 'Hide password',
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                                color: colors.onSurfaceVariant,
+                                size: 20,
+                              ),
+                              onPressed: () => setState(
+                                () => _obscurePassword = !_obscurePassword,
+                              ),
+                            ),
+                          ),
+                          // Mirrors the API password rules (schemas/auth.py).
+                          validator: (v) {
+                            final value = v ?? '';
+                            if (value.length < 8) {
+                              return 'Use at least 8 characters';
+                            }
+                            if (!value.contains(RegExp('[A-Z]'))) {
+                              return 'Add an uppercase letter';
+                            }
+                            if (!value.contains(RegExp('[a-z]'))) {
+                              return 'Add a lowercase letter';
+                            }
+                            if (!value.contains(RegExp('[0-9]'))) {
+                              return 'Add a number';
+                            }
+                            return null;
+                          },
+                          onFieldSubmitted: (_) {
+                            if (!_submitting) unawaited(_resetPassword());
+                          },
+                        ),
+                      ],
+                      SizedBox(height: tokens.space6),
+                      FilledButton(
+                        onPressed: _submitting
+                            ? null
+                            : (_codeSent ? _resetPassword : _sendCode),
+                        child: _submitting
+                            ? SizedBox.square(
+                                dimension: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: colors.onPrimary,
+                                ),
+                              )
+                            : Text(
+                                _codeSent
+                                    ? 'Reset password'
+                                    : 'Send reset code',
+                              ),
                       ),
+                      if (_codeSent) ...[
+                        SizedBox(height: tokens.space2),
+                        TextButton(
+                          onPressed: _submitting ? null : _sendCode,
+                          child: const Text('Resend code'),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
         ),
       ),
     );

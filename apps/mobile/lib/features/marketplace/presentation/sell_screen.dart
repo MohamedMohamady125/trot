@@ -110,168 +110,168 @@ class _SellScreenState extends ConsumerState<SellScreen> {
       appBar: AppBar(title: const Text('Sell something')),
       body: SafeArea(
         child: GestureDetector(
-          // Keyboard dismissal is a convenience, not a control (a11y: no label).
+          // Keyboard dismissal is a convenience, not a control (no label).
           excludeFromSemantics: true,
           onTap: () => FocusScope.of(context).unfocus(),
           behavior: HitTestBehavior.translucent,
           child: Column(
             children: [
-            // -- Step indicator --
-            _StepIndicator(currentStep: _currentStep),
-            // -- Form body --
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.all(tokens.space4),
-                child: Form(
-                  key: _formKey,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Section: Photos
-                      const _SectionLabel(label: 'Photos'),
-                      SizedBox(height: tokens.space2),
-                      _PhotoUploadArea(
-                        photos: _photoLabels,
-                        onAdd: () {
-                          setState(() {
-                            _photoLabels.add(
-                              'Photo ${_photoLabels.length + 1}',
-                            );
-                          });
-                        },
-                        onRemove: (i) {
-                          setState(() {
-                            _photoLabels.removeAt(i);
-                          });
-                        },
-                      ),
-                      SizedBox(height: tokens.space6),
-
-                      // Section: Details
-                      const _SectionLabel(label: 'Details'),
-                      SizedBox(height: tokens.space3),
-                      TextFormField(
-                        controller: _title,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: const InputDecoration(
-                          labelText: 'Title',
-                          hintText: 'e.g. Calculus: Early Transcendentals',
+              // -- Step indicator --
+              _StepIndicator(currentStep: _currentStep),
+              // -- Form body --
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.all(tokens.space4),
+                  child: Form(
+                    key: _formKey,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Section: Photos
+                        const _SectionLabel(label: 'Photos'),
+                        SizedBox(height: tokens.space2),
+                        _PhotoUploadArea(
+                          photos: _photoLabels,
+                          onAdd: () {
+                            setState(() {
+                              _photoLabels.add(
+                                'Photo ${_photoLabels.length + 1}',
+                              );
+                            });
+                          },
+                          onRemove: (i) {
+                            setState(() {
+                              _photoLabels.removeAt(i);
+                            });
+                          },
                         ),
-                        validator: (v) => (v == null || v.trim().length < 3)
-                            ? 'Give it a short title'
-                            : null,
-                        onChanged: (_) => setState(() {}),
-                      ),
-                      SizedBox(height: tokens.space3),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextFormField(
-                              controller: _price,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                              decoration: const InputDecoration(
-                                labelText: 'Price',
-                                prefixText: r'$ ',
-                              ),
-                              validator: (v) =>
-                                  _parsePriceCents(v ?? '') == null
-                                  ? 'Enter a price'
-                                  : null,
-                              onChanged: (_) => setState(() {}),
-                            ),
+                        SizedBox(height: tokens.space6),
+
+                        // Section: Details
+                        const _SectionLabel(label: 'Details'),
+                        SizedBox(height: tokens.space3),
+                        TextFormField(
+                          controller: _title,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: const InputDecoration(
+                            labelText: 'Title',
+                            hintText: 'e.g. Calculus: Early Transcendentals',
                           ),
-                          SizedBox(width: tokens.space3),
-                          Expanded(
-                            child: DropdownButtonFormField<ListingCondition>(
-                              initialValue: _condition,
-                              decoration: const InputDecoration(
-                                labelText: 'Condition',
-                              ),
-                              items: [
-                                for (final e in _conditionLabels.entries)
-                                  DropdownMenuItem(
-                                    value: e.key,
-                                    child: Text(e.value),
-                                  ),
-                              ],
-                              onChanged: (v) => setState(
-                                () => _condition = v ?? _condition,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: tokens.space3),
-                      DropdownButtonFormField<ListingCategory>(
-                        initialValue: _category,
-                        decoration: const InputDecoration(
-                          labelText: 'Category',
+                          validator: (v) => (v == null || v.trim().length < 3)
+                              ? 'Give it a short title'
+                              : null,
+                          onChanged: (_) => setState(() {}),
                         ),
-                        items: [
-                          for (final e in _categoryLabels.entries)
-                            DropdownMenuItem(
-                              value: e.key,
-                              child: Text(e.value),
-                            ),
-                        ],
-                        onChanged: (v) =>
-                            setState(() => _category = v ?? _category),
-                      ),
-                      SizedBox(height: tokens.space6),
-
-                      // Section: Description
-                      const _SectionLabel(label: 'Description'),
-                      SizedBox(height: tokens.space3),
-                      TextFormField(
-                        controller: _description,
-                        maxLines: 4,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: const InputDecoration(
-                          labelText: 'Description',
-                          hintText: 'Condition details, pickup spot...',
-                          alignLabelWithHint: true,
-                        ),
-                        validator: (v) => (v == null || v.trim().isEmpty)
-                            ? 'Add a short description'
-                            : null,
-                      ),
-                      SizedBox(height: tokens.space8),
-
-                      // -- Submit button (theme = blue pill, 52dp) --
-                      FilledButton(
-                        onPressed: _submitting ? null : _submit,
-                        child: _submitting
-                            ? SizedBox.square(
-                                dimension: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: context.colors.onPrimary,
+                        SizedBox(height: tokens.space3),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextFormField(
+                                controller: _price,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                decoration: const InputDecoration(
+                                  labelText: 'Price',
+                                  prefixText: r'$ ',
                                 ),
-                              )
-                            : const Text('Post listing'),
-                      ),
-                      SizedBox(height: tokens.space2),
-                      Text(
-                        'Listings expire after 90 days. '
-                        'You can renew anytime.',
-                        style: context.text.bodySmall?.copyWith(
-                          color: context.colors.onSurfaceVariant.withValues(
-                            alpha: .8,
-                          ),
+                                validator: (v) =>
+                                    _parsePriceCents(v ?? '') == null
+                                    ? 'Enter a price'
+                                    : null,
+                                onChanged: (_) => setState(() {}),
+                              ),
+                            ),
+                            SizedBox(width: tokens.space3),
+                            Expanded(
+                              child: DropdownButtonFormField<ListingCondition>(
+                                initialValue: _condition,
+                                decoration: const InputDecoration(
+                                  labelText: 'Condition',
+                                ),
+                                items: [
+                                  for (final e in _conditionLabels.entries)
+                                    DropdownMenuItem(
+                                      value: e.key,
+                                      child: Text(e.value),
+                                    ),
+                                ],
+                                onChanged: (v) => setState(
+                                  () => _condition = v ?? _condition,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: tokens.space6),
-                    ],
+                        SizedBox(height: tokens.space3),
+                        DropdownButtonFormField<ListingCategory>(
+                          initialValue: _category,
+                          decoration: const InputDecoration(
+                            labelText: 'Category',
+                          ),
+                          items: [
+                            for (final e in _categoryLabels.entries)
+                              DropdownMenuItem(
+                                value: e.key,
+                                child: Text(e.value),
+                              ),
+                          ],
+                          onChanged: (v) =>
+                              setState(() => _category = v ?? _category),
+                        ),
+                        SizedBox(height: tokens.space6),
+
+                        // Section: Description
+                        const _SectionLabel(label: 'Description'),
+                        SizedBox(height: tokens.space3),
+                        TextFormField(
+                          controller: _description,
+                          maxLines: 4,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: const InputDecoration(
+                            labelText: 'Description',
+                            hintText: 'Condition details, pickup spot...',
+                            alignLabelWithHint: true,
+                          ),
+                          validator: (v) => (v == null || v.trim().isEmpty)
+                              ? 'Add a short description'
+                              : null,
+                        ),
+                        SizedBox(height: tokens.space8),
+
+                        // -- Submit button (theme = blue pill, 52dp) --
+                        FilledButton(
+                          onPressed: _submitting ? null : _submit,
+                          child: _submitting
+                              ? SizedBox.square(
+                                  dimension: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    color: context.colors.onPrimary,
+                                  ),
+                                )
+                              : const Text('Post listing'),
+                        ),
+                        SizedBox(height: tokens.space2),
+                        Text(
+                          'Listings expire after 90 days. '
+                          'You can renew anytime.',
+                          style: context.text.bodySmall?.copyWith(
+                            color: context.colors.onSurfaceVariant.withValues(
+                              alpha: .8,
+                            ),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        SizedBox(height: tokens.space6),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
           ),
         ),
       ),

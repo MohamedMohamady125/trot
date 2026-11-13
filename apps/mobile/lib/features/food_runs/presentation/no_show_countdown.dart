@@ -20,10 +20,11 @@ String _mmss(Duration d) {
 
 /// Remaining window, computed from the wall clock every tick (never a local
 /// decrement) so the countdown stays accurate across rebuilds, polls and
-/// backgrounding.
-Duration _remaining(DateTime arrivedAt) {
-  final end = arrivedAt.toUtc().add(kNoShowWait);
-  final left = end.difference(DateTime.now().toUtc());
+/// backgrounding. The deadline is the SERVER's `no_show_eligible_at` (QA #12:
+/// deriving it as arrived_at + 5min on the device clock unlocked No-show
+/// early — a guaranteed 409 — or late on skewed clocks).
+Duration _remaining(DateTime endsAt) {
+  final left = endsAt.toUtc().difference(DateTime.now().toUtc());
   return left.isNegative ? Duration.zero : left;
 }
 
@@ -43,9 +44,9 @@ Color _urgencyColor(BuildContext context, Duration remaining) {
 /// Shared 1s wall-clock ticker. Rebuilds [builder] with the live remaining
 /// duration; stops ticking once the window has fully elapsed.
 class _CountdownTicker extends StatefulWidget {
-  const _CountdownTicker({required this.arrivedAt, required this.builder});
+  const _CountdownTicker({required this.endsAt, required this.builder});
 
-  final DateTime arrivedAt;
+  final DateTime endsAt;
   final Widget Function(BuildContext context, Duration remaining) builder;
 
   @override
@@ -60,7 +61,7 @@ class _CountdownTickerState extends State<_CountdownTicker> {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       setState(() {});
-      if (_remaining(widget.arrivedAt) == Duration.zero) {
+      if (_remaining(widget.endsAt) == Duration.zero) {
         _timer?.cancel();
       }
     });
@@ -74,7 +75,7 @@ class _CountdownTickerState extends State<_CountdownTicker> {
 
   @override
   Widget build(BuildContext context) =>
-      widget.builder(context, _remaining(widget.arrivedAt));
+      widget.builder(context, _remaining(widget.endsAt));
 }
 
 /// Dasher side: the post-"I'm here" action block for one accepted order —
@@ -82,13 +83,14 @@ class _CountdownTickerState extends State<_CountdownTicker> {
 /// locked until the window elapses.
 class ArrivedActions extends StatelessWidget {
   const ArrivedActions({
-    required this.arrivedAt,
+    required this.endsAt,
     required this.onDelivered,
     required this.onNoShow,
     super.key,
   });
 
-  final DateTime arrivedAt;
+  /// Server-authoritative deadline (`no_show_eligible_at`).
+  final DateTime endsAt;
   final VoidCallback onDelivered;
   final VoidCallback onNoShow;
 
@@ -96,7 +98,7 @@ class ArrivedActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     return _CountdownTicker(
-      arrivedAt: arrivedAt,
+      endsAt: endsAt,
       builder: (context, remaining) {
         final expired = remaining == Duration.zero;
         final color = _urgencyColor(context, remaining);
@@ -213,12 +215,13 @@ class ArrivedActions extends StatelessWidget {
 /// shifts to the error palette once the window is gone.
 class RunnerHereBanner extends StatefulWidget {
   const RunnerHereBanner({
-    required this.arrivedAt,
+    required this.endsAt,
     required this.dropoff,
     super.key,
   });
 
-  final DateTime arrivedAt;
+  /// Server-authoritative deadline (`no_show_eligible_at`).
+  final DateTime endsAt;
   final String dropoff;
 
   @override
@@ -243,7 +246,7 @@ class _RunnerHereBannerState extends State<RunnerHereBanner>
     final tokens = context.tokens;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return _CountdownTicker(
-      arrivedAt: widget.arrivedAt,
+      endsAt: widget.endsAt,
       builder: (context, remaining) {
         final expired = remaining == Duration.zero;
         final color = _urgencyColor(context, remaining);

@@ -26,6 +26,7 @@ import 'package:campusconnect/features/food_runs/presentation/runner_location_br
 import 'package:campusconnect/features/food_runs/presentation/runner_route_card.dart';
 import 'package:campusconnect/features/food_runs/presentation/spot_image.dart';
 import 'package:campusconnect/features/messaging/data/conversations_repository.dart';
+import 'package:campusconnect/features/reports/data/reports_repository.dart';
 // PREPAY REMOVED: imports below served the payment-proof upload card.
 // import 'package:campusconnect/shared/image_normalizer.dart';
 // import 'package:flutter/foundation.dart' show Uint8List;
@@ -54,9 +55,8 @@ class RunDetailScreen extends ConsumerWidget {
         title: Text(run == null ? 'Run' : run.foodSpot.name),
         actions: [
           // Report button shown to visitors and requesters (not the runner
-          // reporting their own run). Wired to the report sheet with a
-          // snackbar confirmation — the API hook lives in the moderation
-          // milestone; this ensures the user always gets feedback.
+          // reporting their own run). Files against the runner; the run id
+          // rides along in the reason so moderators have the context (QA #1).
           if (run != null && !isRunner)
             IconButton(
               tooltip: 'Report',
@@ -64,17 +64,15 @@ class RunDetailScreen extends ConsumerWidget {
               onPressed: () => showReportSheet(
                 context,
                 targetName: run.runner.displayName,
-                onSubmit: (reason, details) async {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          "Report submitted — we'll review it shortly.",
-                        ),
-                      ),
-                    );
-                  }
-                },
+                onSubmit: (reason, details) => ref
+                    .read(reportsRepositoryProvider)
+                    .submit(
+                      targetType: ReportTargetType.user,
+                      targetId: run.runner.id,
+                      reason: reason,
+                      detail: details,
+                      context: 'run ${run.id}',
+                    ),
               ).ignore(),
             ),
         ],
@@ -95,12 +93,48 @@ class RunDetailScreen extends ConsumerWidget {
                   .refresh()
                   .ignore(),
             ),
-            (_, final RunResponse run) => _RunDetailBody(
-              run: run,
-              // Server-authoritative: never derived from a client id compare —
-              // a not-yet-loaded profile used to demote the runner to visitor
-              // and show them "Request a spot" on their own run.
-              isRunner: run.isMine ?? false,
+            (_, final RunResponse run) => Column(
+              children: [
+                // QA #15: polls are failing on a live run — say so instead of
+                // letting a frozen countdown/map pass for real time.
+                if (state.stale)
+                  Container(
+                    width: double.infinity,
+                    color: context.colors.errorContainer,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.cloud_off,
+                          size: 14,
+                          color: context.colors.onErrorContainer,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Connection lost — this may be out of date.',
+                            style: context.text.bodySmall?.copyWith(
+                              color: context.colors.onErrorContainer,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                Expanded(
+                  child: _RunDetailBody(
+                    run: run,
+                    // Server-authoritative: never derived from a client id
+                    // compare — a not-yet-loaded profile used to demote the
+                    // runner to visitor and show them "Request a spot" on
+                    // their own run.
+                    isRunner: run.isMine ?? false,
+                  ),
+                ),
+              ],
             ),
           },
         ),
@@ -217,7 +251,14 @@ class _RunDetailBody extends ConsumerWidget {
           ..._visitorSection(
             context,
             controller,
+            // QA #5: an order goes `cancelled` BOTH when the requester
+            // withdraws and when the runner cancels the whole run — never
+            // tell someone they backed out of a run that died under them.
             priorOrderNote: switch (rawOrder?.status) {
+              RunOrderStatus.cancelled
+                  when run.status == RunStatus.cancelled ||
+                      run.status == RunStatus.expired =>
+                'This run was cancelled.',
               RunOrderStatus.cancelled => 'You withdrew your earlier request.',
               RunOrderStatus.declined =>
                 "The runner couldn't take your earlier order.",
@@ -310,10 +351,15 @@ class _RunDetailBody extends ConsumerWidget {
       RunOrderStatus.delivered,
       RunOrderStatus.received,
     }.contains(order.status);
+    // QA #2: no-show orders are ratable too once the run is done — rating is
+    // the dispute channel the no-show notification points to.
     final rateable =
         run.status == RunStatus.done &&
-        (order.status == RunOrderStatus.delivered ||
-            order.status == RunOrderStatus.received);
+        const {
+          RunOrderStatus.delivered,
+          RunOrderStatus.received,
+          RunOrderStatus.noShow,
+        }.contains(order.status);
     // Server-authoritative (QA M-05): a submitted rating disables the CTA.
     final alreadyRated = order.ratedByMe ?? false;
     final canRate = rateable && !alreadyRated;
@@ -457,15 +503,24 @@ class _RunDetailBody extends ConsumerWidget {
       RunStatus.delivering,
     }.contains(run.status);
 
-    // Dasher money math over live deliveries: what they'll front at the
-    // counter (estimates until receipt truth-ups) and what comes back
-    // (items reimbursed + fee per order).
-    final frontingCents = deliveries.fold<int>(
+    // Dasher money math: what they'll front at the counter (estimates until
+    // receipt truth-ups) and what comes back (items reimbursed + fee per
+    // order). Money stays outstanding until the requester confirms receipt —
+    // delivered orders still count (QA #14: the total used to shrink exactly
+    // while the runner was out collecting).
+    final moneyOrders = orders
+        .where(
+          (o) =>
+              o.status == RunOrderStatus.accepted ||
+              o.status == RunOrderStatus.delivered,
+        )
+        .toList();
+    final frontingCents = moneyOrders.fold<int>(
       0,
       (sum, o) => sum + (o.actualPriceCents ?? o.itemPriceCents ?? 0),
     );
-    final comingBackCents = frontingCents + deliveries.length * run.feeCents;
-    final anyEstimate = deliveries.any(
+    final comingBackCents = frontingCents + moneyOrders.length * run.feeCents;
+    final anyEstimate = moneyOrders.any(
       (o) => o.actualPriceCents == null && (o.itemPriceCents ?? 0) > 0,
     );
 
@@ -532,6 +587,21 @@ class _RunDetailBody extends ConsumerWidget {
             }
           },
         ),
+        // QA #17: `locked` was unreachable — the runner had no way to stop
+        // new requests while walking to the store (which is also when the
+        // server starts sharing their live location with requesters).
+        if (run.status == RunStatus.open) ...[
+          SizedBox(height: tokens.space2),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.lock_outline, size: 18),
+            label: const Text('Close requests'),
+            onPressed: () => _act(
+              context,
+              () => controller.updateStatus(RunStatus.locked),
+              success: 'Requests closed — new orders are off.',
+            ),
+          ),
+        ],
         SizedBox(height: tokens.space3),
       ],
       if (enRoute) ...[
@@ -1248,9 +1318,21 @@ class _MyOrderCard extends StatelessWidget {
       RunOrderStatus.noShow => Icons.person_off_rounded,
       _ => Icons.info_outline,
     };
+    // QA #13: only promise a payment step when the payment card actually
+    // renders below (same condition as _requesterSection).
+    final hasMoney =
+        feeCents > 0 ||
+        (order.itemPriceCents ?? 0) > 0 ||
+        order.actualPriceCents != null;
     final copy = switch (order.status) {
       RunOrderStatus.requested => 'Waiting on the runner to accept.',
-      RunOrderStatus.accepted => "You're in! Send payment below.",
+      // QA #9: the runner's "payment received" stamp must be visible —
+      // legacy prepay runs could notify "payment confirmed" with nothing
+      // on screen to match.
+      RunOrderStatus.accepted when order.paymentConfirmedAt != null =>
+        "You're in — payment received.",
+      RunOrderStatus.accepted =>
+        hasMoney ? "You're in! Send payment below." : "You're in!",
       RunOrderStatus.delivered => 'Dropped off — confirm below.',
       RunOrderStatus.received => 'All done. Enjoy!',
       RunOrderStatus.declined => "The runner couldn't take this one.",
@@ -1309,13 +1391,16 @@ class _MyOrderCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('YOUR ORDER', style: AppTextStyles.label),
-                // Runner announced arrival: urgent animated banner with the live
-                // 5-minute window (same clock the runner's No-show unlock uses).
+                // Runner announced arrival: urgent animated banner with the
+                // live window (same deadline the No-show unlock uses).
                 if (order.status == RunOrderStatus.accepted &&
                     order.arrivedAt != null) ...[
                   SizedBox(height: tokens.space3),
                   RunnerHereBanner(
-                    arrivedAt: order.arrivedAt!,
+                    // Server deadline; fallback for stale caches (QA #12).
+                    endsAt:
+                        order.noShowEligibleAt ??
+                        order.arrivedAt!.add(kNoShowWait),
                     dropoff: order.dropoff,
                   ),
                 ],
@@ -1468,7 +1553,8 @@ class _PaymentCard extends StatelessWidget {
               children: [
                 if (methods.isEmpty)
                   Text(
-                    'Pay the runner off-app — they will share their handle here.',
+                    'Pay the runner off-app — they will share their '
+                    'handle here.',
                     style: context.text.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -2167,10 +2253,15 @@ class _OrderCard extends StatelessWidget {
     final tokens = context.tokens;
     final colors = context.colors;
     final requester = order.requester;
+    // QA #2: the runner can rate a no-show once the run is done — that's the
+    // whole accountability payoff of the 5-minute window.
     final rateable =
         runDone &&
-        (order.status == RunOrderStatus.delivered ||
-            order.status == RunOrderStatus.received);
+        const {
+          RunOrderStatus.delivered,
+          RunOrderStatus.received,
+          RunOrderStatus.noShow,
+        }.contains(order.status);
     // Server-authoritative (QA M-05): once rated, the CTA flips to a
     // disabled "Rated" so it can't be tapped into a guaranteed 409.
     final alreadyRated = order.ratedByMe ?? false;
@@ -2381,7 +2472,9 @@ class _OrderCard extends StatelessWidget {
             RunOrderStatus.accepted
                 when canResolve && order.arrivedAt != null =>
               ArrivedActions(
-                arrivedAt: order.arrivedAt!,
+                // Server deadline; fallback for stale caches (QA #12).
+                endsAt:
+                    order.noShowEligibleAt ?? order.arrivedAt!.add(kNoShowWait),
                 onDelivered: onDelivered,
                 onNoShow: onNoShow,
               ),
@@ -2658,188 +2751,187 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
       onTap: () => FocusScope.of(context).unfocus(),
       behavior: HitTestBehavior.translucent,
       child: Padding(
-      padding: EdgeInsets.only(
-        left: tokens.space4,
-        right: tokens.space4,
-        top: tokens.space4,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + tokens.space6,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Photo-led header — the spot imagery carries through the whole
-          // request flow, matching the feed/detail aesthetic.
-          ClipRRect(
-            borderRadius: tokens.brMd,
-            child: SizedBox(
-              height: 96,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  SpotImage(
-                    name: run.foodSpot.name,
-                    imageUrl: run.foodSpot.imageUrl,
-                    monogramFontSize: 22,
-                  ),
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x00000000), Color(0x99000000)],
+        padding: EdgeInsets.only(
+          left: tokens.space4,
+          right: tokens.space4,
+          top: tokens.space4,
+          bottom: MediaQuery.viewInsetsOf(context).bottom + tokens.space6,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Photo-led header — the spot imagery carries through the whole
+            // request flow, matching the feed/detail aesthetic.
+            ClipRRect(
+              borderRadius: tokens.brMd,
+              child: SizedBox(
+                height: 96,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    SpotImage(
+                      name: run.foodSpot.name,
+                      imageUrl: run.foodSpot.imageUrl,
+                      monogramFontSize: 22,
+                    ),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x00000000), Color(0x99000000)],
+                        ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    left: tokens.space3,
-                    right: tokens.space3,
-                    bottom: tokens.space2,
-                    child: Text(
-                      run.foodSpot.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.text.titleMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
+                    Positioned(
+                      left: tokens.space3,
+                      right: tokens.space3,
+                      bottom: tokens.space2,
+                      child: Text(
+                        run.foodSpot.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.titleMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          SizedBox(height: tokens.space4),
-          Text("What's your order?", style: AppTextStyles.subheading),
-          SizedBox(height: tokens.space3),
-          TextField(
-            controller: _text,
-            maxLines: 3,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              hintText: 'e.g. Medium iced latte, oat milk, no sugar',
-            ),
-          ),
-          // PREPAY REMOVED: the estimate field existed to make prepay
-          // amounts exact. With one exact payment at handoff (runner enters
-          // the receipt price), guessing up front is pure friction — gone.
-          // SizedBox(height: tokens.space4),
-          // Text('What will it cost?', style: AppTextStyles.label),
-          // SizedBox(height: tokens.space2),
-          // TextField(
-          //   controller: _price,
-          //   keyboardType: const TextInputType.numberWithOptions(
-          //     decimal: true,
-          //   ),
-          //   onChanged: (_) => setState(() {}),
-          //   decoration: const InputDecoration(
-          //     prefixText: r'$ ',
-          //     hintText: '0.00',
-          //     // Honest expectation-setting: the runner trues it up from
-          //     // the receipt later, so a rough number is fine.
-          //     helperText: 'Your items incl. tax — add ~10% if unsure.',
-          //   ),
-          // ),
-          SizedBox(height: tokens.space4),
-          Text('Where should they drop it?', style: AppTextStyles.label),
-          SizedBox(height: tokens.space2),
-          catalog.when(
-            loading: () => const LinearProgressIndicator(),
-            error: (_, _) => Text(
-              "Couldn't load drop-off spots — try again.",
-              style: context.text.bodySmall?.copyWith(
-                color: context.colors.error,
-              ),
-            ),
-            // Searchable picker sheet instead of a raw 50-item Material
-            // dropdown (UX audit #15) — type a building name, tap, done.
-            data: (spots) => InkWell(
-              borderRadius: tokens.brSm,
-              onTap: () async {
-                FocusScope.of(context).unfocus();
-                final picked =
-                    await showModalBottomSheet<DropoffLocationResponse>(
-                      context: context,
-                      isScrollControlled: true,
-                      showDragHandle: true,
-                      builder: (_) => _DropoffPickerSheet(
-                        spots: spots,
-                        selectedId: _dropoffId,
-                      ),
-                    );
-                if (picked == null || !mounted) return;
-                setState(() {
-                  _dropoffId = picked.id;
-                  _dropoffName = picked.name;
-                });
-              },
-              child: InputDecorator(
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.place_outlined),
-                  suffixIcon: Icon(Icons.unfold_more),
-                  hintText: 'Pick a drop-off spot',
-                ),
-                isEmpty: _dropoffName == null,
-                child: Text(
-                  _dropoffName ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  ],
                 ),
               ),
             ),
-          ),
-          SizedBox(height: tokens.space4),
-          // Payment breakdown card — sits directly above the submit button
-          // so the requester can't miss the "you owe food + fee at drop-off"
-          // message before committing.
-          _PaymentBreakdownCard(run: run),
-          SizedBox(height: tokens.space4),
-          FilledButton(
-            onPressed: _submitting
-                ? null
-                : () async {
-                    final order = _text.text.trim();
-                    if (order.isEmpty) {
-                      _snack('Add your order first.');
-                      return;
-                    }
-                    // PREPAY REMOVED: no up-front estimate — the runner enters
-                    // the exact receipt price later, so orders submit with 0.
-                    // final cents = _parsePriceCents(_price.text);
-                    // if (cents == null || cents <= 0) {
-                    //   _snack(
-                    //     'Add what your items cost (a rough number is fine).',
-                    //   );
-                    //   return;
-                    // }
-                    // if (cents > 50000) {
-                    //   _snack(r'Price must be under $500.');
-                    //   return;
-                    // }
-                    if (_dropoffId == null) {
-                      _snack('Pick a drop-off spot.');
-                      return;
-                    }
-                    setState(() => _submitting = true);
-                    try {
-                      Navigator.of(context).pop();
-                      unawaited(HapticFeedback.selectionClick());
-                      await widget.onSubmit(order, _dropoffId!, 0);
-                    } finally {
-                      // widget may be gone after pop — guard before setState
-                      if (mounted) setState(() => _submitting = false);
-                    }
-                  },
-            child: _submitting
-                ? const SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Text('Send request'),
-          ),
-        ],
+            SizedBox(height: tokens.space4),
+            Text("What's your order?", style: AppTextStyles.subheading),
+            SizedBox(height: tokens.space3),
+            TextField(
+              controller: _text,
+              maxLines: 3,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                hintText: 'e.g. Medium iced latte, oat milk, no sugar',
+              ),
+            ),
+            // PREPAY REMOVED: the estimate field existed to make prepay
+            // amounts exact. With one exact payment at handoff (runner enters
+            // the receipt price), guessing up front is pure friction — gone.
+            // SizedBox(height: tokens.space4),
+            // Text('What will it cost?', style: AppTextStyles.label),
+            // SizedBox(height: tokens.space2),
+            // TextField(
+            //   controller: _price,
+            //   keyboardType: const TextInputType.numberWithOptions(
+            //     decimal: true,
+            //   ),
+            //   onChanged: (_) => setState(() {}),
+            //   decoration: const InputDecoration(
+            //     prefixText: r'$ ',
+            //     hintText: '0.00',
+            //     // Honest expectation-setting: the runner trues it up from
+            //     // the receipt later, so a rough number is fine.
+            //     helperText: 'Your items incl. tax — add ~10% if unsure.',
+            //   ),
+            // ),
+            SizedBox(height: tokens.space4),
+            Text('Where should they drop it?', style: AppTextStyles.label),
+            SizedBox(height: tokens.space2),
+            catalog.when(
+              loading: () => const LinearProgressIndicator(),
+              error: (_, _) => Text(
+                "Couldn't load drop-off spots — try again.",
+                style: context.text.bodySmall?.copyWith(
+                  color: context.colors.error,
+                ),
+              ),
+              // Searchable picker sheet instead of a raw 50-item Material
+              // dropdown (UX audit #15) — type a building name, tap, done.
+              data: (spots) => InkWell(
+                borderRadius: tokens.brSm,
+                onTap: () async {
+                  FocusScope.of(context).unfocus();
+                  final picked =
+                      await showModalBottomSheet<DropoffLocationResponse>(
+                        context: context,
+                        isScrollControlled: true,
+                        showDragHandle: true,
+                        builder: (_) => _DropoffPickerSheet(
+                          spots: spots,
+                          selectedId: _dropoffId,
+                        ),
+                      );
+                  if (picked == null || !mounted) return;
+                  setState(() {
+                    _dropoffId = picked.id;
+                    _dropoffName = picked.name;
+                  });
+                },
+                child: InputDecorator(
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(Icons.place_outlined),
+                    suffixIcon: Icon(Icons.unfold_more),
+                    hintText: 'Pick a drop-off spot',
+                  ),
+                  isEmpty: _dropoffName == null,
+                  child: Text(
+                    _dropoffName ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: tokens.space4),
+            // Payment breakdown card — sits directly above the submit button
+            // so the requester can't miss the "you owe food + fee at drop-off"
+            // message before committing.
+            _PaymentBreakdownCard(run: run),
+            SizedBox(height: tokens.space4),
+            FilledButton(
+              onPressed: _submitting
+                  ? null
+                  : () async {
+                      final order = _text.text.trim();
+                      if (order.isEmpty) {
+                        _snack('Add your order first.');
+                        return;
+                      }
+                      // PREPAY REMOVED: no up-front estimate — the runner
+                      // enters the exact receipt price later, so orders
+                      // submit with 0.
+                      // final cents = _parsePriceCents(_price.text);
+                      // if (cents == null || cents <= 0) {
+                      //   _snack('Add what your items cost (roughly).');
+                      //   return;
+                      // }
+                      // if (cents > 50000) {
+                      //   _snack(r'Price must be under $500.');
+                      //   return;
+                      // }
+                      if (_dropoffId == null) {
+                        _snack('Pick a drop-off spot.');
+                        return;
+                      }
+                      setState(() => _submitting = true);
+                      try {
+                        Navigator.of(context).pop();
+                        unawaited(HapticFeedback.selectionClick());
+                        await widget.onSubmit(order, _dropoffId!, 0);
+                      } finally {
+                        // widget may be gone after pop — guard before setState
+                        if (mounted) setState(() => _submitting = false);
+                      }
+                    },
+              child: _submitting
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Send request'),
+            ),
+          ],
+        ),
       ),
-    ),
     );
   }
 }

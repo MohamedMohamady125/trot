@@ -135,3 +135,40 @@ async def test_conversation_guards(client: httpx.AsyncClient) -> None:
     )
     assert resp.status_code == 422
     assert resp.json()["error"]["code"] == "CONTEXT_ID_REQUIRED"
+
+
+async def test_context_id_must_reference_a_real_entity(client: httpx.AsyncClient) -> None:
+    """QA #18: listing/tutoring conversations used to accept ANY uuid as
+    context_id. Now the entity must exist and its owner must be a party."""
+    alice = await make_user(client, "alice@campus.edu")
+    bob = await make_user(client, "bob@campus.edu")
+    carol = await make_user(client, "carol@campus.edu")
+    bob_id = await _user_id(client, bob)
+
+    # Bogus listing id → 404.
+    resp = await client.post(
+        "/api/v1/conversations",
+        json={"recipient_id": bob_id, "context_type": "listing", "context_id": str(uuid.uuid4())},
+        headers=alice,
+    )
+    assert resp.status_code == 404
+    assert resp.json()["error"]["code"] == "LISTING_NOT_FOUND"
+
+    # Real listing, but neither party is its seller → 403.
+    carols_listing = await _listing_id(client, carol)
+    resp = await client.post(
+        "/api/v1/conversations",
+        json={"recipient_id": bob_id, "context_type": "listing", "context_id": carols_listing},
+        headers=alice,
+    )
+    assert resp.status_code == 403
+    assert resp.json()["error"]["code"] == "NOT_LISTING_PARTY"
+
+    # Bogus tutoring offering → 404.
+    resp = await client.post(
+        "/api/v1/conversations",
+        json={"recipient_id": bob_id, "context_type": "tutoring", "context_id": str(uuid.uuid4())},
+        headers=alice,
+    )
+    assert resp.status_code == 404
+    assert resp.json()["error"]["code"] == "OFFERING_NOT_FOUND"

@@ -14,7 +14,17 @@ from app.core.errors import BusinessRuleError, ForbiddenError, NotFoundError
 from app.core.rate_limit import enforce_rate_limit
 from app.integrations.analytics.base import EVENT_MESSAGE_SENT
 from app.integrations.analytics.provider import get_analytics_provider
-from app.models import Conversation, ConversationParticipant, FoodSpot, Message, Run, RunOrder, User
+from app.models import (
+    Conversation,
+    ConversationParticipant,
+    FoodSpot,
+    Listing,
+    Message,
+    Run,
+    RunOrder,
+    TutorOffering,
+    User,
+)
 from app.models.enums import ConversationContext
 from app.repositories.chat_repo import NotificationRepository
 from app.repositories.conversation_repo import ConversationRepository
@@ -56,6 +66,16 @@ class MessagingService:
             await self._assert_run_order_party(
                 order_id=context_id, user_id=user.id, recipient_id=recipient_id
             )
+        elif context_type == ConversationContext.listing:
+            assert context_id is not None  # guarded above
+            await self._assert_listing_party(
+                listing_id=context_id, user_id=user.id, recipient_id=recipient_id
+            )
+        elif context_type == ConversationContext.tutoring:
+            assert context_id is not None  # guarded above
+            await self._assert_tutoring_party(
+                offering_id=context_id, user_id=user.id, recipient_id=recipient_id
+            )
 
         existing = await self._repo.find_between(
             context_type=context_type,
@@ -89,6 +109,30 @@ class MessagingService:
             raise ForbiddenError(
                 "Run chats are between the runner and the orderer only.",
                 code="NOT_RUN_PARTY",
+            )
+
+    async def _assert_listing_party(
+        self, *, listing_id: uuid.UUID, user_id: uuid.UUID, recipient_id: uuid.UUID
+    ) -> None:
+        """A listing conversation must reference a real listing, and its seller
+        must be one of the two parties (QA #18: any UUID used to be accepted)."""
+        listing = await self._session.get(Listing, listing_id)
+        if listing is None or listing.deleted_at is not None:
+            raise NotFoundError("Listing not found.", code="LISTING_NOT_FOUND")
+        if listing.seller_id not in (user_id, recipient_id):
+            raise ForbiddenError("Listing chats must include the seller.", code="NOT_LISTING_PARTY")
+
+    async def _assert_tutoring_party(
+        self, *, offering_id: uuid.UUID, user_id: uuid.UUID, recipient_id: uuid.UUID
+    ) -> None:
+        """A tutoring conversation must reference a real offering, and its tutor
+        must be one of the two parties (QA #18)."""
+        offering = await self._session.get(TutorOffering, offering_id)
+        if offering is None:
+            raise NotFoundError("Tutor offering not found.", code="OFFERING_NOT_FOUND")
+        if offering.tutor_id not in (user_id, recipient_id):
+            raise ForbiddenError(
+                "Tutoring chats must include the tutor.", code="NOT_TUTORING_PARTY"
             )
 
     async def get_run_context(

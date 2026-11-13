@@ -19,7 +19,11 @@ from app.core.errors import (
     ConflictError,
     UnauthenticatedError,
 )
-from app.core.rate_limit import enforce_rate_limit
+from app.core.rate_limit import (
+    assert_rate_limit,
+    enforce_rate_limit,
+    record_rate_limit_hit,
+)
 from app.core.security import (
     create_access_token,
     hash_opaque_token,
@@ -36,7 +40,13 @@ from app.repositories.user_repo import UserRepository
 log = structlog.get_logger()
 
 CODE_TTL_MINUTES = 10
-LOGIN_LIMIT = 5  # failed logins / window / account (spec §8)
+# Only FAILED logins consume these budgets (spec §8) — a successful login never
+# locks anyone out. Two windows: a tight one per IP+account (the real brute-force
+# gate) and a wider per-account backstop so spoofed/rotating IPs still can't
+# hammer one account, while a remote attacker needs 20 failures (not 5) to
+# inconvenience a victim.
+LOGIN_LIMIT = 5  # failed logins / window / IP+account
+LOGIN_ACCOUNT_LIMIT = 20  # failed logins / window / account (any IP)
 LOGIN_WINDOW_SECONDS = 15 * 60
 CODE_REQUEST_LIMIT = 3
 CODE_REQUEST_WINDOW_SECONDS = 15 * 60
@@ -160,12 +170,22 @@ class AuthService:
 
     # --- Login / tokens ---
 
-    async def login(self, *, email: str, password: str) -> tuple[str, str]:
-        await enforce_rate_limit(
-            f"login:{email.lower()}", limit=LOGIN_LIMIT, window_seconds=LOGIN_WINDOW_SECONDS
+    async def login(
+        self, *, email: str, password: str, client_ip: str | None = None
+    ) -> tuple[str, str]:
+        # Only failed attempts count (spec §8): check both windows first, record
+        # a hit only when the credentials are wrong. A user logging in many
+        # times (new device, reinstall) can never lock themselves out.
+        ip_key = f"login:{client_ip or 'unknown'}:{email.lower()}"
+        account_key = f"login:{email.lower()}"
+        await assert_rate_limit(ip_key, limit=LOGIN_LIMIT, window_seconds=LOGIN_WINDOW_SECONDS)
+        await assert_rate_limit(
+            account_key, limit=LOGIN_ACCOUNT_LIMIT, window_seconds=LOGIN_WINDOW_SECONDS
         )
         user = await self._repo.get_by_email(email.lower())
         if not user or not verify_password(password, user.password_hash):
+            await record_rate_limit_hit(ip_key, window_seconds=LOGIN_WINDOW_SECONDS)
+            await record_rate_limit_hit(account_key, window_seconds=LOGIN_WINDOW_SECONDS)
             raise UnauthenticatedError("Invalid email or password.", code="INVALID_CREDENTIALS")
         if user.email_verified_at is None:
             raise UnauthenticatedError("Email not verified.", code="EMAIL_NOT_VERIFIED")

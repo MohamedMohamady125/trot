@@ -324,3 +324,21 @@ async def test_display_name_changes_once_per_lifetime(client: httpx.AsyncClient)
     # Non-name fields still editable after the lock.
     bio = await client.patch("/api/v1/users/me", json={"bio": "still editable"}, headers=headers)
     assert bio.status_code == 200
+
+
+async def test_successful_logins_never_rate_limited(client: httpx.AsyncClient) -> None:
+    """QA #4: only FAILED attempts consume the login budget. A user signing in
+    repeatedly (new device, reinstall, multiple clients) must never lock
+    themselves out."""
+    await _register_and_verify(client)
+    for _ in range(8):  # well past the 5-failure window limit
+        resp = await client.post("/api/v1/auth/login", json={"email": EMAIL, "password": PASSWORD})
+        assert resp.status_code == 200
+    # A stray typo afterwards is a 401, not a lockout…
+    resp = await client.post(
+        "/api/v1/auth/login", json={"email": EMAIL, "password": "wrong-password!!"}
+    )
+    assert resp.status_code == 401
+    # …and the next correct login still works.
+    resp = await client.post("/api/v1/auth/login", json={"email": EMAIL, "password": PASSWORD})
+    assert resp.status_code == 200

@@ -1,6 +1,6 @@
 """Auth endpoints (spec §4.1 Auth)."""
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_current_user
@@ -64,9 +64,26 @@ async def check_email(
     return CheckEmailResponse(exists=await svc.email_exists(email=body.email))
 
 
+def _client_ip(request: Request) -> str | None:
+    """Best-effort caller IP for the login limiter: first X-Forwarded-For hop
+    (set by the Railway/hosting proxy) else the socket peer. Spoofable only
+    when the API is reached directly — the per-account backstop limit covers
+    that case."""
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        first = forwarded.split(",")[0].strip()
+        if first:
+            return first
+    return request.client.host if request.client else None
+
+
 @router.post("/login", response_model=TokenResponse)
-async def login(body: LoginRequest, svc: AuthService = Depends(_service)) -> TokenResponse:
-    access, refresh = await svc.login(email=body.email, password=body.password)
+async def login(
+    body: LoginRequest, request: Request, svc: AuthService = Depends(_service)
+) -> TokenResponse:
+    access, refresh = await svc.login(
+        email=body.email, password=body.password, client_ip=_client_ip(request)
+    )
     return TokenResponse(access_token=access, refresh_token=refresh)
 
 

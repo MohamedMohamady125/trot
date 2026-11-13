@@ -15,6 +15,8 @@ from app.core.errors import RateLimitedError
 class _Store(Protocol):
     async def incr_window(self, key: str, window_seconds: int) -> int: ...
 
+    async def get_window(self, key: str, window_seconds: int) -> int: ...
+
 
 class _RedisStore:
     def __init__(self, url: str) -> None:
@@ -27,6 +29,11 @@ class _RedisStore:
         pipe.expire(bucket, window_seconds)
         count, _ = await pipe.execute()
         return int(count)
+
+    async def get_window(self, key: str, window_seconds: int) -> int:
+        bucket = f"rl:{key}:{int(time.time()) // window_seconds}"
+        raw = await self._client.get(bucket)
+        return int(raw) if raw is not None else 0
 
 
 class _MemoryStore:
@@ -41,6 +48,11 @@ class _MemoryStore:
         count += 1
         self._counts[key] = (count, bucket_id)
         return count
+
+    async def get_window(self, key: str, window_seconds: int) -> int:
+        bucket_id = int(time.time()) // window_seconds
+        count, existing_bucket = self._counts.get(key, (0, bucket_id))
+        return count if existing_bucket == bucket_id else 0
 
 
 _store: _Store | None = None
@@ -65,3 +77,17 @@ async def enforce_rate_limit(key: str, *, limit: int, window_seconds: int) -> No
     count = await _get_store().incr_window(key, window_seconds)
     if count > limit:
         raise RateLimitedError(retry_after=window_seconds)
+
+
+async def assert_rate_limit(key: str, *, limit: int, window_seconds: int) -> None:
+    """Check-only variant: raise 429 when the window is already at `limit`,
+    WITHOUT counting this attempt. Pair with record_rate_limit_hit so only
+    failures consume the budget (spec §8: failed logins, not logins)."""
+    count = await _get_store().get_window(key, window_seconds)
+    if count >= limit:
+        raise RateLimitedError(retry_after=window_seconds)
+
+
+async def record_rate_limit_hit(key: str, *, window_seconds: int) -> None:
+    """Count one failure against the window checked by assert_rate_limit."""
+    await _get_store().incr_window(key, window_seconds)

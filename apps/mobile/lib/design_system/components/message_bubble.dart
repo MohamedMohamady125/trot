@@ -76,6 +76,9 @@ class MessageBubble extends StatelessWidget {
 
     return Semantics(
       label: failed ? 'Message failed to send. Tap to retry.' : null,
+      // Paradox of the Active User (UX audit G-3): long-press actions have
+      // zero visual affordance — at least assistive tech gets told.
+      hint: onLongPress != null ? 'Long press for options' : null,
       child: Column(
         crossAxisAlignment: isMine
             ? CrossAxisAlignment.end

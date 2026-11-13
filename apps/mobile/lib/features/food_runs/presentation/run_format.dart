@@ -85,7 +85,9 @@ String spotsLabel(RunResponse run) {
 /// Human label per run status.
 String runStatusLabel(RunStatus status) => switch (status) {
   RunStatus.open => 'Open',
-  RunStatus.locked => 'Locked',
+  // Mental model (UX audit D-2): "locked" is internal jargon — to a hungry
+  // requester it reads like an error. Say what it means.
+  RunStatus.locked => 'Not taking orders',
   RunStatus.atStore => 'At the store',
   RunStatus.delivering => 'Delivering',
   RunStatus.done => 'Done',

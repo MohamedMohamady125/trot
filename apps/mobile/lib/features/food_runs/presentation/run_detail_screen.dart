@@ -35,6 +35,7 @@ import 'package:flutter/services.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 // import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Run detail — one screen, three viewers (visitor / requester / runner),
@@ -229,8 +230,16 @@ class _RunDetailBody extends ConsumerWidget {
         (rawOrder.status == RunOrderStatus.cancelled ||
             rawOrder.status == RunOrderStatus.declined);
     final myOrder = orderIsDead ? null : rawOrder;
+    // Fitts (UX audit D-1): the one action a visitor came for must not sink
+    // below the fold — pin "Request a spot" to the thumb zone, like the
+    // sell flow and listing detail already do.
+    final visitorCanRequest =
+        !isRunner &&
+        myOrder == null &&
+        run.status == RunStatus.open &&
+        run.acceptedCount < run.spotsMax;
 
-    return ListView(
+    final list = ListView(
       padding: EdgeInsets.all(tokens.space4),
       children: [
         _RunHeaderCard(run: run),
@@ -268,6 +277,32 @@ class _RunDetailBody extends ConsumerWidget {
         SizedBox(height: tokens.space8),
       ],
     );
+    if (!visitorCanRequest) return list;
+    return Column(
+      children: [
+        Expanded(child: list),
+        SafeArea(
+          top: false,
+          minimum: EdgeInsets.fromLTRB(
+            tokens.space4,
+            tokens.space2,
+            tokens.space4,
+            tokens.space3,
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              icon: const Icon(Icons.add_shopping_cart_outlined),
+              label: const Text('Request a spot'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              onPressed: () => _showRequestSheet(context, controller),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   // ── Visitor ────────────────────────────────────────────────────────────
@@ -290,13 +325,9 @@ class _RunDetailBody extends ConsumerWidget {
         ),
         SizedBox(height: tokens.space3),
       ],
-      if (open && !full)
-        FilledButton.icon(
-          icon: const Icon(Icons.add_shopping_cart_outlined),
-          label: const Text('Request a spot'),
-          onPressed: () => _showRequestSheet(context, controller),
-        )
-      else
+      // The live CTA is pinned to the bottom bar (D-1); only the closed/full
+      // notice renders inline.
+      if (!open || full)
         Container(
           padding: EdgeInsets.all(tokens.space4),
           decoration: BoxDecoration(
@@ -365,6 +396,28 @@ class _RunDetailBody extends ConsumerWidget {
     final canRate = rateable && !alreadyRated;
     return [
       _MyOrderCard(order: order, feeCents: run.feeCents),
+      // Von Restorff / Serial Position (UX audit D-3): once the food is
+      // dropped, confirming receipt is THE action — it sits directly under
+      // the card whose banner says "Dropped off — confirm below", before
+      // the payment card and map.
+      if (order.status == RunOrderStatus.delivered) ...[
+        SizedBox(height: tokens.space3),
+        // Committed, irreversible confirmation — slide, don't tap (Uber-style
+        // slide-to-confirm; a mis-tap here releases the runner).
+        SlideToConfirm(
+          label: 'Slide to confirm received',
+          icon: Icons.check_rounded,
+          onConfirmed: () async {
+            final ok = await _act(
+              context,
+              () => controller.confirmReceived(order.id),
+              success: 'Enjoy! Order confirmed.',
+            );
+            // Gamified payoff — the transaction is complete (success-feedback).
+            if (ok && context.mounted) showConfettiBurst(context);
+          },
+        ),
+      ],
       SizedBox(height: tokens.space3),
       OutlinedButton.icon(
         icon: const Icon(Icons.chat_bubble_outline, size: 18),
@@ -395,24 +448,6 @@ class _RunDetailBody extends ConsumerWidget {
       if (run.runnerLocation != null) ...[
         SizedBox(height: tokens.space3),
         LiveMapCard(run: run),
-      ],
-      if (order.status == RunOrderStatus.delivered) ...[
-        SizedBox(height: tokens.space3),
-        // Committed, irreversible confirmation — slide, don't tap (Uber-style
-        // slide-to-confirm; a mis-tap here releases the runner).
-        SlideToConfirm(
-          label: 'Slide to confirm received',
-          icon: Icons.check_rounded,
-          onConfirmed: () async {
-            final ok = await _act(
-              context,
-              () => controller.confirmReceived(order.id),
-              success: 'Enjoy! Order confirmed.',
-            );
-            // Gamified payoff — the transaction is complete (success-feedback).
-            if (ok && context.mounted) showConfettiBurst(context);
-          },
-        ),
       ],
       if (order.status == RunOrderStatus.requested) ...[
         SizedBox(height: tokens.space3),
@@ -599,6 +634,19 @@ class _RunDetailBody extends ConsumerWidget {
               context,
               () => controller.updateStatus(RunStatus.locked),
               success: 'Requests closed — new orders are off.',
+            ),
+          ),
+        ] else if (run.status == RunStatus.locked) ...[
+          // Zeigarnik / error recovery (UX audit D-9): closing requests must
+          // have an undo until the runner actually starts shopping.
+          SizedBox(height: tokens.space2),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.lock_open_outlined, size: 18),
+            label: const Text('Reopen requests'),
+            onPressed: () => _act(
+              context,
+              () => controller.updateStatus(RunStatus.open),
+              success: 'Requests reopened.',
             ),
           ),
         ],
@@ -836,34 +884,56 @@ class _RunDetailBody extends ConsumerWidget {
     final text = TextEditingController(
       text: existing == null ? '' : (existing / 100).toStringAsFixed(2),
     );
+    // Never a silent failure on a money input (UX audit D-5): an invalid
+    // price must say so, not make Save a dead button.
+    String? priceError;
     final cents = await showDialog<int>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('Receipt price — ${order.requester.displayName}'),
-        content: TextField(
-          controller: text,
-          autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(
-            prefixText: r'$ ',
-            hintText: '0.00',
-            helperText: 'What their items cost on the receipt, incl. tax.',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final value = _parsePriceCents(text.text);
-              if (value == null || value > 50000) return;
-              Navigator.of(dialogContext).pop(value);
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: Text('Receipt price — ${order.requester.displayName}'),
+          content: TextField(
+            controller: text,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (_) {
+              if (priceError != null) {
+                setDialogState(() => priceError = null);
+              }
             },
-            child: const Text('Save'),
+            decoration: InputDecoration(
+              prefixText: r'$ ',
+              hintText: '0.00',
+              helperText: 'What their items cost on the receipt, incl. tax.',
+              errorText: priceError,
+            ),
           ),
-        ],
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final value = _parsePriceCents(text.text);
+                if (value == null) {
+                  setDialogState(
+                    () => priceError = 'Enter the receipt amount, e.g. 11.50',
+                  );
+                  return;
+                }
+                if (value > 50000) {
+                  setDialogState(
+                    () => priceError = r'Must be under $500.',
+                  );
+                  return;
+                }
+                Navigator.of(dialogContext).pop(value);
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
       ),
     );
     text.dispose();
@@ -1136,7 +1206,8 @@ class _LifecycleRail extends StatelessWidget {
 
   static const _steps = <(RunStatus, String)>[
     (RunStatus.open, 'OPEN'),
-    (RunStatus.locked, 'LOCKED'),
+    // "CLOSED" not "LOCKED" (UX audit D-2): lock jargon reads as an error.
+    (RunStatus.locked, 'CLOSED'),
     (RunStatus.atStore, 'AT STORE'),
     (RunStatus.delivering, 'DELIVERING'),
     (RunStatus.done, 'DONE'),
@@ -1350,9 +1421,11 @@ class _MyOrderCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Hero status banner — full-width colored strip across the top.
+          // Status banner — neutral surface; status color lives on the icon
+          // and title only (palette discipline, UX audit D-7; matches the
+          // countdown strip's pattern).
           Container(
-            color: statusColor.withValues(alpha: .15),
+            color: colors.surfaceContainerLow,
             padding: EdgeInsets.symmetric(
               horizontal: tokens.space4,
               vertical: tokens.space3,
@@ -1375,7 +1448,7 @@ class _MyOrderCard extends StatelessWidget {
                       Text(
                         copy,
                         style: context.text.bodySmall?.copyWith(
-                          color: statusColor.withValues(alpha: .85),
+                          color: colors.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -1934,10 +2007,11 @@ class _RunnerDashboard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 3px colored accent bar across the top of the card.
+            // 3px colored accent bar across the top of the card — the named
+            // token straight, no synthesized shade (palette discipline, D-8).
             Container(
               height: 3,
-              color: colors.primary.withValues(alpha: .70),
+              color: colors.primary,
             ),
             IntrinsicHeight(
               child: Row(
@@ -2722,11 +2796,23 @@ class _RequestSheet extends ConsumerStatefulWidget {
 }
 
 class _RequestSheetState extends ConsumerState<_RequestSheet> {
+  static const _kLastDropoffKey = 'last_dropoff_id';
+
   final _text = TextEditingController();
   final _price = TextEditingController();
   String? _dropoffId;
   String? _dropoffName;
   bool _submitting = false;
+  // Inline validation (UX audit D-4): snackbars render UNDER a modal sheet,
+  // so "Send appears to do nothing". Errors live on the fields instead.
+  String? _orderError;
+  String? _dropoffError;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_restoreLastDropoff());
+  }
 
   @override
   void dispose() {
@@ -2735,10 +2821,30 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
     super.dispose();
   }
 
-  void _snack(String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+  /// Tesler (UX audit D-6): students overwhelmingly deliver to the same
+  /// dorm — absorb the repeated choice. Preselect the remembered drop-off
+  /// when it's still in the catalog; the picker stays one tap away.
+  Future<void> _restoreLastDropoff() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final lastId = prefs.getString(_kLastDropoffKey);
+      if (lastId == null) return;
+      final spots = await ref.read(dropoffCatalogProvider.future);
+      DropoffLocationResponse? match;
+      for (final s in spots) {
+        if (s.id == lastId) {
+          match = s;
+          break;
+        }
+      }
+      if (match == null || !mounted || _dropoffId != null) return;
+      setState(() {
+        _dropoffId = match!.id;
+        _dropoffName = match.name;
+      });
+    } on Object {
+      // No preselect on a failed load — the picker still works normally.
+    }
   }
 
   @override
@@ -2809,8 +2915,14 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
               controller: _text,
               maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
+              onChanged: (_) {
+                if (_orderError != null) {
+                  setState(() => _orderError = null);
+                }
+              },
+              decoration: InputDecoration(
                 hintText: 'e.g. Medium iced latte, oat milk, no sugar',
+                errorText: _orderError,
               ),
             ),
             // PREPAY REMOVED: the estimate field existed to make prepay
@@ -2864,13 +2976,21 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
                   setState(() {
                     _dropoffId = picked.id;
                     _dropoffName = picked.name;
+                    _dropoffError = null;
                   });
+                  // Remember for next time (D-6).
+                  unawaited(
+                    SharedPreferences.getInstance().then(
+                      (p) => p.setString(_kLastDropoffKey, picked.id),
+                    ),
+                  );
                 },
                 child: InputDecorator(
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.place_outlined),
-                    suffixIcon: Icon(Icons.unfold_more),
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.place_outlined),
+                    suffixIcon: const Icon(Icons.unfold_more),
                     hintText: 'Pick a drop-off spot',
+                    errorText: _dropoffError,
                   ),
                   isEmpty: _dropoffName == null,
                   child: Text(
@@ -2893,7 +3013,9 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
                   : () async {
                       final order = _text.text.trim();
                       if (order.isEmpty) {
-                        _snack('Add your order first.');
+                        setState(
+                          () => _orderError = 'Add your order first.',
+                        );
                         return;
                       }
                       // PREPAY REMOVED: no up-front estimate — the runner
@@ -2909,7 +3031,9 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
                       //   return;
                       // }
                       if (_dropoffId == null) {
-                        _snack('Pick a drop-off spot.');
+                        setState(
+                          () => _dropoffError = 'Pick a drop-off spot.',
+                        );
                         return;
                       }
                       setState(() => _submitting = true);

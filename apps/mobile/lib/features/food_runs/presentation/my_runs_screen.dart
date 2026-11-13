@@ -149,7 +149,15 @@ class _MyRunsScreenState extends ConsumerState<MyRunsScreen> {
           status != RunOrderStatus.declined;
     }
 
-    final active = state.myRuns.where(isActive).toList();
+    // Serial position (UX audit M-2): runs you're RUNNING carry obligation —
+    // they outrank runs you merely joined; soonest departure first within.
+    final active = state.myRuns.where(isActive).toList()
+      ..sort((a, b) {
+        final aMine = (a.isMine ?? false) ? 0 : 1;
+        final bMine = (b.isMine ?? false) ? 0 : 1;
+        if (aMine != bMine) return aMine - bMine;
+        return a.leavingAt.compareTo(b.leavingAt);
+      });
     final past = state.myRuns.where((r) => !isActive(r)).toList();
     final shown = _filter == MyRunsFilter.active ? active : past;
     return [

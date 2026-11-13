@@ -48,8 +48,11 @@ class ListingDetailScreen extends ConsumerWidget {
             contextId: listing.id,
           );
       if (context.mounted) {
-        context.go(
-          '/chats/conversation/${convo.id}',
+        // /messages sits outside the flag-gated /chats branch (UX audit
+        // F-1): with Market on and Chats off, the old route silently
+        // bounced the buyer back to the runs feed.
+        await context.push(
+          '/messages/${convo.id}',
           extra: listing.seller.displayName,
         );
       }

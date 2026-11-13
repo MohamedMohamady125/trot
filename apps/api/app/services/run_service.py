@@ -84,7 +84,9 @@ LEAVING_AT_GRACE = timedelta(minutes=2)
 
 _LEGAL_TRANSITIONS: dict[RunStatus, set[RunStatus]] = {
     RunStatus.open: {RunStatus.locked, RunStatus.at_store},
-    RunStatus.locked: {RunStatus.at_store},
+    # locked → open: "Close requests" must have an undo (UX audit D-9) —
+    # a mis-tap is otherwise a one-way door toward the store.
+    RunStatus.locked: {RunStatus.open, RunStatus.at_store},
     RunStatus.at_store: {RunStatus.delivering},
     RunStatus.delivering: {RunStatus.done},
 }

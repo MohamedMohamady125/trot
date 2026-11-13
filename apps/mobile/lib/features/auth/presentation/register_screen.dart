@@ -395,10 +395,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                                 const TextSpan(text: '.'),
                               ],
                             ),
+                            // Palette discipline: onSurfaceVariant IS the
+                            // muted tier — no ad-hoc alpha mixes.
                             style: text.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant.withValues(
-                                alpha: 0.7,
-                              ),
+                              color: colors.onSurfaceVariant,
                               height: 1.4,
                             ),
                             textAlign: TextAlign.center,

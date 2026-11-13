@@ -45,13 +45,38 @@ class RunRow extends StatelessWidget {
     final paidCents = order == null
         ? null
         : (order.actualPriceCents ?? order.itemPriceCents);
-    final trailing = terminal
+    // Zeigarnik (UX audit R-1/M-1): your own stake in a run must be visible
+    // at a glance — the open "confirm received" and "rate" loops are what
+    // keep money and reputation flowing.
+    final myStatus = order?.status;
+    final needsReceive =
+        showStatus &&
+        myStatus == RunOrderStatus.delivered &&
+        run.status != RunStatus.cancelled &&
+        run.status != RunStatus.expired;
+    final awaitingRate =
+        terminal &&
+        run.status == RunStatus.done &&
+        order != null &&
+        order.ratedByMe == false &&
+        const {
+          RunOrderStatus.delivered,
+          RunOrderStatus.received,
+          RunOrderStatus.noShow,
+        }.contains(myStatus);
+    final trailing = awaitingRate
+        ? 'Rate'
+        : terminal
         ? (paidCents != null ? runFeeAmount(paidCents + run.feeCents) : null)
         : spotsLabel(run);
-    final accent = statusVisible
+    final accent = needsReceive
+        ? tokens.warning
+        : statusVisible
         ? runStatusColor(context, run.status)
         : _urgencyColor(context, run.leavingAt);
-    final metaLabel = statusVisible
+    final metaLabel = needsReceive
+        ? 'Confirm received'
+        : statusVisible
         ? runStatusLabel(run.status)
         : leavingLabel(run.leavingAt);
 
@@ -97,6 +122,25 @@ class RunRow extends StatelessWidget {
                         bottom: tokens.space2,
                         child: _MetaPill(label: metaLabel, accent: accent),
                       ),
+                      // Zeigarnik (R-1): a run you've joined must not look
+                      // like every other row in the live feed.
+                      if (!terminal &&
+                          !needsReceive &&
+                          (myStatus == RunOrderStatus.requested ||
+                              myStatus == RunOrderStatus.accepted ||
+                              myStatus == RunOrderStatus.delivered))
+                        Positioned(
+                          right: tokens.space2,
+                          bottom: tokens.space2,
+                          child: _MetaPill(
+                            label: myStatus == RunOrderStatus.requested
+                                ? 'Requested'
+                                : "You're in",
+                            accent: myStatus == RunOrderStatus.requested
+                                ? tokens.warning
+                                : tokens.success,
+                          ),
+                        ),
                     ],
                   ),
                 );
@@ -139,7 +183,14 @@ class RunRow extends StatelessWidget {
                     SizedBox(width: tokens.space2),
                     Text(
                       trailing,
-                      style: terminal
+                      style: awaitingRate
+                          // The one open loop on a finished run (Von
+                          // Restorff): accent it, don't gray it.
+                          ? context.text.labelLarge?.copyWith(
+                              color: colors.primary,
+                              fontWeight: FontWeight.w700,
+                            )
+                          : terminal
                           // Money reads as money — bold ink, not meta gray.
                           ? context.text.labelLarge?.copyWith(
                               color: colors.onSurface,
@@ -249,14 +300,8 @@ class _FeePill extends StatelessWidget {
   }
 }
 
-String spotsLabel(RunResponse run) {
-  final left = run.spotsMax - run.acceptedCount;
-  if (run.acceptedCount == 0) {
-    return run.spotsMax == 1 ? '1 spot open' : '${run.spotsMax} spots open';
-  }
-  if (left <= 0) return 'Full';
-  return '${run.acceptedCount} joined · $left left';
-}
+// Similarity (UX audit R-4): capacity copy comes from run_format.spotsLabel —
+// one vocabulary for feed rows and the detail header.
 
 Color _urgencyColor(BuildContext context, DateTime leavingAt) {
   final tokens = context.tokens;

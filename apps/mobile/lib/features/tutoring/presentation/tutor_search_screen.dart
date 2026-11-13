@@ -56,8 +56,11 @@ class _TutorSearchScreenState extends ConsumerState<TutorSearchScreen> {
             contextId: ranked.offering.id,
           );
       if (mounted) {
-        context.go(
-          '/chats/conversation/${convo.id}',
+        // /messages sits outside the flag-gated /chats branch (UX audit
+        // F-1): with Tutors on and Chats off, the old route silently
+        // bounced the student back to the runs feed.
+        await context.push(
+          '/messages/${convo.id}',
           extra: ranked.tutor.displayName,
         );
       }
@@ -313,8 +316,10 @@ class _RankedTutors extends ConsumerWidget {
               icon: Icons.school_outlined,
               title: 'No tutors for ${course.code} yet',
               body: 'Took this course? You could tutor it.',
+              // Never a dead end (F-2): go to the screen that actually
+              // lists you, not the profile.
               actionLabel: 'Offer to tutor',
-              onAction: () => context.go('/profile'),
+              onAction: () => context.push('/tutors/offerings'),
             )
           : ListView.builder(
               padding: EdgeInsets.symmetric(

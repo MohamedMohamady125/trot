@@ -1394,3 +1394,26 @@ async def test_leaving_now_run_stays_in_the_feed(client: httpx.AsyncClient) -> N
     run = await _create_run(client, runner, spot_id, leaving_at=datetime.now(UTC).isoformat())
     feed = (await client.get("/api/v1/runs", headers=viewer)).json()
     assert any(item["id"] == run["id"] for item in feed["items"])
+
+
+async def test_locked_run_can_reopen(client: httpx.AsyncClient) -> None:
+    """UX audit D-9: 'Close requests' needs an undo — locked → open is legal."""
+    runner = await make_user(client, "runner@campus.edu")
+    spot_id = await _make_spot()
+    run = await _create_run(client, runner, spot_id)
+    resp = await client.post(
+        f"/api/v1/runs/{run['id']}/status", json={"status": "locked"}, headers=runner
+    )
+    assert resp.json()["status"] == "locked"
+    resp = await client.post(
+        f"/api/v1/runs/{run['id']}/status", json={"status": "open"}, headers=runner
+    )
+    assert resp.json()["status"] == "open"
+    # Still one-way once shopping starts.
+    await client.post(
+        f"/api/v1/runs/{run['id']}/status", json={"status": "at_store"}, headers=runner
+    )
+    resp = await client.post(
+        f"/api/v1/runs/{run['id']}/status", json={"status": "open"}, headers=runner
+    )
+    assert resp.json()["error"]["code"] == "INVALID_TRANSITION"

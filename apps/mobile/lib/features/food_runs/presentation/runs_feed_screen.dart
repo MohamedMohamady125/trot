@@ -418,8 +418,12 @@ class _HeroRunCardState extends State<_HeroRunCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
+              // Prägnanz (UX audit R-3): once departure passes, "CLOSING IN
+              // — now" is a broken sentence; flip the eyebrow with it.
               child: Text(
-                'CLOSING IN',
+                run.leavingAt.toLocal().isBefore(DateTime.now())
+                    ? 'LEAVING'
+                    : 'CLOSING IN',
                 style: AppTextStyles.labelWide.copyWith(
                   color: Colors.white.withValues(alpha: .7),
                 ),
@@ -526,11 +530,9 @@ class _HeroRunCardState extends State<_HeroRunCard> {
                 ),
               ),
             ),
-            SizedBox(width: tokens.space2),
-            _HeroIconButton(
-              icon: Icons.chat_bubble_outline,
-              onTap: () => context.go('/runs/run/${run.id}'),
-            ),
+            // Occam (UX audit R-2): the chat-bubble icon promised messaging
+            // but opened the detail — a third target for one action. Gone;
+            // the CTA breathes full-width.
           ],
         ),
       ],
@@ -605,45 +607,13 @@ class _SpotsBar extends StatelessWidget {
 /// otherwise a clock time.
 String _liveClosingLabel(DateTime leavingAt) {
   final diff = leavingAt.toLocal().difference(DateTime.now());
-  if (diff.isNegative) return 'now';
+  if (diff.isNegative) return 'Now';
   if (diff.inMinutes < 60) {
     final m = diff.inMinutes;
     final s = diff.inSeconds % 60;
     return '$m:${s.toString().padLeft(2, '0')}';
   }
   return clockTime(leavingAt.toLocal());
-}
-
-class _HeroIconButton extends StatelessWidget {
-  const _HeroIconButton({required this.icon, required this.onTap});
-
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'View run details',
-      child: Tooltip(
-        message: 'View run details',
-        child: Material(
-          color: Colors.white.withValues(alpha: .16),
-          shape: const StadiumBorder(),
-          child: InkWell(
-            onTap: onTap,
-            splashColor: Colors.white.withValues(alpha: .3),
-            customBorder: const StadiumBorder(),
-            child: SizedBox(
-              width: 52,
-              height: 52,
-              child: Icon(icon, color: Colors.white, size: 20),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Skeleton list matching the new hero + row geometry.

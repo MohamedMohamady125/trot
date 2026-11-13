@@ -62,8 +62,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       appBar: AppBar(
         title: const Text('Notifications'),
         actions: [
+          // A dead affordance teaches people to stop reading controls (UX
+          // audit N-1): disabled when there's nothing unread.
           TextButton(
-            onPressed: () => controller.markAllRead().ignore(),
+            onPressed: state.items.any((n) => n.readAt == null)
+                ? () => controller.markAllRead().ignore()
+                : null,
             child: const Text('Mark all read'),
           ),
         ],
@@ -89,7 +93,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 : const EmptyState(
                     icon: Icons.notifications_none,
                     title: "You're all caught up",
-                    body: 'New messages and mentions will land here.',
+                    // Mental model (N-2): order updates are the real traffic.
+                    body: 'Order updates and messages will land here.',
                   ))
           : RefreshIndicator(
               onRefresh: controller.refresh,

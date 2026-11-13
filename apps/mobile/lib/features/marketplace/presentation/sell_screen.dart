@@ -66,7 +66,10 @@ class _SellScreenState extends ConsumerState<SellScreen> {
   }
 
   int? _parsePriceCents(String raw) {
-    final value = double.tryParse(raw.trim().replaceFirst(r'$', ''));
+    // Postel (UX audit F-5): accept "$1,200.50 " and friends — strip
+    // currency noise before parsing instead of blaming the user.
+    final cleaned = raw.replaceAll(RegExp(r'[$,\s]'), '');
+    final value = double.tryParse(cleaned);
     if (value == null || value < 0) return null;
     return (value * 100).round();
   }
@@ -258,10 +261,9 @@ class _SellScreenState extends ConsumerState<SellScreen> {
                         Text(
                           'Listings expire after 90 days. '
                           'You can renew anytime.',
+                          // Palette discipline: no ad-hoc alpha mixes.
                           style: context.text.bodySmall?.copyWith(
-                            color: context.colors.onSurfaceVariant.withValues(
-                              alpha: .8,
-                            ),
+                            color: context.colors.onSurfaceVariant,
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -570,9 +572,9 @@ class _PhotoUploadArea extends StatelessWidget {
         ),
         Padding(
           padding: EdgeInsets.only(top: tokens.space2),
+          // Mental model (F-3): users don't speak S3 — say what they'll see.
           child: Text(
-            'Photos upload via signed URL to S3. '
-            'Pending moderation review.',
+            'Photos appear after a quick review.',
             style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
           ),
         ),

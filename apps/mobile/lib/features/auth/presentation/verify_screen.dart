@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:campusconnect/core/error/api_error.dart';
 import 'package:campusconnect/design_system/material.dart';
 import 'package:campusconnect/design_system/theme/app_tokens.dart';
 import 'package:campusconnect/features/auth/data/auth_repository.dart';
 import 'package:campusconnect/features/auth/presentation/auth_controller.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// Email verification: 6-digit code (spec §3 VerificationCode, 10-min expiry).
 /// After a correct code the user is logged in immediately — no separate login
@@ -25,10 +29,29 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
   final _code = TextEditingController();
   bool _submitting = false;
 
+  // Resend cooldown (UX audit A-2, Doherty): hammering "Resend" only walks
+  // the user into the server rate limit — pace it client-side instead.
+  static const _resendCooldown = 30;
+  int _cooldown = 0;
+  Timer? _cooldownTimer;
+
   @override
   void dispose() {
+    _cooldownTimer?.cancel();
     _code.dispose();
     super.dispose();
+  }
+
+  String get _cooldownLabel => _cooldown.toString().padLeft(2, '0');
+
+  void _startCooldown() {
+    _cooldownTimer?.cancel();
+    setState(() => _cooldown = _resendCooldown);
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return t.cancel();
+      setState(() => _cooldown -= 1);
+      if (_cooldown <= 0) t.cancel();
+    });
   }
 
   void _toast(String message) => ScaffoldMessenger.of(
@@ -60,6 +83,7 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
   }
 
   Future<void> _resend() async {
+    _startCooldown();
     try {
       await ref.read(authRepositoryProvider).resendCode(email: widget.email);
       if (!mounted) return;
@@ -102,6 +126,10 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
                         maxLength: 6,
                         textAlign: TextAlign.center,
                         autofillHints: const [AutofillHints.oneTimeCode],
+                        // Postel (A-3): a pasted "123 456" normalizes itself.
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
                         decoration: const InputDecoration(
                           labelText: 'Verification code',
                           counterText: '',
@@ -112,6 +140,13 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
                               value.length == 6 && int.tryParse(value) != null;
                           if (!valid) return 'Enter the 6-digit code';
                           return null;
+                        },
+                        // Flow (A-3): the 6th digit IS the submit — the
+                        // button stays as a fallback.
+                        onChanged: (v) {
+                          if (v.trim().length == 6 && !_submitting) {
+                            unawaited(_submit());
+                          }
                         },
                         onFieldSubmitted: (_) => _submitting ? null : _submit(),
                       ),
@@ -129,8 +164,22 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
                       ),
                       SizedBox(height: tokens.space3),
                       TextButton(
-                        onPressed: _submitting ? null : _resend,
-                        child: const Text('Resend code'),
+                        onPressed: _submitting || _cooldown > 0
+                            ? null
+                            : _resend,
+                        child: Text(
+                          _cooldown > 0
+                              ? 'Resend in 0:$_cooldownLabel'
+                              : 'Resend code',
+                        ),
+                      ),
+                      // Never a dead end (A-1): this route replaces the whole
+                      // stack, so a typo'd email needs an explicit way back.
+                      TextButton(
+                        onPressed: _submitting
+                            ? null
+                            : () => context.go('/register'),
+                        child: const Text('Wrong email? Go back'),
                       ),
                     ],
                   ),

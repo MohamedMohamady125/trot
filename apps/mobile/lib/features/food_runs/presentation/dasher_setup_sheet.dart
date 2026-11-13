@@ -393,40 +393,45 @@ class _HandleStep extends StatelessWidget {
           runSpacing: tokens.space2,
           children: [
             for (final t in kSelectablePaymentTypes)
-              Pressable(
-                onTap: () => onTypeChanged(t),
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: tokens.space3,
-                    vertical: tokens.space2,
-                  ),
-                  decoration: ShapeDecoration(
-                    color: t == type ? colors.primary : colors.surface,
-                    shape: StadiumBorder(
-                      side: t == type
-                          ? BorderSide.none
-                          : BorderSide(color: colors.outlineVariant),
+              // Semantics parity with every other pill (UX audit C-2).
+              Semantics(
+                button: true,
+                selected: t == type,
+                child: Pressable(
+                  onTap: () => onTypeChanged(t),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: tokens.space3,
+                      vertical: tokens.space2,
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        t.icon,
-                        size: 16,
-                        color: t == type ? Colors.white : colors.onSurface,
+                    decoration: ShapeDecoration(
+                      color: t == type ? colors.primary : colors.surface,
+                      shape: StadiumBorder(
+                        side: t == type
+                            ? BorderSide.none
+                            : BorderSide(color: colors.outlineVariant),
                       ),
-                      SizedBox(width: tokens.space1),
-                      Text(
-                        t.label,
-                        style: context.text.labelMedium?.copyWith(
-                          fontWeight: t == type
-                              ? FontWeight.w700
-                              : FontWeight.w600,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          t.icon,
+                          size: 16,
                           color: t == type ? Colors.white : colors.onSurface,
                         ),
-                      ),
-                    ],
+                        SizedBox(width: tokens.space1),
+                        Text(
+                          t.label,
+                          style: context.text.labelMedium?.copyWith(
+                            fontWeight: t == type
+                                ? FontWeight.w700
+                                : FontWeight.w600,
+                            color: t == type ? Colors.white : colors.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

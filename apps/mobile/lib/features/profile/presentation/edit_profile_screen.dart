@@ -106,19 +106,24 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       suffixIcon: Icon(Icons.lock_outline, size: 20),
                     ),
                   ),
-                  SizedBox(height: tokens.space6),
-                  FilledButton(
-                    onPressed: (_saving || nameLocked) ? null : _save,
-                    child: _saving
-                        ? SizedBox.square(
-                            dimension: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: colors.onPrimary,
-                            ),
-                          )
-                        : const Text('Save changes'),
-                  ),
+                  // A primary button that can never work reads as broken
+                  // (UX audit S-2): when the name is locked there's nothing
+                  // to save — the helper text already explains the lock.
+                  if (!nameLocked) ...[
+                    SizedBox(height: tokens.space6),
+                    FilledButton(
+                      onPressed: _saving ? null : _save,
+                      child: _saving
+                          ? SizedBox.square(
+                              dimension: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: colors.onPrimary,
+                              ),
+                            )
+                          : const Text('Save changes'),
+                    ),
+                  ],
                 ],
               ),
             ),

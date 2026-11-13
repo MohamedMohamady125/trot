@@ -3,6 +3,7 @@ import 'package:campusconnect/core/error/api_error.dart';
 import 'package:campusconnect/core/validation.dart';
 import 'package:campusconnect/design_system/components/trot_mark.dart';
 import 'package:campusconnect/design_system/material.dart';
+import 'package:campusconnect/design_system/theme/app_colors.dart';
 import 'package:campusconnect/design_system/theme/app_text_styles.dart';
 import 'package:campusconnect/design_system/theme/app_tokens.dart';
 import 'package:campusconnect/features/auth/data/auth_repository.dart';
@@ -178,15 +179,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                               color: colors.onSurfaceVariant,
                               size: 20,
                             ),
+                            // Similarity (UX audit A-5): "requirement met"
+                            // is AppColors.success everywhere, incl. the
+                            // register checklist — same meaning, one color.
                             suffixIcon: (_emailKnown ?? false)
-                                ? Icon(
+                                ? const Icon(
                                     Icons.check_circle_outline,
-                                    color: colors.onPrimaryContainer,
+                                    color: AppColors.success,
                                     size: 20,
                                   )
                                 : null,
+                            // Never a dead end (A-4): state the fix, not
+                            // just the problem.
                             helperText: _emailKnown == false
-                                ? 'No account found for this email.'
+                                ? 'No account found. New here? Create one '
+                                      'below.'
                                 : null,
                             helperStyle: _emailKnown == false
                                 ? text.bodySmall?.copyWith(

@@ -2,6 +2,7 @@ import 'package:campusconnect/core/analytics/analytics_service.dart';
 import 'package:campusconnect/core/flags/flags_provider.dart';
 import 'package:campusconnect/core/push/push_service.dart';
 import 'package:campusconnect/design_system/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:campusconnect/features/admin/presentation/behavior_insights_screen.dart';
 import 'package:campusconnect/features/admin/presentation/broadcast_screen.dart';
 import 'package:campusconnect/features/auth/presentation/auth_controller.dart';
@@ -297,7 +298,25 @@ class _AppShell extends ConsumerWidget {
   /// Builds the visible tabs from the enabled flags. Branch order is
   /// fixed (runs=0, market=1, tutors=2, chats=3, profile=4, my-runs=5);
   /// visibility is flag-driven so hidden tabs return with a DB row flip.
-  static List<_TabSpec> _tabs(Set<String> flags) => [
+  ///
+  /// Hick/Miller tripwire (UX audit S-1): Material 3 bottom nav tops out at
+  /// 5 destinations — labels truncate beyond that on small phones. The
+  /// all-flags combo yields 6 today, so BEFORE enabling market+tutors+chats
+  /// together in prod, fold My Runs into the Runs screen or under Profile.
+  /// (Debug builds print a warning instead of asserting: the 6-tab state is
+  /// a known, flag-gated TODO, not a programming error.)
+  static List<_TabSpec> _tabs(Set<String> flags) {
+    final tabs = _tabSpecs(flags);
+    if (kDebugMode && tabs.length > 5) {
+      debugPrint(
+        'UX S-1: ${tabs.length} bottom-nav tabs — restructure before '
+        'shipping this flag combo (Material 3 caps at 5).',
+      );
+    }
+    return tabs;
+  }
+
+  static List<_TabSpec> _tabSpecs(Set<String> flags) => [
     const _TabSpec(
       branchIndex: 0,
       destination: NavigationDestination(

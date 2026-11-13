@@ -54,6 +54,9 @@ class _CreateRunScreenState extends ConsumerState<CreateRunScreen> {
   // Until then, display shows "Now" and the value refreshes from DateTime.now()
   // at submit time so the departure is never stale.
   bool _leavingPicked = false;
+  // Which quick chip is active — drives the chips' selected state (UX audit
+  // C-1: they looked like the fee/spots pills but never acknowledged a tap).
+  Duration? _quickOffset = Duration.zero;
   bool _hasPaymentMethod = false;
   // Saved rails power the pay-on-handoff picker (non-prepay runs): cash is
   // always offered; each saved method adds a pill. Multi-select — the runner
@@ -217,6 +220,7 @@ class _CreateRunScreenState extends ConsumerState<CreateRunScreen> {
       _leavingAt = DateTime.now().add(offset);
       // "Now" chip resets to dynamic display; any other chip locks the time.
       _leavingPicked = offset != Duration.zero;
+      _quickOffset = offset;
     });
   }
 
@@ -263,6 +267,7 @@ class _CreateRunScreenState extends ConsumerState<CreateRunScreen> {
     setState(() {
       _leavingAt = when;
       _leavingPicked = true;
+      _quickOffset = null; // an exact pick belongs to no quick chip
     });
   }
 
@@ -386,8 +391,9 @@ class _CreateRunScreenState extends ConsumerState<CreateRunScreen> {
                           ('+30 min', Duration(minutes: 30)),
                           ('+1 hr', Duration(hours: 1)),
                         ])
-                          _TimePill(
+                          _ChoicePill(
                             label: label,
+                            selected: _quickOffset == offset,
                             onTap: () => _quickLeaving(offset),
                           ),
                       ],
@@ -613,48 +619,9 @@ class _SelectedSpotCard extends StatelessWidget {
   }
 }
 
-/// Quick departure-offset pill — same custom stadium pill as the feed
-/// filters (stock chips clip their labels at this size).
-class _TimePill extends StatelessWidget {
-  const _TimePill({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = context.colors;
-    return Semantics(
-      button: true,
-      child: Pressable(
-        onTap: onTap,
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: tokens.space4,
-            vertical: tokens.space2 + 2,
-          ),
-          decoration: ShapeDecoration(
-            color: colors.surface,
-            shape: StadiumBorder(
-              side: BorderSide(color: colors.outlineVariant),
-            ),
-          ),
-          child: Text(
-            label,
-            maxLines: 1,
-            softWrap: false,
-            style: context.text.labelMedium?.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: colors.onSurface,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
+// _TimePill retired (UX audit C-1): the quick departure chips now render
+// through _ChoicePill so selection state and semantics match the fee/spots
+// pills — one pill language.
 
 // -- Eyebrow micro-label (Fifty Free: Inter 11/w700, ls 1, UPPERCASE) --
 class _SectionLabel extends StatelessWidget {

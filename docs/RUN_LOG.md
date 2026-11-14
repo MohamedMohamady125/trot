@@ -341,3 +341,32 @@ FRONTING/COMING BACK) → slide-to-receive → wrap up → two-way 5★ ratings
 (counts tick, CTAs flip to Rated) → report filed from the sheet and
 verified in the reports table. FOUND+FIXED: feed hid 'leaving now' runs
 (leaving_at > now filter) — now visible until hard expiry (e6-ish commit).
+
+### 2026-11-13 — Laws-of-UX pass across every screen (b494cf8)
+Audited all screens (incl. flag-hidden marketplace/tutors/chats) against the
+30 lawsofux.com laws → 33 findings, 28 implemented, 5 deferred with reasons
+(full law→change map in docs/ux/laws-of-ux.md):
+- Auth: verify screen auto-submits 6th digit, digits-only paste, 30s resend
+  cooldown, "Wrong email? Go back" exit; login helper copy + success-green
+  parity with register.
+- Feed: Requested/You're in pills on joined runs; fake hero chat icon
+  removed; LEAVING/Now eyebrow; one capacity vocabulary (spotsLabel).
+- Run detail: visitor CTA pinned in thumb zone; LOCKED→"CLOSED / Not taking
+  orders"; slide-to-confirm under the order card; request-sheet errors inline
+  on fields (were snackbars under the modal); receipt dialog validates price;
+  last dropoff remembered (SharedPreferences); "Reopen requests" undo with a
+  NEW backend locked→open transition + test.
+- Create run: quick-time pills show selection; dasher pills get semantics.
+- History: owned-runs-first sort; Confirm received/Rate nudges.
+- Notifications: Mark-all-read disabled when none unread; runs-first empty copy.
+- Flag bugs: message seller/tutor now routes /messages/{id} (no silent bounce
+  when Chats off); tutors empty state → /tutors/offerings.
+- Palette discipline: alpha-mixes removed (register/sell/dasher/status banner).
+- 5-tab tripwire demoted from assert to kDebugMode warning (all-flags nav
+  would legitimately hit 6 — product decision documented, not forced).
+Verification: flutter analyze 0 issues; 78/78 widget tests; ruff+mypy clean;
+tests/test_runs.py 33/33 (incl. new test_locked_run_can_reopen).
+Release: version bumped 1.1.0+22 (4c77d27); AAB rebuilt from b494cf8+bump.
+iOS IPA still blocked: zero signing identities in keychain — needs Xcode
+account sign-in (mohamed.mohamady125@icloud.com, team 98N7SL6GNW) or the
+App Store Connect Issuer ID for AuthKey_2URUC92UDW.p8.

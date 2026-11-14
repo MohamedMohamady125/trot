@@ -370,3 +370,16 @@ Release: version bumped 1.1.0+22 (4c77d27); AAB rebuilt from b494cf8+bump.
 iOS IPA still blocked: zero signing identities in keychain — needs Xcode
 account sign-in (mohamed.mohamady125@icloud.com, team 98N7SL6GNW) or the
 App Store Connect Issuer ID for AuthKey_2URUC92UDW.p8.
+
+### 2026-11-13 — v1.1.0 (build 22) shipped to stores + prod API deployed
+- Pushed 18 local commits to origin (e5b3429..ac2e742). Railway does NOT
+  auto-deploy on push — deployed manually (railway up apps/api
+  --path-as-root --service campusconnect-api --ci). Verified live:
+  /api/v1/health/ready ok, login+feed smoke pass, chat messages carry
+  sender_name (required by the 1.1.0 client).
+- AAB: build/app/outputs/bundle/release/app-release.aab (50.1MB, 1.1.0+22).
+- IPA: build/ios/ipa/campusconnect.ipa (24.5MB, 1.1.0 build 22,
+  edu.campus.campusconnect). Repo AuthKey_2URUC92UDW.p8 is REVOKED (401);
+  signed via ~/Downloads/AuthKey_8CY99K5V52.p8 + issuer
+  0b94ef94-300e-4b88-80a9-0b747a773da0 with xcodebuild
+  -allowProvisioningUpdates -authenticationKey{Path,ID,IssuerID}.

@@ -215,17 +215,20 @@ async def send_welcome_email(session: AsyncSession, *, user: User) -> None:
     highest attention (verification emails see ~68% opens)."""
     body = (
         f"Hey {user.display_name.split(' ')[0]},\n\n"
-        "Your campus email is verified. Trot in 15 seconds:\n\n"
-        '1. Someone posts a run: "Chick-fil-A, leaving at 6".\n'
-        "2. You add your order and a drop-off spot.\n"
-        "3. They bring it back. You pay them directly, plus their small fee.\n\n"
-        "Heading out yourself? Post the run and keep the fees."
+        "Your campus email is verified — you're in.\n\n"
+        "Trot is four things, all with verified classmates:\n\n"
+        "- Marketplace: buy and sell textbooks, furniture, tickets.\n"
+        "- Tutors: find a classmate who aced your course.\n"
+        "- Chats: join your major, dorm, and club groups.\n"
+        "- Food runs: split a trip to an on-campus spot.\n\n"
+        "One account, one reputation across all of it. "
+        "Open the app and look around."
     )
     await send_program_email(
         session,
         user=user,
         kind=KIND_WELCOME,
-        subject="You're in! Here's how Trot works",
+        subject="You're in — here's what Trot does",
         body=body,
     )
 

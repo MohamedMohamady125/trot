@@ -48,7 +48,7 @@ async def test_welcome_email_sent_after_verify(client: httpx.AsyncClient) -> Non
     await make_user(client, "newbie@campus.edu")
     welcomes = _mail(provider.sent[start:], to="newbie@campus.edu", subject_part="You're in")
     assert len(welcomes) == 1
-    assert "Trot in 15 seconds" in welcomes[0]["body"]
+    assert "four things" in welcomes[0]["body"]
 
 
 async def test_order_lifecycle_emails(client: httpx.AsyncClient) -> None:

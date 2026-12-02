@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trot — Campus Food Runs</title>
+  <meta name="description" content="Your classmates are already heading to Chick-fil-A. Join a run for $1.50 — or post your own and earn cash between classes. Verified GCU students only." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --coral: #E8614D;
+      --coral-text: #B84035; /* darker coral — 5.5:1 on white, passes WCAG AA */
+      --charcoal: #1C1B19;
+      --cream: #F5EED8;
+      --gray: #6B6B6B;
+      --light: #F8F8F8;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #fff;
+      color: var(--charcoal);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* NAV */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 40px;
+      border-bottom: 1px solid #EBEBEB;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--charcoal);
+    }
+    .nav-logo-mark {
+      width: 36px;
+      height: 36px;
+      background: var(--coral-text); /* #B84035 — 5.5:1 with white */
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+      letter-spacing: -1px;
+    }
+    .nav-logo-text {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    nav a.nav-link {
+      font-size: 15px;
+      color: var(--gray);
+      text-decoration: none;
+    }
+    nav a.nav-link:hover { color: var(--charcoal); }
+
+    /* HERO */
+    .hero {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 100px 24px 80px;
+      text-align: center;
+    }
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--coral-text);
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(40px, 7vw, 72px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+    }
+    .hero h1 span { color: var(--coral-text); }
+    .hero p {
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--gray);
+      max-width: 520px;
+      margin: 0 auto 40px;
+    }
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--coral-text); /* #B84035 — 5.5:1 with white */
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 100px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-ghost {
+      border: 1.5px solid #D8D8D8;
+      color: var(--charcoal);
+      padding: 14px 28px;
+      border-radius: 100px;
+      font-size: 16px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: border-color 0.15s;
+    }
+    .btn-ghost:hover { border-color: var(--charcoal); }
+
+    /* HOW IT WORKS */
+    .section {
+      padding: 80px 24px;
+    }
+    .section-inner {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .section-label {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--coral-text);
+      margin-bottom: 12px;
+    }
+    .section h2 {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      margin-bottom: 56px;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 40px;
+    }
+    .step-num {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--coral-text);
+      margin-bottom: 12px;
+    }
+    .step h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.3px;
+    }
+    .step p {
+      font-size: 15px;
+      color: var(--gray);
+      line-height: 1.6;
+    }
+
+    /* SPLIT */
+    .split {
+      background: var(--light);
+      padding: 80px 24px;
+    }
+    .split-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: start;
+    }
+    @media (max-width: 640px) {
+      .split-inner { grid-template-columns: 1fr; gap: 48px; }
+      nav { padding: 16px 20px; }
+    }
+    .split-col h3 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 16px;
+    }
+    .split-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .split-col ul li {
+      font-size: 15px;
+      color: var(--gray);
+      line-height: 1.5;
+      padding-left: 20px;
+      position: relative;
+    }
+    .split-col ul li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--coral-text);
+      font-weight: 700;
+    }
+
+    /* TRUST */
+    .trust {
+      padding: 80px 24px;
+      text-align: center;
+    }
+    .trust-inner { max-width: 640px; margin: 0 auto; }
+    .trust h2 {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      margin-bottom: 16px;
+    }
+    .trust p {
+      font-size: 17px;
+      color: var(--gray);
+      line-height: 1.6;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid #EBEBEB;
+      padding: 32px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    footer p { font-size: 13px; color: var(--gray); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a {
+      font-size: 13px;
+      color: var(--gray);
+      text-decoration: none;
+    }
+    .footer-links a:hover { color: var(--charcoal); }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="/">
+      <div class="nav-logo-mark">T</div>
+      <span class="nav-logo-text">Trot</span>
+    </a>
+    <a class="nav-link" href="/support">Support</a>
+  </nav>
+
+  <section class="hero">
+    <span class="hero-eyebrow">GCU Campus Food Runs</span>
+    <h1>Your classmates<br>are already <span>going.</span></h1>
+    <p>Join a run to Chick-fil-A, Panda Express, or Subway for $1–2 — or post your own run and earn cash between classes.</p>
+    <div class="cta-row">
+      <a class="btn-primary" href="https://apps.apple.com/app/trot" target="_blank">Download on the App Store</a>
+      <a class="btn-ghost" href="/support">Support</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-inner">
+      <p class="section-label">How it works</p>
+      <h2>Food in four taps.</h2>
+      <div class="steps">
+        <div class="step">
+          <p class="step-num">01</p>
+          <h3>See who's going</h3>
+          <p>Open Trot and browse live runs to on-campus spots happening right now.</p>
+        </div>
+        <div class="step">
+          <p class="step-num">02</p>
+          <h3>Request a spot</h3>
+          <p>Tap a run and claim a spot. Your runner sees your order details instantly.</p>
+        </div>
+        <div class="step">
+          <p class="step-num">03</p>
+          <h3>They pick it up</h3>
+          <p>Your runner grabs your food on their way back. No wait. No detour.</p>
+        </div>
+        <div class="step">
+          <p class="step-num">04</p>
+          <h3>Pay at handoff</h3>
+          <p>Hand over $1–2 at pickup via Venmo or Zelle. Rate your runner and done.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="split">
+    <div class="split-inner">
+      <div class="split-col">
+        <h3>Getting food</h3>
+        <ul>
+          <li>On-campus spots only — Chick-fil-A, Panda Express, Subway, and more</li>
+          <li>Real face photos and star ratings on every runner</li>
+          <li>$1–2 fee paid directly at handoff, no app payment required</li>
+          <li>Live status from departure to delivery</li>
+        </ul>
+      </div>
+      <div class="split-col">
+        <h3>Earning as a runner</h3>
+        <ul>
+          <li>Post a run before you leave — takes 30 seconds</li>
+          <li>Accept orders on the way and collect fees at handoff</li>
+          <li>Most runners earn $4–10 per trip without going out of their way</li>
+          <li>Build your reputation with a 5-star rating</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <section class="trust">
+    <div class="trust-inner">
+      <h2>Verified students only.</h2>
+      <p>Your .edu email is the only way in. Every account is a real GCU student — no strangers, no anonymous pickups.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 Trot</p>
+    <div class="footer-links">
+      <a href="/support">Support</a>
+      <a href="mailto:support@trot.website">Contact</a>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delete Your Account — Trot</title>
+  <meta name="description" content="How to delete your Trot account and what data is removed." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --coral-text: #B84035;
+      --charcoal: #1C1B19;
+      --gray: #6B6B6B;
+      --light: #F8F8F8;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #fff;
+      color: var(--charcoal);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 40px;
+      border-bottom: 1px solid #EBEBEB;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--charcoal);
+    }
+    .nav-logo-mark {
+      width: 36px;
+      height: 36px;
+      background: var(--coral-text);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+    }
+    .nav-logo-text { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+
+    .page {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 72px 24px 100px;
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--coral-text);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      margin-bottom: 8px;
+    }
+
+    .updated {
+      font-size: 14px;
+      color: var(--gray);
+      margin-bottom: 48px;
+    }
+
+    h2 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      margin-top: 40px;
+      margin-bottom: 12px;
+    }
+
+    p, li {
+      font-size: 16px;
+      color: var(--gray);
+      line-height: 1.7;
+    }
+
+    ol, ul {
+      padding-left: 20px;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    a { color: var(--coral-text); }
+
+    .steps {
+      background: var(--light);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-top: 16px;
+    }
+    .steps ol { margin-top: 0; }
+
+    footer {
+      border-top: 1px solid #EBEBEB;
+      padding: 32px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    footer p { font-size: 13px; color: var(--gray); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-size: 13px; color: var(--gray); text-decoration: none; }
+    .footer-links a:hover { color: var(--charcoal); }
+
+    @media (max-width: 640px) {
+      nav { padding: 16px 20px; }
+      footer { padding: 24px 20px; }
+      .steps { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="/">
+      <div class="nav-logo-mark">T</div>
+      <span class="nav-logo-text">Trot</span>
+    </a>
+  </nav>
+
+  <div class="page">
+    <p class="eyebrow">Account</p>
+    <h1>Delete Your Account</h1>
+    <p class="updated">Last updated: October 17, 2026</p>
+
+    <p>This page explains how to delete your account and associated data from <strong>Trot</strong>, the campus food-run mobile application developed and operated by <strong>Mohamed Mohamady</strong> (contact: <a href="mailto:support@trot.website">support@trot.website</a>). You can delete your account directly in the app, or request deletion by email if you can no longer sign in.</p>
+
+    <h2>Delete your account in the app</h2>
+    <div class="steps">
+      <ol>
+        <li>Open the Trot app and sign in.</li>
+        <li>Go to the <strong>Profile</strong> tab.</li>
+        <li>Tap <strong>Security</strong>.</li>
+        <li>Tap <strong>Delete account</strong> and confirm with your password.</li>
+      </ol>
+    </div>
+    <p>Deletion is immediate and permanent. Once confirmed, your account is deactivated and cannot be recovered.</p>
+
+    <h2>Request deletion by email</h2>
+    <p>If you can't sign in to the app, email us from the address on your Trot account at <a href="mailto:support@trot.website?subject=Account%20deletion%20request">support@trot.website</a> with the subject "Account deletion request." We will verify ownership and delete your account within 30 days.</p>
+
+    <h2>What data is deleted</h2>
+    <p>When your account is deleted, we permanently remove the following from our servers:</p>
+    <ul>
+      <li>Your account details — university .edu email, display name, graduation year, and major.</li>
+      <li>Your profile photo and bio.</li>
+      <li>Your runs, orders, messages, and ratings you have given.</li>
+    </ul>
+
+    <h2>What may be retained</h2>
+    <ul>
+      <li><strong>Aggregated, anonymized usage data</strong> that is no longer linked to you may be retained indefinitely for analytics.</li>
+      <li><strong>Records required for legal, security, or fraud-prevention purposes</strong> may be retained for up to 90 days where required by law, then permanently deleted.</li>
+    </ul>
+
+    <h2>Questions</h2>
+    <p>For any question about account or data deletion, contact <a href="mailto:support@trot.website">support@trot.website</a>. See also our <a href="/privacy">Privacy Policy</a>.</p>
+  </div>
+
+  <footer>
+    <p>© 2026 Trot — developed by Mohamed Mohamady</p>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/support">Support</a>
+      <a href="mailto:support@trot.website">Contact</a>
+    </div>
+  </footer>
+
+</body>
+</html>

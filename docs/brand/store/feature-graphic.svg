@@ -1,0 +1,13 @@
+<svg width="1024" height="500" viewBox="0 0 1024 500" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1024" height="500" fill="#FAF6F0"/>
+  <g transform="translate(258,96) scale(1.8) translate(12,-3)">
+    <g fill="none" stroke="#1C1B19" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 22V82A18 18 0 0 0 40 100H46M8 50H48"/>
+      <path d="M70 100V50M70 76A26 26 0 0 1 96 50H100"/>
+      <circle cx="146" cy="75" r="25"/>
+      <path d="M200 22V82A18 18 0 0 0 226 100H226M186 50H226"/>
+    </g>
+    <circle cx="248" cy="100" r="9" fill="#F0532E"/>
+  </g>
+  <text x="512" y="392" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="500" fill="#1C1B19">Campus food runs by verified students</text>
+</svg>

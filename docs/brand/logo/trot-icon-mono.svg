@@ -1,0 +1,7 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="trot app icon mono">
+  <rect width="512" height="512" rx="114" fill="#F7F3EC" stroke="#1C1B19" stroke-width="2"/>
+  <g transform="translate(78 65) scale(3.3)">
+    <path d="M36 20V76A18 18 0 0 0 54 94H62M22 48H62" fill="none" stroke="#1C1B19" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="84" cy="94" r="9" fill="#F0532E"/>
+  </g>
+</svg>

@@ -40,3 +40,13 @@ apps/mobile/coverage/
 *.db
 *.sqlite3
 minio-data/
+.planning/
+
+# Local tooling + agent caches (not product)
+.claude/
+.agents/
+.playwright-mcp/
+.figma-research/
+Claude outputs/
+audit/
+skills-lock.json

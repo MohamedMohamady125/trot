@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Trot — Food, trotted over by a fellow student.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --cream: #F7F3EC;
+    --cream-2: #FBF9F4;
+    --ink: #1C1B19;
+    --coral: #F0532E;
+    --coral-dark: #D8451F;
+    --coral-ink: #B23217;
+    --success: #1EA672;
+    --success-ink: #15764F;
+    --gray: #9B958C;
+    --gray-ink: #6A645B;
+    --line: #E7E0D5;
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 28px;
+    --radius-full: 999px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- NAV ---------- */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(247, 243, 236, 0.82);
+    backdrop-filter: saturate(140%) blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 72px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 900; font-size: 26px; letter-spacing: -0.02em;
+  }
+  .logo .mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--coral); position: relative; flex-shrink: 0;
+    display: grid; place-items: center;
+  }
+  .logo .mark::after {
+    content: ""; width: 16px; height: 16px;
+    border: 3px solid var(--cream); border-left: 0; border-bottom: 0;
+    transform: rotate(45deg) translateX(-2px);
+  }
+  .nav-links { display: flex; align-items: center; gap: 32px; }
+  .nav-links a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; opacity: 0.8; }
+  .nav-links a:hover { opacity: 1; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-family: inherit; font-weight: 800; font-size: 16px;
+    border: none; cursor: pointer; text-decoration: none;
+    padding: 14px 26px; border-radius: var(--radius-full);
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn-primary { background: var(--coral); color: var(--ink); box-shadow: 0 6px 18px rgba(240,83,46,.28); }
+  .btn-primary:hover { background: var(--coral-dark); color: var(--ink); transform: translateY(-2px); box-shadow: 0 10px 26px rgba(240,83,46,.34); }
+  .btn-ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); padding: 12px 24px; }
+  .btn-ghost:hover { background: var(--ink); color: var(--cream); }
+  .btn-sm { padding: 10px 20px; font-size: 15px; }
+
+  /* ---------- HERO ---------- */
+  .hero { padding: 84px 0 72px; }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(240,83,46,.12); color: var(--coral-ink);
+    font-weight: 800; font-size: 13px; letter-spacing: .02em;
+    padding: 8px 16px; border-radius: var(--radius-full); margin-bottom: 22px;
+  }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+  h1 {
+    font-size: clamp(42px, 6vw, 68px); line-height: 1.02; letter-spacing: -0.03em;
+    font-weight: 900; margin-bottom: 22px;
+  }
+  h1 .accent { color: var(--coral-dark); }
+  .lede { font-size: 20px; color: #4a463f; max-width: 30ch; margin-bottom: 34px; }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .trust { margin-top: 26px; display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--gray); font-weight: 600; }
+  .avatars { display: flex; }
+  .avatars span {
+    width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--cream);
+    margin-left: -8px; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: var(--cream);
+  }
+  .avatars span:first-child { margin-left: 0; }
+
+  /* ---------- PHONE MOCK ---------- */
+  .phone-stage { display: grid; place-items: center; position: relative; }
+  .blob {
+    position: absolute; width: 380px; height: 380px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(240,83,46,.22), rgba(240,83,46,0) 70%);
+    z-index: 0;
+  }
+  .phone {
+    position: relative; z-index: 1;
+    width: 300px; background: var(--ink); border-radius: 42px; padding: 12px;
+    box-shadow: 0 30px 60px rgba(28,27,25,.28);
+  }
+  .screen { background: var(--cream-2); border-radius: 32px; overflow: hidden; }
+  .screen-top {
+    background: var(--coral); color: var(--ink); padding: 22px 20px 26px;
+  }
+  .screen-top .small { font-size: 12px; font-weight: 700; opacity: .9; letter-spacing: .04em; }
+  .screen-top .big { font-size: 22px; font-weight: 900; margin-top: 4px; }
+  .card {
+    background: #fff; margin: -14px 14px 0; border-radius: var(--radius-md);
+    padding: 16px; box-shadow: 0 8px 20px rgba(28,27,25,.08); position: relative;
+  }
+  .card + .card { margin-top: 12px; }
+  .card-row { display: flex; align-items: center; justify-content: space-between; }
+  .venue { font-weight: 800; font-size: 15px; }
+  .meta { font-size: 12px; color: var(--gray); font-weight: 600; margin-top: 2px; }
+  .chip {
+    font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: var(--radius-full);
+  }
+  .chip-live { background: rgba(240,83,46,.12); color: var(--coral-ink); }
+  .chip-pay { background: rgba(28,27,25,.06); color: var(--ink); }
+  .chip-done { background: rgba(30,166,114,.14); color: var(--success-ink); }
+  .earn { color: var(--coral-ink); font-weight: 900; }
+  .screen-cta {
+    margin: 14px; background: var(--ink); color: var(--cream);
+    text-align: center; font-weight: 800; padding: 14px; border-radius: var(--radius-full); font-size: 15px;
+  }
+
+  /* ---------- SECTIONS ---------- */
+  section { padding: 80px 0; }
+  .section-head { text-align: center; max-width: 620px; margin: 0 auto 52px; }
+  .section-head h2 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -0.02em; font-weight: 900; margin-bottom: 14px; }
+  .section-head p { font-size: 18px; color: #4a463f; }
+  .eyebrow { color: var(--coral-ink); font-weight: 800; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 12px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+  .step {
+    background: var(--cream-2); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    padding: 34px 28px; transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .step:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(28,27,25,.08); }
+  .step .num {
+    width: 46px; height: 46px; border-radius: 14px; background: var(--coral); color: var(--ink);
+    display: grid; place-items: center; font-weight: 900; font-size: 20px; margin-bottom: 20px;
+  }
+  .step h3 { font-size: 21px; font-weight: 900; margin-bottom: 8px; }
+  .step p { color: #4a463f; font-size: 16px; }
+
+  /* ---------- SPLIT ---------- */
+  .split { background: var(--ink); color: var(--cream); border-radius: 36px; }
+  .split .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; padding: 64px 48px; }
+  .split h2 { font-size: clamp(28px, 4vw, 42px); letter-spacing: -0.02em; font-weight: 900; margin-bottom: 18px; }
+  .split p { font-size: 18px; color: #c9c3b8; margin-bottom: 26px; }
+  .split .eyebrow { color: var(--coral); }
+  .feature-list { list-style: none; display: grid; gap: 16px; }
+  .feature-list li { display: flex; gap: 14px; align-items: flex-start; font-size: 17px; font-weight: 600; }
+  .feature-list .tick {
+    flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--coral);
+    display: grid; place-items: center; margin-top: 1px;
+  }
+  .feature-list .tick::after { content: ""; width: 9px; height: 5px; border: 2px solid var(--ink); border-top: 0; border-right: 0; transform: rotate(-45deg) translateY(-1px); }
+
+  .earn-card {
+    background: var(--cream-2); color: var(--ink); border-radius: var(--radius-lg); padding: 36px;
+  }
+  .earn-card .label { font-size: 14px; color: var(--gray); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  .earn-card .amount { font-size: 54px; font-weight: 900; letter-spacing: -0.03em; margin: 6px 0 4px; }
+  .earn-card .amount span { color: var(--coral-dark); }
+  .earn-card .sub { color: #4a463f; font-size: 16px; margin-bottom: 24px; }
+  .bar { height: 10px; border-radius: var(--radius-full); background: var(--line); overflow: hidden; margin-bottom: 8px; }
+  .bar > i { display: block; height: 100%; background: var(--coral); border-radius: var(--radius-full); }
+  .earn-stats { display: flex; justify-content: space-between; font-size: 13px; color: var(--gray); font-weight: 700; }
+
+  /* ---------- CTA ---------- */
+  .cta-band { text-align: center; }
+  .cta-inner {
+    background: var(--coral); color: var(--ink); border-radius: 36px; padding: 72px 32px;
+    box-shadow: 0 24px 54px rgba(240,83,46,.3);
+  }
+  .cta-inner h2 { font-size: clamp(32px, 5vw, 52px); font-weight: 900; letter-spacing: -0.02em; margin-bottom: 14px; }
+  .cta-inner p { font-size: 19px; opacity: .88; margin-bottom: 32px; }
+  .btn-on-coral { background: var(--cream); color: var(--ink); }
+  .btn-on-coral:hover { background: var(--ink); color: var(--cream); }
+
+  /* ---------- FOOTER ---------- */
+  footer { padding: 54px 0 40px; border-top: 1px solid var(--line); }
+  .foot-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+  .foot-links { display: flex; gap: 26px; }
+  .foot-links a { color: var(--gray); text-decoration: none; font-weight: 700; font-size: 15px; }
+  .foot-links a:hover { color: var(--ink); }
+  .copy { color: var(--gray); font-size: 14px; font-weight: 600; }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 880px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+    .lede { max-width: none; }
+    .steps { grid-template-columns: 1fr; }
+    .split .wrap { grid-template-columns: 1fr; padding: 48px 28px; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+  <nav>
+    <div class="wrap nav-inner">
+      <div class="logo"><span class="mark"></span>trot</div>
+      <div class="nav-links">
+        <a href="#how">How it works</a>
+        <a href="#earn">Earn</a>
+        <a href="#why">Why Trot</a>
+        <a href="#get" class="btn btn-primary btn-sm">Get the app</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="pill"><span class="dot"></span> Live on campus · student-to-student</span>
+        <h1>Food, <span class="accent">trotted</span> over by a fellow student.</h1>
+        <p class="lede">Hungry but stuck? A student already heading to the dining hall grabs your order and trots it to you. Fast, friendly, on campus.</p>
+        <div class="hero-cta">
+          <a href="#get" class="btn btn-primary">Order food now</a>
+          <a href="#earn" class="btn btn-ghost">Earn between classes</a>
+        </div>
+        <div class="trust">
+          <div class="avatars">
+            <span style="background:#FF5A3C">A</span>
+            <span style="background:#1C1B19">J</span>
+            <span style="background:#6A645B">M</span>
+            <span style="background:#E8482C">K</span>
+          </div>
+          Trusted by verified students at GCU
+        </div>
+      </div>
+
+      <div class="phone-stage">
+        <div class="blob"></div>
+        <div class="phone">
+          <div class="screen">
+            <div class="screen-top">
+              <div class="small">NEARBY RUNS</div>
+              <div class="big">3 students headed out 🏃</div>
+            </div>
+            <div class="card">
+              <div class="card-row">
+                <div><div class="venue">Grid Cafe</div><div class="meta">Leaving in 4 min · 2 stops</div></div>
+                <span class="chip chip-live">LIVE</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-row">
+                <div><div class="venue">Thunder Grounds</div><div class="meta">Order by 2:15 · you tip</div></div>
+                <span class="earn">+ $3.00</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-row">
+                <div><div class="venue">Canyon Pizza Co.</div><div class="meta">Dropped at your door</div></div>
+                <span class="chip chip-done">Delivered</span>
+              </div>
+            </div>
+            <div class="screen-cta">Trot it over →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">How it works</div>
+        <h2>Three taps. One trot.</h2>
+        <p>No couriers, no surge pricing, no 45-minute waits. Just students helping students between classes.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <h3>Post your order</h3>
+          <p>Pick a campus spot, say what you want, add a tip. Takes seconds.</p>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <h3>A student grabs it</h3>
+          <p>Someone already heading that way accepts and trots it over to you.</p>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <h3>Meet &amp; pay</h3>
+          <p>Hand-off on campus, settle up in person. Simple, safe, done.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EARN SPLIT -->
+  <section id="earn">
+    <div class="wrap">
+      <div class="split">
+        <div class="wrap">
+          <div>
+            <div class="eyebrow">For dashers</div>
+            <h2>Already walking there? Get paid for it.</h2>
+            <p>Grab an extra order on your way to the dining hall and pocket the tip. Zero detour, real cash.</p>
+            <ul class="feature-list">
+              <li><span class="tick"></span> Pick only the runs on your path</li>
+              <li><span class="tick"></span> Keep 100% of every tip</li>
+              <li><span class="tick"></span> Cash out whenever — no minimums</li>
+            </ul>
+          </div>
+          <div class="earn-card">
+            <div class="label">This week</div>
+            <div class="amount"><span>$</span>48.50</div>
+            <div class="sub">from 17 trots between classes</div>
+            <div class="bar"><i style="width:72%"></i></div>
+            <div class="earn-stats"><span>Goal $65</span><span>72%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section id="why">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Why Trot</div>
+        <h2>Built for campus, by students.</h2>
+        <p>Every account is a verified student. No strangers, no sketchy drivers — just your campus.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="num">✓</div>
+          <h3>Verified students only</h3>
+          <p>Trusted hand-offs with people you'd pass on the quad anyway.</p>
+        </div>
+        <div class="step">
+          <div class="num">⚡</div>
+          <h3>Minutes, not hours</h3>
+          <p>Someone's already going. Your food shows up while it's still hot.</p>
+        </div>
+        <div class="step">
+          <div class="num">♥</div>
+          <h3>Fair for everyone</h3>
+          <p>No surge pricing, no hidden fees. Tip a classmate, not a corporation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="get" class="cta-band">
+    <div class="wrap">
+      <div class="cta-inner">
+        <h2>Trot it over.</h2>
+        <p>Your food's already on its way. Join your campus today.</p>
+        <div class="hero-cta" style="justify-content:center">
+          <a href="#" class="btn btn-on-coral">Download for iPhone</a>
+          <a href="#" class="btn btn-on-coral">Get it on Android</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="wrap foot-inner">
+      <div class="logo"><span class="mark"></span>trot</div>
+      <div class="foot-links">
+        <a href="#how">How it works</a>
+        <a href="#earn">Earn</a>
+        <a href="#why">Why Trot</a>
+        <a href="#">Privacy</a>
+      </div>
+      <div class="copy">© 2026 Trot · Made on campus 🏃</div>
+    </div>
+  </footer>
+
+</body>
+</html>

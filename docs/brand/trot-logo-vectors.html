@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>trot — vector logo concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --cream:#F7F3EC; --cream-2:#FBF9F4; --ink:#1C1B19;
+    --coral:#F0532E; --coral-dark:#D8451F; --line:#E7E0D5; --gray-ink:#6A645B;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--cream-2);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;padding:48px 24px 96px}
+  .wrap{max-width:1100px;margin:0 auto}
+  h1{font-size:28px;font-weight:900;letter-spacing:-.02em;margin-bottom:6px}
+  .sub{color:var(--gray-ink);font-size:15px;font-weight:700;margin-bottom:40px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+  .card{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:34px 30px 26px;display:flex;flex-direction:column;gap:22px}
+  .tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--coral-dark)}
+  .tag b{color:var(--ink);background:var(--line);border-radius:999px;width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px}
+  .stage{display:flex;align-items:center;justify-content:center;min-height:150px;padding:10px 0}
+  .row{display:flex;align-items:center;justify-content:space-around;gap:20px;flex-wrap:wrap}
+  .mini{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .mini span{font-size:11px;font-weight:800;color:var(--gray-ink);letter-spacing:.03em}
+  .note{color:var(--gray-ink);font-size:13px;font-weight:700;line-height:1.5}
+  /* app icon tile */
+  .tile{width:72px;height:72px;border-radius:18px;background:var(--coral);display:grid;place-items:center}
+  .tile.ink{background:var(--ink)}
+  .tile.cream{background:var(--cream);border:1px solid var(--line)}
+  .wordmark{font-family:"Baloo 2",sans-serif;font-weight:700;letter-spacing:-.03em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>trot — vector logo concepts</h1>
+  <p class="sub">Real SVG. Crisp at any size. Pick one and I'll finalize the full kit.</p>
+
+  <div class="grid">
+
+    <!-- 1. SPEED t -->
+    <div class="card">
+      <span class="tag"><b>1</b> Speed&nbsp;·&nbsp;the running t</span>
+      <div class="stage">
+        <!-- lockup: icon + wordmark -->
+        <svg width="340" height="110" viewBox="0 0 340 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- speed streaks -->
+          <rect x="6"  y="40" width="30" height="9" rx="4.5" fill="#F0532E" opacity="0.35"/>
+          <rect x="2"  y="58" width="22" height="9" rx="4.5" fill="#F0532E" opacity="0.55"/>
+          <!-- the t: stem + crossbar extending forward -->
+          <path d="M70 18 L70 72 Q70 86 84 86 L96 86" stroke="#1C1B19" stroke-width="12" stroke-linecap="round" fill="none"/>
+          <path d="M44 40 L104 40" stroke="#F0532E" stroke-width="12" stroke-linecap="round"/>
+          <!-- wordmark -->
+          <text x="128" y="74" class="wordmark" font-size="68" fill="#1C1B19">trot</text>
+        </svg>
+      </div>
+      <div class="row">
+        <div class="mini">
+          <div class="tile">
+            <svg width="40" height="40" viewBox="0 0 40 40"><path d="M23 8 L23 28 Q23 33 28 33 L32 33" stroke="#F7F3EC" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M13 18 L34 18" stroke="#F7F3EC" stroke-width="5" stroke-linecap="round"/></svg>
+          </div>
+          <span>app icon</span>
+        </div>
+        <div class="mini">
+          <div class="tile ink">
+            <svg width="40" height="40" viewBox="0 0 40 40"><path d="M23 8 L23 28 Q23 33 28 33 L32 33" stroke="#F7F3EC" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M13 18 L34 18" stroke="#F0532E" stroke-width="5" stroke-linecap="round"/></svg>
+          </div>
+          <span>dark</span>
+        </div>
+        <div class="mini">
+          <div class="tile cream">
+            <svg width="40" height="40" viewBox="0 0 40 40"><path d="M23 8 L23 28 Q23 33 28 33 L32 33" stroke="#1C1B19" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M13 18 L34 18" stroke="#1C1B19" stroke-width="5" stroke-linecap="round"/></svg>
+          </div>
+          <span>mono</span>
+        </div>
+      </div>
+      <p class="note">The crossbar leans forward with trailing speed lines — the letter itself is mid-sprint. Most ownable.</p>
+    </div>
+
+    <!-- 2. ROUTE t -->
+    <div class="card">
+      <span class="tag"><b>2</b> Route&nbsp;·&nbsp;path to the drop-off</span>
+      <div class="stage">
+        <svg width="340" height="110" viewBox="0 0 340 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- a single path forming a t, ending in a dot -->
+          <path d="M72 16 L72 66 Q72 80 86 80 L104 80" stroke="#1C1B19" stroke-width="11" stroke-linecap="round" fill="none" stroke-dasharray="1 20" stroke-dashoffset="0"/>
+          <path d="M72 16 L72 66 Q72 80 86 80 L100 80" stroke="#1C1B19" stroke-width="11" stroke-linecap="round" fill="none"/>
+          <path d="M48 40 L96 40" stroke="#1C1B19" stroke-width="11" stroke-linecap="round"/>
+          <circle cx="110" cy="80" r="9" fill="#F0532E"/>
+          <text x="134" y="74" class="wordmark" font-size="68" fill="#1C1B19">trot</text>
+        </svg>
+      </div>
+      <div class="row">
+        <div class="mini">
+          <div class="tile">
+            <svg width="40" height="40" viewBox="0 0 40 40"><path d="M24 8 L24 27 Q24 32 29 32 L31 32" stroke="#F7F3EC" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M15 18 L33 18" stroke="#F7F3EC" stroke-width="4.5" stroke-linecap="round"/><circle cx="33" cy="32" r="3.6" fill="#1C1B19"/></svg>
+          </div>
+          <span>app icon</span>
+        </div>
+        <div class="mini">
+          <div class="tile ink">
+            <svg width="40" height="40" viewBox="0 0 40 40"><path d="M24 8 L24 27 Q24 32 29 32 L31 32" stroke="#F7F3EC" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M15 18 L33 18" stroke="#F7F3EC" stroke-width="4.5" stroke-linecap="round"/><circle cx="33" cy="32" r="3.6" fill="#F0532E"/></svg>
+          </div>
+          <span>dark</span>
+        </div>
+        <div class="mini">
+          <div class="tile cream">
+            <svg width="40" height="40" viewBox="0 0 40 40"><path d="M24 8 L24 27 Q24 32 29 32 L31 32" stroke="#1C1B19" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M15 18 L33 18" stroke="#1C1B19" stroke-width="4.5" stroke-linecap="round"/><circle cx="33" cy="32" r="3.6" fill="#1C1B19"/></svg>
+          </div>
+          <span>mono</span>
+        </div>
+      </div>
+      <p class="note">The t is drawn as one continuous route line ending in a coral drop-off dot. Clear delivery story.</p>
+    </div>
+
+    <!-- 3. WORDMARK ONLY with streak on t -->
+    <div class="card">
+      <span class="tag"><b>3</b> Wordmark&nbsp;·&nbsp;streak on the t</span>
+      <div class="stage">
+        <svg width="340" height="110" viewBox="0 0 340 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <text x="40" y="78" class="wordmark" font-size="80" fill="#1C1B19">trot</text>
+          <!-- coral underline streak that flicks up from final t -->
+          <path d="M44 92 Q150 92 250 92 T300 80" stroke="#F0532E" stroke-width="9" stroke-linecap="round" fill="none"/>
+        </svg>
+      </div>
+      <div class="row">
+        <div class="mini">
+          <div class="tile">
+            <span class="wordmark" style="color:#F7F3EC;font-size:34px;line-height:1">t</span>
+          </div>
+          <span>app icon</span>
+        </div>
+        <div class="mini">
+          <div class="tile ink"><span class="wordmark" style="color:#F0532E;font-size:34px;line-height:1">t</span></div>
+          <span>dark</span>
+        </div>
+        <div class="mini">
+          <div class="tile cream"><span class="wordmark" style="color:#1C1B19;font-size:34px;line-height:1">t</span></div>
+          <span>mono</span>
+        </div>
+      </div>
+      <p class="note">Type-led. The whole word sits on a coral streak that flicks forward — motion without a separate icon.</p>
+    </div>
+
+    <!-- 4. BOUNCE dot -->
+    <div class="card">
+      <span class="tag"><b>4</b> Bounce&nbsp;·&nbsp;the quick-footed dot</span>
+      <div class="stage">
+        <svg width="340" height="110" viewBox="0 0 340 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- t -->
+          <path d="M72 18 L72 72 Q72 86 86 86 L98 86" stroke="#1C1B19" stroke-width="12" stroke-linecap="round" fill="none"/>
+          <path d="M48 42 L100 42" stroke="#1C1B19" stroke-width="12" stroke-linecap="round"/>
+          <!-- bouncing arc + dot -->
+          <path d="M30 70 Q46 40 62 70" stroke="#F0532E" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.5" stroke-dasharray="2 8"/>
+          <circle cx="30" cy="70" r="9" fill="#F0532E"/>
+          <text x="126" y="74" class="wordmark" font-size="68" fill="#1C1B19">trot</text>
+        </svg>
+      </div>
+      <div class="row">
+        <div class="mini">
+          <div class="tile">
+            <svg width="40" height="40" viewBox="0 0 40 40"><path d="M24 9 L24 28 Q24 33 29 33 L31 33" stroke="#F7F3EC" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M15 19 L33 19" stroke="#F7F3EC" stroke-width="5" stroke-linecap="round"/><circle cx="10" cy="27" r="4" fill="#F7F3EC"/></svg>
+          </div>
+          <span>app icon</span>
+        </div>
+        <div class="mini">
+          <div class="tile ink">
+            <svg width="40" height="40" viewBox="0 0 40 40"><path d="M24 9 L24 28 Q24 33 29 33 L31 33" stroke="#F7F3EC" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M15 19 L33 19" stroke="#F7F3EC" stroke-width="5" stroke-linecap="round"/><circle cx="10" cy="27" r="4" fill="#F0532E"/></svg>
+          </div>
+          <span>dark</span>
+        </div>
+        <div class="mini">
+          <div class="tile cream">
+            <svg width="40" height="40" viewBox="0 0 40 40"><path d="M24 9 L24 28 Q24 33 29 33 L31 33" stroke="#1C1B19" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M15 19 L33 19" stroke="#1C1B19" stroke-width="5" stroke-linecap="round"/><circle cx="10" cy="27" r="4" fill="#1C1B19"/></svg>
+          </div>
+          <span>mono</span>
+        </div>
+      </div>
+      <p class="note">A coral dot bounces in on an arc — light, springy, friendly. Reads playful but still clean.</p>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<svg width="564" height="236" viewBox="-12 3 282 118" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="trot">
+  <g fill="none" stroke="#1C1B19" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 22V82A18 18 0 0 0 40 100H46M8 50H48"/>
+    <path d="M70 100V50M70 76A26 26 0 0 1 96 50H100"/>
+    <circle cx="146" cy="75" r="25"/>
+    <path d="M200 22V82A18 18 0 0 0 226 100H226M186 50H226"/>
+  </g>
+  <circle cx="248" cy="100" r="9" fill="#F0532E"/>
+</svg>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support — Trot</title>
+  <meta name="description" content="Get help with Trot, the campus food run app for GCU students." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --coral-text: #B84035;
+      --charcoal: #1C1B19;
+      --gray: #6B6B6B;
+      --light: #F8F8F8;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #fff;
+      color: var(--charcoal);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 40px;
+      border-bottom: 1px solid #EBEBEB;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--charcoal);
+    }
+    .nav-logo-mark {
+      width: 36px;
+      height: 36px;
+      background: var(--coral-text);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+    }
+    .nav-logo-text { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+
+    .page {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 72px 24px 100px;
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--coral-text);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      margin-bottom: 16px;
+    }
+
+    .intro {
+      font-size: 17px;
+      color: var(--gray);
+      line-height: 1.65;
+      margin-bottom: 56px;
+    }
+
+    .faq { display: flex; flex-direction: column; gap: 0; }
+
+    .faq-item {
+      border-top: 1px solid #EBEBEB;
+      padding: 24px 0;
+    }
+    .faq-item:last-child { border-bottom: 1px solid #EBEBEB; }
+
+    .faq-item h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.2px;
+    }
+
+    .faq-item p {
+      font-size: 15px;
+      color: var(--gray);
+      line-height: 1.6;
+    }
+
+    .contact-block {
+      margin-top: 64px;
+      background: var(--light);
+      border-radius: 16px;
+      padding: 40px;
+      text-align: center;
+    }
+    .contact-block h2 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+    .contact-block p {
+      font-size: 15px;
+      color: var(--gray);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .contact-block a {
+      display: inline-block;
+      background: var(--coral-text);
+      color: #fff;
+      padding: 13px 28px;
+      border-radius: 100px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .contact-block a:hover { opacity: 0.88; }
+
+    footer {
+      border-top: 1px solid #EBEBEB;
+      padding: 32px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    footer p { font-size: 13px; color: var(--gray); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-size: 13px; color: var(--gray); text-decoration: none; }
+    .footer-links a:hover { color: var(--charcoal); }
+
+    @media (max-width: 640px) {
+      nav { padding: 16px 20px; }
+      footer { padding: 24px 20px; }
+      .contact-block { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="/">
+      <div class="nav-logo-mark">T</div>
+      <span class="nav-logo-text">Trot</span>
+    </a>
+  </nav>
+
+  <div class="page">
+    <p class="eyebrow">Support</p>
+    <h1>How can we help?</h1>
+    <p class="intro">Answers to the most common questions about Trot. If you don't find what you need, email us directly.</p>
+
+    <div class="faq">
+
+      <div class="faq-item">
+        <h3>Who can use Trot?</h3>
+        <p>Trot is for verified GCU students only. You need a valid .edu email address to create an account.</p>
+      </div>
+
+      <div class="faq-item">
+        <h3>How does payment work?</h3>
+        <p>There are no in-app payments. You pay your runner directly at handoff — via Venmo, Zelle, or cash — for your food plus the runner's fee ($1–2). The fee is shown on every run before you request a spot.</p>
+      </div>
+
+      <div class="faq-item">
+        <h3>What if my runner doesn't show up?</h3>
+        <p>If a runner marks you as a no-show or cancels, you'll be notified immediately. You can report any issue through the app by tapping the flag icon on the run, and we'll review it.</p>
+      </div>
+
+      <div class="faq-item">
+        <h3>How do I post a run?</h3>
+        <p>Tap "Post a run" on the Runs tab, pick a food spot, set your leaving time and fee, and publish. Other students can request spots until you lock the run and head out.</p>
+      </div>
+
+      <div class="faq-item">
+        <h3>Can I cancel a run I posted?</h3>
+        <p>Yes — open the run from My Runs and tap Cancel. Any pending orders will be automatically declined and requesters notified.</p>
+      </div>
+
+      <div class="faq-item">
+        <h3>How do ratings work?</h3>
+        <p>After a run is completed, both the runner and requester can leave a 1–5 star rating. Ratings are averaged into your public reputation score, which is visible to other students.</p>
+      </div>
+
+      <div class="faq-item">
+        <h3>How do I delete my account?</h3>
+        <p>Go to Profile → Security → Delete account. You'll be asked to confirm your password. Account deletion is permanent and removes all your data from our servers.</p>
+      </div>
+
+      <div class="faq-item">
+        <h3>I found a bug or have feedback.</h3>
+        <p>Email us at <a href="mailto:support@trot.website" style="color:var(--coral-text);font-weight:600;">support@trot.website</a> — we read every message.</p>
+      </div>
+
+    </div>
+
+    <div class="contact-block">
+      <h2>Still need help?</h2>
+      <p>Our support team is made up of GCU students too. We usually reply within a few hours.</p>
+      <a href="mailto:support@trot.website">Email support@trot.website</a>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 Trot</p>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="mailto:support@trot.website">Contact</a>
+    </div>
+  </footer>
+
+</body>
+</html>

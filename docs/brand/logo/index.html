@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>trot — logo kit (1c Drop-off)</title>
+<style>
+  :root{--cream:#F7F3EC;--cream-2:#FBF9F4;--ink:#1C1B19;--coral:#F0532E;--coral-ink:#B23217;--line:#E7E0D5;--gray-ink:#6A645B;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--cream-2);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;padding:48px 24px 96px}
+  .wrap{max-width:1000px;margin:0 auto}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
+  .sub{color:var(--gray-ink);font-size:15px;font-weight:600;margin:6px 0 36px}
+  h2{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--coral-ink);margin:36px 0 14px}
+  .card{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:40px;display:flex;align-items:center;justify-content:center;min-height:180px}
+  .card.dark{background:var(--ink);border-color:#000}
+  .grid{display:grid;gap:18px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr);align-items:end}
+  .cap{font-size:12px;font-weight:700;color:var(--gray-ink);text-align:center;margin-top:10px}
+  img.word{height:72px}
+  img.icon{width:120px;height:120px;border-radius:26px}
+  .small .card{min-height:0;padding:22px}
+  .ios{border-radius:26px}
+  .row{display:flex;align-items:flex-end;justify-content:center;gap:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>trot — logo kit</h1>
+  <p class="sub">Direction 1c · Drop-off — clean vector, the coral dot = the hand-off point &amp; the in-app notification motif.</p>
+
+  <h2>Primary wordmark</h2>
+  <div class="card"><img class="word" src="trot-wordmark.svg" alt="trot"></div>
+
+  <h2>Reversed</h2>
+  <div class="card dark"><img class="word" src="trot-wordmark-reversed.svg" alt="trot reversed"></div>
+
+  <h2>One-color (charcoal)</h2>
+  <div class="card"><img class="word" src="trot-wordmark-mono.svg" alt="trot mono"></div>
+
+  <h2>App icon</h2>
+  <div class="grid g3">
+    <div><div class="card"><img class="icon ios" src="trot-icon.svg" alt="icon coral"></div><div class="cap">primary · coral</div></div>
+    <div><div class="card"><img class="icon ios" src="trot-icon-dark.svg" alt="icon dark"></div><div class="cap">dark</div></div>
+    <div><div class="card"><img class="icon ios" src="trot-icon-mono.svg" alt="icon mono"></div><div class="cap">light / mono</div></div>
+  </div>
+
+  <h2>App icon — small-size test</h2>
+  <div class="card">
+    <div class="row">
+      <img src="trot-icon.svg" style="width:96px;height:96px;border-radius:21px">
+      <img src="trot-icon.svg" style="width:64px;height:64px;border-radius:14px">
+      <img src="trot-icon.svg" style="width:40px;height:40px;border-radius:9px">
+      <img src="trot-icon.svg" style="width:28px;height:28px;border-radius:6px">
+      <img src="trot-icon.svg" style="width:20px;height:20px;border-radius:5px">
+    </div>
+  </div>
+
+  <h2>Mark only (glyph)</h2>
+  <div class="card"><img src="trot-mark.svg" style="height:96px" alt="trot mark"></div>
+</div>
+</body>
+</html>

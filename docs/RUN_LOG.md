@@ -1,6 +1,16 @@
 # CampusConnect — RUN LOG
 
-▶ NEXT: Food runs hero feature shipped and green. Optional: run detail live countdown polish, integration_test on emulator, real-device E2E with two accounts.
+▶ NEXT: Sprint 1 (full-app restore) — T2 enable `tab_marketplace|tutoring|chats` flag rows in a running env, then T3/T4/T5 QA each journey (marketplace/tutoring/chats). Blocked on you: Atlassian site for Jira board (T8) + Confluence mirror (T7). Working branch = `campusconnect`; `trot` branch is the frozen food-only copy.
+
+## 2026-12-02 — Sprint 1: reverse food-only pivot, restore full CampusConnect
+
+Course assignment kicked off Agile delivery (Jira/Confluence/GitHub, biweekly sprints). Product owner reversed the food-only narrowing: Trot stays the brand but becomes the whole-campus platform with four co-equal pillars (Marketplace · Tutoring · Chats · Food Runs). The three non-food features were never deleted — only flag-hidden — so this sprint is reactivate + reposition, not rebuild.
+
+- **Branch model**: committed the working tree (`7c62f5c`), froze it as branch `trot` (food-only fallback), opened branch `campusconnect` for all new work. Cache/tooling dirs gitignored.
+- **Sprint plan**: `docs/sprints/sprint-01.md` (T1–T8, DoD + estimates, grounded in verified code facts).
+- **T1 nav restructure (done, `24b152b`)**: Material 3 caps bottom nav at 5; all four pillars = 6 tabs. Folded My Runs into the Runs tab as a `Feed | My Runs` segment (new `RunsHomeScreen`), so all-flags-on = Runs · Market · Tutors · Chats · Profile = 5. Added shell test asserting ≤5 tabs; `flutter analyze` clean; 79/79 mobile tests pass.
+- **T6 positioning (done)**: kept name **Trot**, broadened meaning; **ADR-0002** records the reversal. Rewrote landing (`apps/website/index.html`), support + privacy pages, and the welcome email (`email_program.py`) to the four-pillar story. Added a **gated four-pillar App Store listing draft** (§7 of `APP_STORE_LAUNCH.md`) — NOT submittable until flags on + QA'd (Apple rejects listings citing unreachable features). Ruff + dart analyze clean; API integration tests not run (local Postgres down).
+- **Blocked**: Jira (T8) + Confluence (T7 mirror) — `getAccessibleAtlassianResources` returned empty; needs an Atlassian Cloud site + V2 connector reauth (human step).
 
 ## 2026-08-31 — Food Runs hero feature (runs-first GCU launch)
 

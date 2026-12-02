@@ -8,8 +8,12 @@ can complete.
 > **Launch scope:** Trot ships **runs-first** — the Food Runs feed is the home
 > tab and the only live feature set (plus Profile, in-run messaging, ratings).
 > Marketplace, Tutoring, and Chats are **flag-gated OFF** for launch. The listing
-> below describes **only food runs** on purpose: Apple rejects listings that
+> in §2 describes **only food runs** on purpose: Apple rejects listings that
 > reference features a reviewer can't find in the app.
+>
+> **§7 holds a four-pillar DRAFT listing** for the whole-campus relaunch (per
+> ADR-0002). It is **not submittable** until Marketplace/Tutoring/Chats are
+> flag-enabled *and* QA'd in the built `.ipa`. Until then, submit §2.
 
 ---
 
@@ -230,3 +234,66 @@ For every future update, bump `version:` in `apps/mobile/pubspec.yaml`
 
 > Requires macOS + Xcode and the paid Apple Developer membership (free accounts
 > cannot distribute to the App Store).
+
+---
+
+## 7. Four-pillar listing — DRAFT (do NOT submit until flags on)
+
+> ⚠️ **Gate:** This listing describes Marketplace, Tutoring, Chats **and** Food
+> Runs. Apple will reject it unless the submitted `.ipa` actually exposes all
+> four — i.e. `tab_marketplace`, `tab_tutoring`, `tab_chats` enabled (DB flag
+> rows) **and** each journey QA'd (Sprint 1 T2–T5). Until then submit §2's
+> food-only listing. When you flip to this one, also update the demo account's
+> review notes (§4) so the reviewer can reach every feature, and revisit the
+> category/keywords below.
+
+**Subtitle (max 30):**
+```
+One app for your campus
+```
+
+**Promotional text (max 170):**
+```
+Marketplace, peer tutors, group chats, and food runs — all with verified GCU classmates. One account, one reputation across everything.
+```
+
+**Keywords (max 100, comma-separated, no spaces):**
+```
+campus,college,student,marketplace,textbooks,tutor,study,chat,groups,food,delivery,GCU,peer,buysell
+```
+
+**Primary category:** likely move from **Food & Drink** to **Education** or
+**Social Networking** once food runs is one pillar of four — decide at relaunch.
+Secondary: Shopping or Food & Drink.
+
+**Description (max 4000):**
+```
+Trot is the verified-student app for your whole campus. One account, one
+reputation, everything your classmates can help with — no strangers, no
+anonymous accounts.
+
+FOUR WAYS TO USE TROT
+- Marketplace: buy and sell textbooks, furniture, electronics, and tickets
+  with real classmates.
+- Peer tutors: type a course code, see students who aced it ranked by
+  reputation, and message your top match.
+- Group chats: join moderated chats for your major, dorm, and clubs.
+- Food runs: someone's already heading to an on-campus spot — split the trip
+  and pay a small fee ($1-2) at handoff.
+
+WHY STUDENTS USE TROT
+- Verified peers only. Every account is a real student with a campus email.
+- One reputation everywhere. The stars you earn selling vouch for you as a
+  tutor and on food runs — trust that travels with you.
+- Fast and native. Post a listing, find a tutor, or join a run in seconds.
+- Built-in messaging. Coordinate without sharing your number.
+
+Trot is launching at Grand Canyon University. The core stays free,
+student-to-student, and we never sell your data.
+```
+
+**What's New (relaunch release notes):**
+```
+Trot is now your whole campus: marketplace, peer tutors, and group chats join
+food runs — all verified-student, all under one reputation.
+```

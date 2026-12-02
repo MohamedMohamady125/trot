@@ -17,11 +17,19 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// My Runs — the dedicated bottom tab for everything you're involved in:
-/// runs you posted and runs you joined. Live commitments first, finished
-/// runs below — a dashboard of what needs attention, not a history dump.
+/// My Runs — everything you're involved in: runs you posted and runs you
+/// joined. Live commitments first, finished runs below — a dashboard of what
+/// needs attention, not a history dump.
+///
+/// Reached as the "My Runs" segment of `RunsHomeScreen` (not a bottom tab):
+/// when [embedded] is true the screen drops its own title + bell, because the
+/// host provides one shared header for both segments.
 class MyRunsScreen extends ConsumerStatefulWidget {
-  const MyRunsScreen({super.key});
+  const MyRunsScreen({super.key, this.embedded = false});
+
+  /// Hosted inside RunsHomeScreen's segment switcher — suppress the local
+  /// title/bell so the host's header isn't duplicated.
+  final bool embedded;
 
   @override
   ConsumerState<MyRunsScreen> createState() => _MyRunsScreenState();
@@ -64,26 +72,29 @@ class _MyRunsScreenState extends ConsumerState<MyRunsScreen> {
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              SliverToBoxAdapter(
-                child: SafeArea(
-                  bottom: false,
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      tokens.space4,
-                      tokens.space4,
-                      tokens.space4,
-                      tokens.space3,
-                    ),
-                    child: Row(
-                      children: [
-                        Text('My Runs', style: AppTextStyles.displayMedium),
-                        const Spacer(),
-                        const NotificationBell(),
-                      ],
+              // Embedded under RunsHomeScreen's segment switcher the host owns
+              // the title + bell; standalone it shows its own.
+              if (!widget.embedded)
+                SliverToBoxAdapter(
+                  child: SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        tokens.space4,
+                        tokens.space4,
+                        tokens.space4,
+                        tokens.space3,
+                      ),
+                      child: Row(
+                        children: [
+                          Text('My Runs', style: AppTextStyles.displayMedium),
+                          const Spacer(),
+                          const NotificationBell(),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
               ..._slivers(state),
             ],
           ),

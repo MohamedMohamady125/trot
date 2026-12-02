@@ -2,7 +2,6 @@ import 'package:campusconnect/core/analytics/analytics_service.dart';
 import 'package:campusconnect/core/flags/flags_provider.dart';
 import 'package:campusconnect/core/push/push_service.dart';
 import 'package:campusconnect/design_system/material.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:campusconnect/features/admin/presentation/behavior_insights_screen.dart';
 import 'package:campusconnect/features/admin/presentation/broadcast_screen.dart';
 import 'package:campusconnect/features/auth/presentation/auth_controller.dart';
@@ -14,10 +13,9 @@ import 'package:campusconnect/features/chats/presentation/chat_room_screen.dart'
 import 'package:campusconnect/features/chats/presentation/chats_screen.dart';
 import 'package:campusconnect/features/chats/presentation/create_chat_screen.dart';
 import 'package:campusconnect/features/food_runs/presentation/create_run_screen.dart';
-import 'package:campusconnect/features/food_runs/presentation/my_runs_screen.dart';
 import 'package:campusconnect/features/food_runs/presentation/payment_methods_screen.dart';
 import 'package:campusconnect/features/food_runs/presentation/run_detail_screen.dart';
-import 'package:campusconnect/features/food_runs/presentation/runs_feed_screen.dart';
+import 'package:campusconnect/features/food_runs/presentation/runs_home_screen.dart';
 import 'package:campusconnect/features/marketplace/presentation/browse_screen.dart';
 import 'package:campusconnect/features/marketplace/presentation/edit_listing_screen.dart';
 import 'package:campusconnect/features/marketplace/presentation/listing_detail_screen.dart';
@@ -31,6 +29,7 @@ import 'package:campusconnect/features/profile/presentation/profile_screen.dart'
 import 'package:campusconnect/features/profile/presentation/security_screen.dart';
 import 'package:campusconnect/features/tutoring/presentation/my_offerings_screen.dart';
 import 'package:campusconnect/features/tutoring/presentation/tutor_search_screen.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -124,7 +123,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/runs',
-                builder: (_, _) => const RunsFeedScreen(),
+                builder: (_, _) => const RunsHomeScreen(),
                 routes: [
                   GoRoute(
                     path: 'create',
@@ -248,16 +247,6 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          // Appended after profile so earlier branch indices stay stable;
-          // the visible tab order is defined in _AppShell._tabs.
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/my-runs',
-                builder: (_, _) => const MyRunsScreen(),
-              ),
-            ],
-          ),
         ],
       ),
     ],
@@ -296,15 +285,15 @@ class _AppShell extends ConsumerWidget {
   final StatefulNavigationShell shell;
 
   /// Builds the visible tabs from the enabled flags. Branch order is
-  /// fixed (runs=0, market=1, tutors=2, chats=3, profile=4, my-runs=5);
-  /// visibility is flag-driven so hidden tabs return with a DB row flip.
+  /// fixed (runs=0, market=1, tutors=2, chats=3, profile=4); visibility is
+  /// flag-driven so hidden tabs return with a DB row flip.
   ///
   /// Hick/Miller tripwire (UX audit S-1): Material 3 bottom nav tops out at
-  /// 5 destinations — labels truncate beyond that on small phones. The
-  /// all-flags combo yields 6 today, so BEFORE enabling market+tutors+chats
-  /// together in prod, fold My Runs into the Runs screen or under Profile.
-  /// (Debug builds print a warning instead of asserting: the 6-tab state is
-  /// a known, flag-gated TODO, not a programming error.)
+  /// 5 destinations — labels truncate beyond that on small phones. With every
+  /// feature flag on the layout is exactly 5 (Runs · Market · Tutors · Chats ·
+  /// Profile): My Runs was folded into the Runs tab as a Feed | My Runs
+  /// segment (see RunsHomeScreen) to stay within that ceiling. The debug
+  /// warning below guards against a future sixth tab.
   static List<_TabSpec> _tabs(Set<String> flags) {
     final tabs = _tabSpecs(flags);
     if (kDebugMode && tabs.length > 5) {
@@ -323,14 +312,6 @@ class _AppShell extends ConsumerWidget {
         icon: Icon(Icons.directions_run_outlined),
         selectedIcon: Icon(Icons.directions_run),
         label: 'Runs',
-      ),
-    ),
-    const _TabSpec(
-      branchIndex: 5,
-      destination: NavigationDestination(
-        icon: Icon(Icons.receipt_long_outlined),
-        selectedIcon: Icon(Icons.receipt_long),
-        label: 'My Runs',
       ),
     ),
     if (flags.contains(kTabMarketplace))

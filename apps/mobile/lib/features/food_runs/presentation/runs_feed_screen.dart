@@ -24,10 +24,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Food runs — the hero home screen. A blue hero card for the run you should
-/// grab right now, then the rest as compact rows. The user's own runs live
-/// in the dedicated My Runs tab.
+/// grab right now, then the rest as compact rows. The user's own runs live in
+/// the "My Runs" segment of `RunsHomeScreen`, which hosts this feed.
+///
+/// When [embedded] is true the feed drops its own title + bell, because the
+/// host provides one shared header for both segments.
 class RunsFeedScreen extends ConsumerStatefulWidget {
-  const RunsFeedScreen({super.key});
+  const RunsFeedScreen({super.key, this.embedded = false});
+
+  /// Hosted inside RunsHomeScreen's segment switcher — suppress the local
+  /// title/bell so the host's header isn't duplicated.
+  final bool embedded;
 
   @override
   ConsumerState<RunsFeedScreen> createState() => _RunsFeedScreenState();
@@ -119,9 +126,12 @@ class _RunsFeedScreenState extends ConsumerState<RunsFeedScreen> {
             // view, so a fast flick lands on ready images, not blanks.
             cacheExtent: 2400,
             slivers: [
-              const SliverToBoxAdapter(
-                child: SafeArea(bottom: false, child: _Header()),
-              ),
+              // Embedded under RunsHomeScreen's segment switcher the host owns
+              // the title + bell; standalone it shows its own.
+              if (!widget.embedded)
+                const SliverToBoxAdapter(
+                  child: SafeArea(bottom: false, child: _Header()),
+                ),
               ..._liveSlivers(state),
             ],
           ),

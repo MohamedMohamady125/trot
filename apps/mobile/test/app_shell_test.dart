@@ -93,6 +93,31 @@ void main() {
     expect(find.text('Sign out'), findsOneWidget);
   });
 
+  testWidgets('all flags on stays within 5 nav tabs; My Runs is a segment', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_authedApp());
+    await tester.pumpAndSettle();
+
+    // Material 3 ceiling: even with every feature flag on the nav is 5.
+    final navBar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    expect(navBar.destinations.length, 5);
+    // My Runs is no longer a bottom tab.
+    final navLabels = navBar.destinations
+        .whereType<NavigationDestination>()
+        .map((d) => d.label)
+        .toList();
+    expect(navLabels, isNot(contains('My Runs')));
+
+    // It lives behind the Feed | My Runs segment on the Runs home. The
+    // inactive segment is offstage until tapped.
+    expect(find.text('Feed'), findsOneWidget);
+    expect(find.text('No runs yet'), findsNothing);
+    await tester.tap(find.text('My Runs'));
+    await tester.pumpAndSettle();
+    expect(find.text('No runs yet'), findsOneWidget);
+  });
+
   testWidgets('default flags hide market/tutors/chats tabs', (tester) async {
     await tester.pumpWidget(_authedApp(flags: kDefaultEnabledTabs));
     await tester.pumpAndSettle();

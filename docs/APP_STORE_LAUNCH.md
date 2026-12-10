@@ -172,8 +172,12 @@ Sign-up is gated to campus `.edu` emails, so the reviewer **cannot register**.
 You must give them a working account against the **production** API.
 
 **Sign-In Information (check "Sign-in required"):**
-- Email: `ella4@campus.edu`
-- Password: `Password123!`
+- Email: `<demo account — request privately, do not commit>`
+- Password: `<demo password — request privately, do not commit>`
+
+> The demo credentials are intentionally kept out of this public repo. Store the
+> real values in a private notes doc / password manager and paste them straight
+> into App Store Connect's Sign-In Information fields.
 
 > This account is seeded on the live Railway backend
 > (`https://campusconnect-api-production.up.railway.app`) and lands on a run with a

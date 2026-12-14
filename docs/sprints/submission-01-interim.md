@@ -13,6 +13,7 @@
 | Jira board (project KAN) | https://mohamedsworkspace-33107169.atlassian.net/jira/software/projects/KAN/boards/1 |
 | Confluence space (project docs) | https://mohamedsworkspace-33107169.atlassian.net/wiki/spaces/Trot/overview |
 | GitHub repository | https://github.com/MohamedMohamady125/trot (active branch: `campusconnect`) |
+| Video recording (sprint review) | https://www.loom.com/share/425b2d09de184d7aae37edab2e89a272 |
 
 The instructor will be invited to both the Jira board and the Confluence space; access is granted on acceptance of the email invitation.
 

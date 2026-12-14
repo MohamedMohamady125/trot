@@ -25,14 +25,14 @@ The project launched at GCU as "Trot," a food-runs-only slice of the original Ca
 | Jira key | Task | Status |
 |---|---|---|
 | KAN-1 | Epic: Sprint 1 — Restore full CampusConnect | Open (tracks the sprint) |
-| KAN-2 | T1 Nav restructure: fold My Runs into a Feed / My Runs segment | **Done** |
-| KAN-3 | T2 Enable marketplace/tutoring/chats feature flags in dev/staging | To Do |
-| KAN-4 | T3 QA Marketplace journey (post listing → browse → message seller) | To Do |
-| KAN-5 | T4 QA Tutoring journey (course search → ranked tutors → message) | To Do |
-| KAN-6 | T5 QA Chats journey (directory → join → post, moderation) | To Do |
-| KAN-7 | T6 Vision/positioning reset to four pillars | **Done** |
-| KAN-8 | T7 ADR + docs + Confluence mirror | **Done** |
-| KAN-9 | T8 Process setup: Jira board, Confluence space, instructor access | In Progress |
+| KAN-2 | Restructure bottom navigation to fit all features within 5 tabs | **Done** |
+| KAN-3 | Enable Marketplace, Tutoring, and Chats feature flags in a dev environment | To Do |
+| KAN-4 | Verify a student can post a listing, search, and message the seller end to end | To Do |
+| KAN-5 | Verify a student can search a course, see ranked tutors, and message one | To Do |
+| KAN-6 | Verify a student can browse, join, and post in a community chat (with moderation) | To Do |
+| KAN-7 | Update product vision and store copy from food-only to the full platform | **Done** |
+| KAN-8 | Document the reactivation decision (ADR) and publish the sprint plan to Confluence | **Done** |
+| KAN-9 | Set up Jira board, Confluence space, and instructor access | In Progress |
 
 Each issue carries its Definition of Done and a closing comment describing what shipped; completed work is in the GitHub repository on the `campusconnect` branch with conventional-commit history.
 

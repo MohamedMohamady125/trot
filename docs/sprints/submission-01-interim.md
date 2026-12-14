@@ -42,6 +42,12 @@ Each issue carries its Definition of Done and a closing comment describing what 
 - **Navigation cap:** enabling all feature flags produced six bottom-nav tabs against Material 3's five-tab limit. Resolved under KAN-2 by folding My Runs into the Runs screen as a segmented control.
 - **Jira CSV import duplicates:** the bulk CSV import used to populate the board created duplicate issues; cleanup is tracked under KAN-9 so the board reflects reality.
 
+## Timeline and deadlines
+
+- **Sprint 1:** December 2 – December 16, 2026 (biweekly cadence).
+- **Remaining stories (KAN-4, KAN-5, KAN-6) and KAN-9:** due December 16, 2026 — due dates set on each Jira issue.
+- **Sprint 2 planning:** December 17, 2026, following instructor feedback on this submission; same biweekly cadence through the remaining five assignments.
+
 ## Plan to sprint close
 
 Finish KAN-3 (enable the flags in dev/staging), then run the three journey QA passes (KAN-4, KAN-5, KAN-6), and close KAN-9 once the instructor has access. The final submission will add my individual video recording walking through the assigned tasks, the product vision, and how the restored components work together.

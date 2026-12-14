@@ -1,8 +1,9 @@
-# STG-452 CLC Assignment 1 of 6 — Sprint 1 Interim Submission
+# Benchmark — Final Minimum Viable Product (MVP) Submission
 
+**Course:** STG-452 — Topic 7: Deployable and Functional Product. **Due:** December 20, 2026.
 **Student:** Mohamed Mohamady (working individually)
-**Project:** CampusConnect / Trot — verified-student campus platform (carried over from STG-451)
-**Sprint:** Sprint 1 (biweekly), goal: restore the full four-pillar CampusConnect product
+**Project:** CampusConnect / Trot — verified-student campus platform, in development since September 8, 2026
+**Final sprint:** December 7 – 20, 2026, goal: restore the full four-pillar CampusConnect product for the MVP
 
 ---
 
@@ -19,7 +20,7 @@ The instructor will be invited to both the Jira board and the Confluence space; 
 
 ## Sprint goal
 
-The project launched at GCU as "Trot," a food-runs-only slice of the original CampusConnect vision. Sprint 1 restores the full product — Food Runs, Marketplace, Peer Tutoring, and Community Chats behind one verified-student identity — by reactivating the feature modules that were hidden behind server feature flags for the food-only launch, and by resolving the blockers that prevent them running together (chiefly, the Material 3 bottom navigation cap of five destinations).
+The project launched at GCU as "Trot," a food-runs-only slice of the original CampusConnect vision. This sprint restores the full product — Food Runs, Marketplace, Peer Tutoring, and Community Chats behind one verified-student identity — by reactivating the feature modules that were hidden behind server feature flags for the food-only launch, and by resolving the blockers that prevent them running together (chiefly, the Material 3 bottom navigation cap of five destinations).
 
 ## Sprint 1 tasks (all assigned to Mohamed Mohamady)
 
@@ -44,9 +45,10 @@ Each issue carries its Definition of Done and a closing comment describing what 
 
 ## Timeline and deadlines
 
-- **Sprint 1:** December 2 – December 16, 2026 (biweekly cadence).
-- **Remaining stories (KAN-4, KAN-5, KAN-6) and KAN-9:** due December 16, 2026 — due dates set on each Jira issue.
-- **Sprint 2 planning:** December 17, 2026, following instructor feedback on this submission; same biweekly cadence through the remaining five assignments.
+- **Project start:** September 8, 2026; biweekly sprint iterations through the course (Sprint 1 closed September 20; Sprint 6 closed November 29, 2026).
+- **Final sprint (MVP completion):** December 7 – December 20, 2026.
+- **Remaining stories (KAN-4, KAN-5, KAN-6) and KAN-9:** due December 20, 2026 — due dates set on each Jira issue.
+- **Benchmark — Final MVP submission (this document + video):** due December 20, 2026.
 
 ## Plan to sprint close
 

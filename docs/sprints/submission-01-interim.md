@@ -27,7 +27,7 @@ The project launched at GCU as "Trot," a food-runs-only slice of the original Ca
 |---|---|---|
 | KAN-1 | Epic: Sprint 1 — Restore full CampusConnect | Open (tracks the sprint) |
 | KAN-2 | Restructure bottom navigation to fit all features within 5 tabs | **Done** |
-| KAN-3 | Enable Marketplace, Tutoring, and Chats feature flags in a dev environment | To Do |
+| KAN-3 | Enable Marketplace, Tutoring, and Chats feature flags in a dev environment | **Done** |
 | KAN-4 | Verify a student can post a listing, search, and message the seller end to end | To Do |
 | KAN-5 | Verify a student can search a course, see ranked tutors, and message one | To Do |
 | KAN-6 | Verify a student can browse, join, and post in a community chat (with moderation) | To Do |

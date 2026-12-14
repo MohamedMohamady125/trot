@@ -13,7 +13,7 @@ Mohamed Mohamady (solo)
 | Sprint 2 Plan | https://mohamedsworkspace-33107169.atlassian.net/wiki/spaces/Trot/pages/2621441 |
 | Sprint 2 Report | https://mohamedsworkspace-33107169.atlassian.net/wiki/spaces/Trot/pages/2555914 |
 | GitHub | https://github.com/MohamedMohamady125/trot (branch `campusconnect`) |
-| Video walkthrough | _to be added after recording_ |
+| Video walkthrough | https://www.loom.com/share/cd28bda13b0c4e6aba0118d0540fc0b0 |
 
 ## Sprint goal
 

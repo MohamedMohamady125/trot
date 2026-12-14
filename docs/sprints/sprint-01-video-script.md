@@ -1,76 +1,69 @@
-# Sprint 1 video script — simple version (say this, point at that)
+# Sprint 1 video — teleprompter script
 
-**Tool:** Loom, screen + mic (camera bubble optional). Free tier caps at 5 minutes; this runs about 4.
-**Before recording, open these in order (one tab each):**
-1. Jira board (project KAN)
-2. Confluence — Product Vision page
-3. The Simulator with the app logged in (ava0@campus.edu), on the Runs tab
-4. GitHub — the repo's commits page on the `campusconnect` branch
+Read top to bottom. Lines in **[brackets]** are what you do. Normal lines are what you say, word for word or close.
 
-**After recording:** copy the Loom link, set sharing to "anyone with the link can view," paste it into the Links table of `docs/sprints/submission-01-interim.md` and the Confluence "Sprint 1 Report (Interim)" page.
+**Setup before recording — open 4 tabs in this order:**
+Jira board → Confluence Product Vision page → Simulator (logged in as ava0, on Runs tab) → GitHub commits page.
+Start Loom (screen + mic), then go.
 
 ---
 
-## 1. Intro — 15 seconds — show the Jira board
+**[Jira board on screen]**
 
-**Say:** "Hi, I'm Mohamed Mohamady. This is my Sprint 1 review for CampusConnect. I'm working solo, so every task on this board is mine. I'll explain the vision, then walk through each task and show it working."
+Hi, I'm Mohamed Mohamady. This is my Sprint 1 review for CampusConnect. I'm working solo, so every task on this board is mine. I'll explain the vision, then walk through the tasks and show them working.
 
-**Point at:** nothing specific yet — just have the board on screen.
+**[Switch to the Confluence Product Vision tab]**
 
-## 2. The vision — 45 seconds — switch to the Confluence Product Vision page
+CampusConnect is one app for one campus — Grand Canyon University. Everyone signs up with a campus email, so every user is a verified student.
 
-**Say:** "CampusConnect is one app for one campus — Grand Canyon University. Every user signs up with a campus email, so everyone is a verified student. And one reputation follows you across four features: food runs, a marketplace, peer tutoring, and community chats."
+**[Move the cursor down the four pillars list while saying this]**
 
-**Point at:** the four pillars list on the page — hover each one as you name it.
+One reputation follows you across four features: food runs, a marketplace, peer tutoring, and community chats.
 
-**Say:** "We launched the food-runs part first, under the name Trot, and it's live today. The other three features were already built, but hidden behind feature flags. The goal of Sprint 1 is to bring them all back."
+We launched the food-runs part first, under the name Trot, and it's live today. The other three features were already built, but hidden behind feature flags. Sprint 1 brings them back.
 
-**Point at:** the "Direction decision" section at the bottom of the page.
+Quick architecture picture: a Flutter app talks to a FastAPI backend with a PostgreSQL database. The backend serves feature flags, and the app shows or hides whole tabs based on them. So restoring the features is a flag flip plus testing — not a rebuild.
 
-## 3. How it fits together — 30 seconds — stay on Confluence
+**[Switch to the Jira board tab. Scroll slowly through the columns while saying this]**
 
-**Say:** "Quick architecture picture: a Flutter app talks to a FastAPI backend, with PostgreSQL as the database. The backend serves feature flags, and the app shows or hides whole tabs based on them. That's why restoring the hidden features is a flag flip plus testing — not a rebuild."
+Here's the sprint. One epic, eight tasks. Each task has a user story, acceptance criteria, and an estimate, and every finished one has a closing comment pointing at the commits. Four are done — I'll show you each.
 
-**Point at:** nothing — talking head moment; stay calm on the vision page.
+**[Switch to the Simulator. You're on the Runs tab]**
 
-## 4. The board — 30 seconds — switch to the Jira board
+First, the blocker. With every feature on, the app needed six bottom tabs, and Material Design allows five. I folded My Runs into the Runs screen as a toggle.
 
-**Say:** "Here's the sprint. One epic, eight tasks. Each task has a user story, acceptance criteria, and an estimate, and each finished one has a closing comment pointing at the commits."
+**[Tap the Feed / My Runs toggle — once each way. Then hold the cursor on the bottom bar]**
 
-**Point at:** scroll the board slowly down the columns: Done column first, then In Progress, then To Do.
+Five tabs: Runs, Market, Tutors, Chats, Profile.
 
-**Say:** "Four are done, and I'll show you each."
+**[Tap Market. Let the listing grid load. Pause 3 seconds]**
 
-**Point at:** open KAN-2 and leave it open for the next section.
+Second task: the feature flags for Marketplace, Tutoring and Chats are now on in my dev environment. These tabs exist because of that.
 
-## 5. Demo — 90 seconds — this is the heart of the video
+**[Tap Tutors. Type CS250. Let the ranked list show. Pause 3 seconds]**
 
-**Task 1 (KAN-2, navigation):**
-**Say:** "First, the blocker. With every feature on, the app needed six bottom tabs, and Material Design allows five. I folded My Runs into the Runs screen as a toggle."
-**Point at:** switch to the Simulator. Tap the **Feed / My Runs** toggle at the top of the Runs screen, once each way. Then point the cursor at the bottom bar: "Five tabs. Runs, Market, Tutors, Chats, Profile."
+Tutor search — type a course, get tutors ranked by reputation.
 
-**Task 2 (KAN-3, flags on):**
-**Say:** "Second: the flags for Marketplace, Tutoring and Chats are now on in my dev environment. These three tabs you're seeing exist because of that."
-**Point at:** tap **Market** — let the listing grid with photos load. Tap **Tutors** — type a course code (e.g. CS250) and show the ranked tutor list. Tap **Chats** — show the chat directory. A few seconds each; don't rush, don't explain every pixel.
+**[Tap Chats. Show the directory. Pause 3 seconds]**
 
-**Task 3 (KAN-7, positioning):**
-**Say:** "Third: the public story. The welcome email and the App Store listing now introduce all four features, not just food runs."
-**Point at:** switch to GitHub, hover commits `2844c08` and `8c10232`.
+And the chat directory.
 
-**Task 4 (KAN-8, documentation):**
-**Say:** "And the decision to reverse the food-only direction is written down as an architecture decision record, with the sprint plan published on Confluence — which you saw."
-**Point at:** the file `docs/adr/0002-reverse-food-only-pivot.md` in the GitHub file tree.
+**[Switch to the GitHub tab, commits page]**
 
-## 6. What's left + close — 30 seconds — back to the Jira board
+Third task: the public story. The welcome email and the App Store listing now introduce all four features, not just food runs — these two commits.
 
-**Say:** "Remaining this sprint: three verification stories — post a listing and message the seller, find a tutor and message them, join a chat and post. Each one moves across this board with a comment as it lands. And the setup task closes once my instructor has access. That's Sprint 1 — thanks for watching."
+**[Click into docs/adr/ in the file tree, show 0002-reverse-food-only-pivot.md]**
 
-**Point at:** the three To Do stories (KAN-4, KAN-5, KAN-6), then KAN-9.
+Fourth: the decision to reverse the food-only direction is written down as an architecture decision record, and the sprint plan is published on Confluence, which you saw.
+
+**[Switch back to the Jira board tab. Cursor on the To Do column]**
+
+What's left this sprint: three verification stories — post a listing and message the seller, find a tutor and message them, join a chat and post. Each moves across this board with a comment as it lands. The setup task closes once my instructor has access.
+
+That's Sprint 1. Thanks for watching.
 
 ---
 
-## Tips
+**After recording:** set the Loom link to "anyone with the link can view," paste it into the Links table of `docs/sprints/submission-01-interim.md` and the Confluence "Sprint 1 Report (Interim)" page.
 
-- One take is fine. Small stumbles sound human.
-- Keep the cursor still while talking; move it only when the script says point.
-- Running long? Cut section 3 first. Never cut section 5 — the rubric grades task review and demonstration the hardest.
+**If you run long (over 5 min):** cut the architecture paragraph first. Never cut the Simulator part.

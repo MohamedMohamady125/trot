@@ -1,9 +1,28 @@
 {
   "rewrites": [
-    { "source": "/support", "destination": "/support.html" },
-    { "source": "/privacy", "destination": "/privacy.html" },
-    { "source": "/delete-account", "destination": "/delete-account.html" },
-    { "source": "/brief", "destination": "/brief.html" },
-    { "source": "/admin", "destination": "/admin/index.html" }
+    {
+      "source": "/support",
+      "destination": "/support.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/delete-account",
+      "destination": "/delete-account.html"
+    },
+    {
+      "source": "/brief",
+      "destination": "/brief.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    }
   ]
 }

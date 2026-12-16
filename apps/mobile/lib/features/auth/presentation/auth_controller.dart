@@ -35,7 +35,10 @@ class AuthController extends Notifier<AuthState> {
 
   Future<void> _bootstrap() async {
     // Debug-only: auto-login for screenshot automation (simulator only).
-    if (kDebugMode) {
+    // Opt-in via --dart-define=AUTO_LOGIN=true so normal debug runs start
+    // logged out.
+    const autoLogin = bool.fromEnvironment('AUTO_LOGIN');
+    if (kDebugMode && autoLogin) {
       try {
         await _repo.login(
           email: 'ben1@campus.edu',

@@ -14,7 +14,7 @@ Mohamed Mohamady (solo)
 | Sprint 4 Report | https://mohamedsworkspace-33107169.atlassian.net/wiki/spaces/Trot/pages/3375105 |
 | Terms of Service (live) | https://trot.website/terms.html |
 | GitHub | https://github.com/MohamedMohamady125/trot (branch `campusconnect`) |
-| Video walkthrough | _to be added after recording_ |
+| Video walkthrough | https://www.loom.com/share/1eb08474d5be4a01972b4ecdcb83f896 |
 
 ## Sprint goal
 

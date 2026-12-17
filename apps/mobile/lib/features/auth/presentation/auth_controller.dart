@@ -41,7 +41,10 @@ class AuthController extends Notifier<AuthState> {
     if (kDebugMode && autoLogin) {
       try {
         await _repo.login(
-          email: 'ben1@campus.edu',
+          email: const String.fromEnvironment(
+            'AUTO_LOGIN_EMAIL',
+            defaultValue: 'ben1@campus.edu',
+          ),
           password: 'Password123!',
         );
         final me = await _repo.fetchMe();

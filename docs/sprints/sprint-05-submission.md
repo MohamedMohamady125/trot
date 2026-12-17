@@ -14,7 +14,7 @@ Mohamed Mohamady (solo)
 | Sprint 5 Report | https://mohamedsworkspace-33107169.atlassian.net/wiki/spaces/Trot/pages/3506177 |
 | Account deletion page (live) | https://trot.website/delete-account |
 | GitHub | https://github.com/MohamedMohamady125/trot (branch `campusconnect`) |
-| Video walkthrough | _to be added after recording_ |
+| Video walkthrough | https://www.loom.com/share/fadc8b81cbde4bcebcec482863071748 |
 
 ## Sprint goal
 

@@ -14,7 +14,7 @@ Mohamed Mohamady (solo)
 | Final MVP Report | https://mohamedsworkspace-33107169.atlassian.net/wiki/spaces/Trot/pages/4620289 |
 | Project Completion Audit | https://mohamedsworkspace-33107169.atlassian.net/wiki/spaces/Trot/pages/3997697 |
 | GitHub | https://github.com/MohamedMohamady125/trot (branch `campusconnect`) |
-| Video presentation | VIDEO_LINK_PENDING |
+| Video presentation | https://www.loom.com/share/35c6a9eb8f6b4a689a75fad778398841 |
 
 ## Sprint goal
 

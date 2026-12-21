@@ -14,7 +14,7 @@ Mohamed Mohamady (solo)
 | Project Completion Audit | https://mohamedsworkspace-33107169.atlassian.net/wiki/spaces/Trot/pages/3997697 |
 | Sprint 6 Report | https://mohamedsworkspace-33107169.atlassian.net/wiki/spaces/Trot/pages/4030465 |
 | GitHub | https://github.com/MohamedMohamady125/trot (branch `campusconnect`) |
-| Video walkthrough | VIDEO_LINK_PENDING |
+| Video walkthrough | https://www.loom.com/share/ee7c86f85da44960a60a23b3735cfc01 |
 
 ## Sprint goal
 
